@@ -322,7 +322,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class ClientBase(BaseModel):
-    """Champs communs a tous les usages d'un client."""
+    """Champs communs à tous les usages d'un client."""
 
     nom: str = Field(min_length=1, max_length=60)
     prenom: str = Field(min_length=1, max_length=60)
@@ -332,11 +332,11 @@ class ClientBase(BaseModel):
 
 
 class ClientCreation(ClientBase):
-    """Corps attendu par la route de creation : rien de plus que la base."""
+    """Corps attendu par la route de création : rien de plus que la base."""
 
 
 class ClientMaj(BaseModel):
-    """Corps d'une mise a jour partielle : tout est facultatif."""
+    """Corps d'une mise à jour partielle : tout est facultatif."""
 
     nom: str | None = Field(default=None, min_length=1, max_length=60)
     prenom: str | None = Field(default=None, min_length=1, max_length=60)
@@ -352,7 +352,7 @@ class ClientLecture(ClientBase):
 
 
 class ClientEnBase(ClientLecture):
-    """Modele interne : porte en plus ce qui ne sort jamais."""
+    """Modèle interne : porte en plus ce qui ne sort jamais."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -427,7 +427,7 @@ class ClientOut(BaseModel):
 
 
 class ClientRecord(ClientIn):
-    """Le modele interne : tout ce que l'application garde."""
+    """Le modèle interne : tout ce que l'application garde."""
 
     id: int
     score_risque: float = 0.0

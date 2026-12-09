@@ -250,7 +250,7 @@ from sqlmodel import select
 def lister_reservations(
     session: Annotated[Session, Depends(get_session)],
 ) -> list[Reservation]:
-    """Rend toutes les réservations, dans l'ordre d'insertion."""
+    """Rend toutes les réservations."""
     return list(session.exec(select(Reservation)).all())
 ```
 
@@ -410,8 +410,9 @@ SQLAlchemy ne recommande plus.
 - **`db.query(...)` et `Query.get()` sont l'API historique.** Depuis SQLAlchemy 2.0,
   l'objet `Query` est documenté comme un construit historique, conservé pour ne pas
   casser les applications existantes ; la forme actuelle est `select()` exécuté par la
-  session. `Query.get()` cède la place à `Session.get()`. Dans SQLModel, la session
-  n'expose même pas `query()` : `session.exec(select(...))` est la seule voie.
+  session. `Query.get()` cède la place à `Session.get()`. Dans SQLModel, `session.query()`
+  existe encore et fonctionne, mais son appel émet un `DeprecationWarning` qui renvoie
+  vers `session.exec()` : c'est cette voie que le cours emploie.
 - **La liste n'a ni borne ni filtre.** `get_all_clients()` charge toute la table, sans
   limite de taille. Sur dix lignes, personne ne le remarque ; sur dix mille, la réponse
   devient inutilisable et la mémoire du serveur avec.

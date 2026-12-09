@@ -2,6 +2,35 @@
 
 # 11 - Configuration et structure d'un projet d'API
 
+**Le modèle évolue.** Ce chapitre n'ajoute aucune route, mais il change la table
+`Reservation` héritée du chapitre 10. Autant le dire avant de lire le code, sinon
+le travail du chapitre précédent semble avoir disparu. Quatre écarts :
+
+- `salle`, une chaîne de caractères, devient `salle_id`, une clé étrangère vers une
+  nouvelle table `Salle`. Une salle est désormais une ligne, avec son nom et sa
+  capacité, et non un texte recopié dans chaque réservation ;
+- `debut` et `duree_minutes` cèdent la place à `debut` et `fin`. La réservation
+  porte son début et sa fin, et la durée se calcule au lieu de se stocker ;
+- l'unicité se déplace. La contrainte du chapitre 10 portait sur le couple
+  `(salle, debut)` ; elle porte maintenant sur `(salle_id, debut)`, déclarée au
+  § II.C. La règle est la même, la colonne a changé de forme ;
+- `demandeur` n'est pas reprise. Le chapitre 10 nommait la personne qui réserve ;
+  ce chapitre décrit une salle et un créneau, et laisse cette identité dehors. La
+  colonne n'est pas remplacée : si votre projet en a besoin, elle se rajoute au
+  modèle, une ligne de plus.
+
+Le `409` du chapitre 10 reste donc juste : il traduisait la violation de cette
+contrainte, et la violation existe toujours, sur les deux mêmes colonnes. Ce qui
+change, c'est ce que la base compare, pas le raisonnement qui rattrape l'erreur. La
+route du § II.A ne la rattrape pas, en revanche : raccourcie pour la lecture, elle
+laisse remonter un `500` sur un doublon. La trappe `IntegrityError` du chapitre 10
+s'y recolle telle quelle le jour où l'on y tient.
+
+La base du chapitre 10, `reservations.db`, n'a ni `salle_id` ni `fin` : ce chapitre
+part d'un fichier neuf, `data/app.db` (§ III.B), plutôt que de convertir l'ancien.
+Convertir une base qui contient déjà des lignes est une migration, et elle n'est
+pas au programme de ce parcours.
+
 ## Objectifs
 
 L'API de réservation fonctionne, et elle tient dans un seul fichier. Ce chapitre ne
@@ -82,7 +111,8 @@ reservation/
 │   └── test_reservations.py
 ├── .env.example
 ├── .gitignore
-└── requirements.txt
+├── requirements.txt
+└── requirements-dev.txt
 ```
 
 Chaque dossier a une responsabilité, et rien d'autre :
@@ -100,6 +130,33 @@ Deux règles de nommage évitent les mauvaises surprises :
   `from app.routers import reservations` échoue ;
 - un dossier dont vous ne savez pas nommer la responsabilité en une phrase est un
   dossier à supprimer, pas à remplir.
+
+L'arborescence annonce deux fichiers de dépendances. Voici leur contenu, donné une
+fois pour tout le parcours : les chapitres suivants y renvoient sans le réécrire.
+
+```text
+# requirements.txt
+fastapi
+uvicorn[standard]
+sqlmodel<0.0.50
+python-dotenv
+```
+
+```text
+# requirements-dev.txt
+-r requirements.txt
+pytest
+httpx
+```
+
+`requirements-dev.txt` reprend le premier par `-r requirements.txt`, puis ajoute ce
+qui ne sert qu'à développer : `pytest`, et `httpx`, dont le client de test de
+FastAPI a besoin (chapitre 12). Une installation de travail tient donc en une
+commande, `pip install -r requirements-dev.txt`, qui couvre les deux fichiers.
+
+La borne `sqlmodel<0.0.50` n'est pas décorative : c'est un correctif du banc
+d'exécution du cours, la pile par défaut cassant le chapitre 12 sur les dates
+naïves. L'arbitrage reste ouvert, et le cours s'écrit avec cette borne.
 
 ### C. Ce qu'on ne crée pas
 
@@ -224,6 +281,7 @@ module, à condition de ne pas les confondre.
 
 from datetime import datetime
 
+from sqlalchemy import UniqueConstraint
 from sqlmodel import Field, SQLModel
 
 
@@ -236,6 +294,9 @@ class ReservationBase(SQLModel):
 class Reservation(ReservationBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
 
+    # Une salle ne peut pas être réservée deux fois au même instant.
+    __table_args__ = (UniqueConstraint("salle_id", "debut", name="unique_salle_debut"),)
+
 
 class ReservationCreate(ReservationBase):
     """Ce que le client a le droit d'envoyer."""
@@ -247,11 +308,19 @@ class ReservationRead(ReservationBase):
     id: int
 ```
 
-La séparation n'est pas décorative. En acceptant `Reservation` en entrée, l'API
-laisserait le client proposer un `id` et écraserait une ligne existante au lieu
-d'en créer une. `ReservationCreate` ne contient que les champs que le client
-choisit ; `ReservationRead` ajoute ce que le serveur décide. Le chapitre 05 a posé
-le principe, l'arborescence lui donne un fichier.
+La contrainte d'unicité du chapitre 10 est redéclarée ici, déplacée sur le couple
+`(salle_id, debut)` : elle est créée avec la table, et c'est elle que la trappe
+`IntegrityError` du chapitre 10 traduisait en `409`. La colonne a changé de forme,
+la règle n'a pas bougé.
+
+La séparation entre la table et les schémas n'est pas décorative. En acceptant
+`Reservation` en entrée, l'API laisserait le client imposer la clé primaire : la
+ligne serait créée avec son numéro, ou la requête rendrait `500` avec
+`UNIQUE constraint failed` si l'identifiant est déjà pris. Ni l'un ni l'autre n'est
+une mise à jour : `session.add()` prépare un `INSERT`, c'est `session.merge()` qui
+met à jour une ligne existante. `ReservationCreate` ne contient que les champs que
+le client choisit ; `ReservationRead` ajoute ce que le serveur décide. Le chapitre
+05 a posé le principe, l'arborescence lui donne un fichier.
 
 `app/models/salle.py` suit la même forme, un cran plus court :
 
@@ -687,11 +756,25 @@ if __name__ == "__main__":
     init_db()
 ```
 
-L'appel devient une étape de mise en place, écrite dans le README du projet :
+L'appel devient une étape de mise en place, écrite dans le README du projet, et
+c'est désormais la seule chose qui crée les tables. Deux commandes, depuis la
+racine du projet :
 
 ```bash
+mkdir -p data          # SQLite crée le fichier, pas le dossier
 python -m app.db.init
 ```
+
+Les deux oublis possibles ont chacun leur message, mesurés sur le projet de ce
+chapitre :
+
+- sans le dossier `data/`, l'initialisation s'arrête sur `unable to open database
+  file`, code 1 ;
+- sans l'initialisation, l'application démarre quand même, et toute route qui
+  touche la base rend `500` avec `no such table: reservation` pour message.
+
+Après les deux, les mêmes routes répondent : `GET /api/v1/reservations` rend une
+liste vide, et `POST` rend `201`.
 
 L'alternative est un `lifespan` passé à `FastAPI(...)`, exécuté au démarrage du
 serveur et non à l'import. Les deux se défendent ; le module explicite a
@@ -730,7 +813,11 @@ exister avant qu'un incident ne le réclame.
 
 ### Exercice 23 - Réorganiser l'API de réservation (durée ~35 min)
 
-Voici l'API de réservation dans son état d'un seul fichier.
+Voici l'API de réservation dans son état d'un seul fichier. Elle démarre, elle
+liste, elle lit ; un seul geste ne passe pas. `POST /reservations` rend `500` sur
+toute création, parce que la route reçoit la table `Reservation` comme modèle
+d'entrée. Le corriger fait partie de l'exercice (étape 5), et la cause est
+expliquée au § II.C.
 
 ```python
 """API de réservation de salles, tout dans un seul fichier."""
@@ -738,6 +825,7 @@ Voici l'API de réservation dans son état d'un seul fichier.
 from datetime import datetime
 
 from fastapi import FastAPI, HTTPException
+from sqlalchemy import UniqueConstraint
 from sqlmodel import Field, Session, SQLModel, create_engine, select
 
 DATABASE_URL = "sqlite:///./data/app.db"
@@ -745,7 +833,6 @@ DATABASE_URL = "sqlite:///./data/app.db"
 engine = create_engine(
     DATABASE_URL, connect_args={"check_same_thread": False}
 )
-SQLModel.metadata.create_all(engine)
 
 
 class Salle(SQLModel, table=True):
@@ -760,6 +847,12 @@ class Reservation(SQLModel, table=True):
     debut: datetime
     fin: datetime
 
+    __table_args__ = (UniqueConstraint("salle_id", "debut", name="unique_salle_debut"),)
+
+
+# Le schéma se crée ici, une fois les tables déclarées : create_all ne connaît que
+# ce qui est déjà enregistré au moment où il s'exécute.
+SQLModel.metadata.create_all(engine)
 
 app = FastAPI(title="Réservation de salles")
 
@@ -802,8 +895,9 @@ def creer_reservation(reservation: Reservation):
    routeur.
 4. Vérifiez dans `/docs` que les routes apparaissent en deux groupes et que
    `/api/v1/reservations` répond.
-5. Corrigez le modèle d'entrée de la création : le client ne doit pas pouvoir
-   proposer un `id`.
+5. Corrigez la création, qui rend `500` : la route doit recevoir un modèle d'entrée
+   et non la table, et le client ne doit pas pouvoir proposer un `id`. Dites
+   pourquoi la table, en entrée, laisse passer une date sous forme de chaîne.
 
 Dites enfin ce que vous n'avez pas créé, et pourquoi.
 
@@ -821,7 +915,12 @@ app/
 └── routers/             # routes HTTP
 ```
 
-Plus `tests/`, `.env.example`, `.gitignore` et `requirements.txt` à la racine.
+Plus `tests/`, `.env.example`, `.gitignore`, `requirements.txt` et
+`requirements-dev.txt` à la racine.
+
+`db/init.py` ne figure pas encore dans cette arborescence : l'exercice laisse
+`create_all` à l'import, et c'est l'exercice 24 qui le sort dans ce module. À
+partir de là, les tables se créent par `python -m app.db.init` (§ VI.C).
 
 **2 et 3. Les routeurs.** Le contenu de `app/routers/reservations.py` est celui du
 § II.A ; `app/routers/salles.py` en est la version en lecture seule :
@@ -852,12 +951,28 @@ def lister(session: SessionDep) -> list[Salle]:
 `réservations`. Si une route apparaît dans le mauvais groupe, c'est l'étiquette du
 routeur qui est en cause, pas la route.
 
-**5. Le modèle d'entrée.** La ligne `def creer_reservation(reservation:
-Reservation)` acceptait la table en entrée, donc un `id` fourni par le client :
-`POST /reservations` avec `{"id": 3, ...}` écrivait sur la ligne 3 au lieu de
-créer. La correction est celle du § II.C : `ReservationCreate` en entrée,
-`ReservationRead` en sortie, et `Reservation(**payload.model_dump())` pour
-construire la ligne.
+**5. Le modèle d'entrée, et le `500`.** La ligne `def
+creer_reservation(reservation: Reservation)` acceptait la table en entrée. Deux
+conséquences, dans cet ordre.
+
+D'abord le `500` sur toute création. Un modèle `table=True` ne valide rien : il
+décrit ce que la base rend, pas ce que le client envoie. La date restait donc la
+chaîne reçue, et SQLite refuse une chaîne dans une colonne `DateTime` au moment de
+l'insertion. Le message, mesuré sur ce fichier, remonte sous la forme d'un
+`StatementError` dont voici la cause :
+
+```text
+TypeError: SQLite DateTime type only accepts Python datetime and date objects as input.
+```
+
+Ensuite la clé primaire. Le client pouvait imposer un `id` : la ligne était créée
+avec son numéro, ou la requête rendait `500` avec `UNIQUE constraint failed` si
+l'identifiant était déjà pris. Ni l'un ni l'autre n'est une mise à jour :
+`session.add()` prépare un `INSERT`, c'est `session.merge()` qui met à jour.
+
+La correction est celle du § II.C : `ReservationCreate` en entrée, sans `id` et
+avec de vrais `datetime`, `ReservationRead` en sortie, et
+`Reservation(**payload.model_dump())` pour construire la ligne.
 
 **Ce qu'on n'a pas créé.** Pas de `services/` : aucune route ne fait plus qu'un
 `session.get`, `session.exec` ou `session.add` suivi d'un `commit`. Pas de
@@ -891,11 +1006,13 @@ utilitaire `_drapeau` pour les booléens, `DATABASE_URL` avec un repli SQLite,
 manquer : `.env` figure dans le `.gitignore`, `.env.example` non. Un `git status`
 propre après création du `.env` le confirme.
 
-**3. La création du schéma** passe dans `app/db/init.py` (§ VI.C), appelée par
-`python -m app.db.init`. Deux détails qui font échouer la manœuvre si on les
-oublie : le module doit importer `app.models` pour que les tables soient
-enregistrées dans `SQLModel.metadata`, et l'exécution doit se faire depuis la
-racine du projet, sinon `python -m app.db.init` ne trouve pas le paquet `app`.
+**3. La création du schéma** passe dans `app/db/init.py` (§ VI.C), appelée depuis la
+racine du projet par `python -m app.db.init`, après `mkdir -p data`. Trois détails
+font échouer la manœuvre si on les oublie : le module doit importer `app.models`
+pour que les tables soient enregistrées dans `SQLModel.metadata` ; l'exécution doit
+se faire depuis la racine du projet, sinon `python -m app.db.init` ne trouve pas le
+paquet `app` ; et le dossier `data/` doit exister, sinon SQLite répond `unable to
+open database file`.
 
 **4. La preuve.** La base de travail est celle du `.env`, donc on impose une autre
 adresse pour ne pas confondre les deux :
@@ -912,7 +1029,7 @@ créé, donc aucune connexion n'a été ouverte. Dans la version d'origine, le
 Le contre-contrôle, dans l'ordre :
 
 ```bash
-python -m app.db.init   # preuve.db doit maintenant exister
+python -m app.db.init   # data/app.db doit maintenant exister
 ```
 
 Puis, avec `uvicorn app.main:app --reload`, un `GET /api/v1/reservations` suffit à

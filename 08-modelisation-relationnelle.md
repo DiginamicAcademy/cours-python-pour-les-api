@@ -536,8 +536,12 @@ méthode tient en trois gestes, à faire **avant** d'écrire le code.
 
 Deux détails à garder en tête quand on écrit ces questions.
 
-SQLite n'a pas de type booléen : une colonne déclarée `BOOLEAN` stocke un entier,
-`1` pour vrai. Ce n'est pas un obstacle, mais cela confirme qu'un indicateur
+SQLite n'a pas de type booléen, plus précisément pas de classe de stockage
+booléenne : les cinq classes sont `NULL`, `INTEGER`, `REAL`, `TEXT` et `BLOB`. Une
+colonne déclarée `BOOLEAN` reçoit l'affinité `NUMERIC` : elle accepte n'importe
+quelle valeur, et un booléen s'y écrit en entier, `1` pour vrai, `0` pour faux.
+Les littéraux `TRUE` et `FALSE` sont admis depuis la version 3.23 (2018) et valent
+eux aussi `1` et `0`. Ce n'est pas un obstacle, mais cela confirme qu'un indicateur
 calculable ne mérite pas une colonne : il se calcule à la lecture, à partir des
 emprunts.
 

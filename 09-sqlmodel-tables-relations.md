@@ -16,7 +16,7 @@ Le chapitre précédent a écrit un schéma sur le papier : des tables, des colo
 
 > 📖 Vocabulaire et acronymes : [glossaire du cours](A-Glossaire-et-ressources.md).
 
-Les exemples de ce chapitre ont été exécutés avec SQLModel 0.0.50, SQLAlchemy 2.1.10 et Pydantic 2.14.4. Chaque sortie citée vient de cette exécution.
+Les sorties citées dans ce chapitre viennent d'exécutions réelles, sur la pile fixée par le `requirements.txt` du chapitre 11 : SQLModel < 0.0.50, SQLAlchemy 2.0, Pydantic 2. Les messages d'erreur appartiennent à ces bibliothèques : une version différente peut les formuler autrement.
 
 ## Sommaire
 
@@ -178,7 +178,7 @@ Ce qu'ils rendent, mesuré :
 | `session.exec(...).first()` | `None` |
 | `session.exec(...).one()` | `NoResultFound` |
 
-`session.exec` rend un objet de résultat, pas une liste. C'est lui qui offre `all`, `first` et `one`, et c'est pour cela qu'on ne trouvera jamais `session.exec(...)[0]`. Dans SQLModel 0.0.50, `session.execute()` et `session.query()` existent encore mais sont marquées obsolètes au profit de `exec()`. Le chapitre 10 revient sur le choix entre `first`, `one` et `one_or_none` selon le contrat de la route.
+`session.exec` rend un objet de résultat, pas une liste. C'est lui qui offre `all`, `first` et `one`, et c'est pour cela qu'on ne trouvera jamais `session.exec(...)[0]`. `session.query()`, héritée de SQLAlchemy, existe toujours mais SQLModel l'a marquée obsolète et émet un `DeprecationWarning` à l'usage ; `session.execute()` reste l'API courante de SQLAlchemy 2.0 et n'émet aucun avertissement. Le chapitre 10 revient sur le choix entre `first`, `one` et `one_or_none` selon le contrat de la route.
 
 <a id="09-iii-créer-les-tables-dans-un-environnement-jetable"></a>
 
@@ -448,22 +448,34 @@ Par défaut, une session retire de ses objets les valeurs chargées au moment du
 Mesuré, après un `commit` :
 
 ```text
-__dict__ de l'objet       : []
+__dict__ de l'objet       : ['_sa_instance_state']
 lecture du titre ensuite  : la valeur revient, par un SELECT
 ```
+
+Seul `_sa_instance_state` subsiste : c'est l'état que SQLAlchemy attache à l'objet pour savoir ce qu'il a chargé, pas une donnée. Les valeurs lues, elles, ont bien quitté `__dict__`.
 
 Si la session est fermée entre-temps, le `SELECT` ne peut plus partir, et l'accès lève :
 
 ```text
 DetachedInstanceError
-Parent instance <Livre at ...> is not bound to a Session; lazy load operation
-of attribute 'titre' cannot proceed
+Instance <Livre at ...> is not bound to a Session; attribute refresh operation
+cannot proceed
 ```
+
+Une relation ne se rafraîchit pas de la même façon : elle se charge à la demande, et l'erreur le dit avec d'autres mots.
+
+```text
+DetachedInstanceError
+Parent instance <Auteur at ...> is not bound to a Session; lazy load operation
+of attribute 'livres' cannot proceed
+```
+
+SQLAlchemy termine chacun de ces messages par un renvoi vers sa documentation (`Background on this error at: ...`), omis ici.
 
 C'est l'erreur la plus fréquente au début : un objet rendu par une route après la fermeture de la session, et la sérialisation qui échoue. Trois sorties, par ordre de préférence :
 
 1. **lire ce qu'il faut dans la session**, et rendre autre chose qu'un objet rattaché : un modèle de données construit par `model_validate` (section VI.C) ;
-2. **passer `expire_on_commit=False`** à l'ouverture, `Session(engine, expire_on_commit=False)`, qui garde les valeurs déjà chargées. Mesuré : l'attribut reste lisible après fermeture. C'est un confort, pas une correction, puisque les valeurs peuvent être périmées ;
+2. **passer `expire_on_commit=False`** à l'ouverture, `Session(engine, expire_on_commit=False)`, qui garde les valeurs déjà chargées. Mesuré : l'attribut reste lisible après fermeture, alors qu'une relation, elle, lève toujours. C'est un confort, pas une correction, puisque les valeurs peuvent être périmées ;
 3. **rouvrir une session** pour relire, ce qui coûte une requête de plus.
 
 Le chapitre 10 montre le cas des relations, dont le chargement est différé par défaut, et pourquoi il rend le problème plus visible encore.

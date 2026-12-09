@@ -86,7 +86,7 @@ json.loads("{'id': 42}")           # les guillemets simples sont refusés
 Deux conséquences de fond, qui reviennent plus loin dans le parcours.
 
 - **Aucun type date, aucun type binaire.** Une date se transporte comme une chaîne, au format ISO 8601 (`"2026-12-09"`), et c'est à votre code de la convertir dans les deux sens.
-- **Un nombre JSON est un nombre à virgule flottante**, au sens de la norme IEEE 754, celle que tout processeur applique à ce type de nombre. Conséquence : `0.1 + 0.2` calculé en Python puis sérialisé donne `0.30000000000000004`. Pour de l'argent, on transporte des entiers en centimes plutôt que des décimales.
+- **Un nombre JSON n'a ni type entier ni type flottant** : la RFC 8259 (§ 6) n'en définit que la syntaxe, un signe optionnel, des chiffres, un point et un exposant optionnels, et laisse chaque implémentation choisir la représentation en mémoire. Python choisit `int` ou `float` à la lecture, selon l'écriture du nombre (voir le tableau ci-dessus) ; la plupart des autres langages, JavaScript compris, lisent tout nombre en double précision (IEEE 754), d'où `0.1 + 0.2` qui vaut `0.30000000000000004` et non `0.3`. Pour de l'argent, on transporte des entiers en centimes plutôt que des décimales.
 
 ### D. Ce que Python refuse de sérialiser
 

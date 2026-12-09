@@ -310,7 +310,7 @@ Un défaut de modèle, qui ne tient à aucun champ, prend le nom `corps` :
 }
 ```
 
-Et un corps vide produit une entrée par champ manquant, pas une seule.
+Et un corps vide produit une entrée par champ manquant, pas une seule. C'est le cas d'un objet `{}` :
 
 ```json
 {
@@ -324,7 +324,19 @@ Et un corps vide produit une entrée par champ manquant, pas une seule.
 }
 ```
 
-La règle de forme tient en une phrase : toujours `code` et `message`, `details` en plus quand plusieurs champs peuvent être en cause. Le client lit `code` pour brancher, `message` pour afficher ou journaliser, `details` pour désigner les champs dans son formulaire.
+Un corps absent n'est pas un corps vide. Quand la requête n'envoie aucun corps, `loc` ne porte que `body` : `champ_fautif` ne trouve aucun segment à joindre et rend `corps`. Une seule entrée, et c'est ce que produit un `curl -X POST` sans `-d`.
+
+```json
+{
+  "code": "validation",
+  "message": "Le corps de la requête ne respecte pas le contrat.",
+  "details": [
+    {"champ": "corps", "message": "Field required"}
+  ]
+}
+```
+
+La règle de forme tient en une phrase : `code` et `message` pour un refus de contenu ou de règle, `details` en plus quand plusieurs champs peuvent être en cause. Le 404 d'absence garde `detail`, pour la raison donnée à la section II : aucun client ne doit confondre "ce créneau n'existe pas" avec "ce créneau refuse votre demande". Le client lit `code` pour brancher, `message` pour afficher ou journaliser, `details` pour désigner les champs dans son formulaire.
 
 Ce que cette réduction jette, et pourquoi.
 
@@ -358,13 +370,19 @@ async def erreur_metier_handler(request: Request, exc: ErreurMetier) -> JSONResp
     )
 ```
 
-Une première réservation sur un créneau libre passe sans rien écrire. La seconde, refusée, produit exactement cette ligne.
+Une première réservation sur un créneau libre passe sans rien écrire. La seconde, refusée, produit exactement cette ligne, sur la sortie d'erreur du terminal du serveur.
 
 ```text
-WARNING reservation: POST /reservations -> 409 creneau_indisponible
+POST /reservations -> 409 creneau_indisponible
 ```
 
-Quatre éléments, et chacun a sa raison d'être là : la méthode et le chemin disent quelle route a été appelée, le statut et le code disent ce qui a été décidé. Chaque refus laisse ainsi exactement une ligne, qui se compte, se filtre et se cherche.
+Ni le niveau, ni le nom du journal n'y figurent, et ce n'est pas un oubli de votre code. Uvicorn ne configure que ses propres journaux : celui de l'application n'hérite d'aucun formateur, et c'est le gestionnaire de dernier recours de `logging` qui écrit le message seul sur la sortie d'erreur. Le niveau et le nom apparaissent dès que la journalisation est configurée, par exemple par un `logging.basicConfig(level=logging.WARNING)` au démarrage de l'application :
+
+```text
+WARNING:reservation:POST /reservations -> 409 creneau_indisponible
+```
+
+Quatre éléments, dans les deux cas, et chacun a sa raison d'être là : la méthode et le chemin disent quelle route a été appelée, le statut et le code disent ce qui a été décidé. Chaque refus laisse ainsi exactement une ligne, qui se compte, se filtre et se cherche.
 
 Ce qui n'y figure pas compte autant.
 
@@ -523,7 +541,7 @@ Le corrigé suppose les imports `from datetime import datetime, timedelta` en t�
 Pour chacune des six situations, donnez le statut rendu, la famille (validation, métier, absence, bug) et qui décide. Si un statut vous paraît faux, dites ce qu'il faudrait changer dans le code.
 
 1. `POST /reservations` avec `"effectif": 0`.
-2. `POST /salles/1/creneaux` avec `debut` et `fin` à la même heure.
+2. `POST /creneaux` avec `salle`, `debut` et `fin`, les deux bornes à la même heure.
 3. `POST /reservations` sur un créneau qui porte déjà une réservation.
 4. `DELETE /reservations/57` alors que la réservation 57 n'existe pas.
 5. `POST /reservations` avec `"participants": 8` au lieu d'`"effectif": 8`.

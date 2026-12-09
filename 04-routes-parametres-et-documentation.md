@@ -82,7 +82,7 @@ explicite :
 Le corps dit trois choses utiles : où (`loc`, ici `path` puis le nom du
 paramètre), pourquoi (`msg`) et avec quoi (`input`). Votre fonction n'a pas été
 appelée : il n'y avait rien à lui passer. Ce refus porte le code 422
-(Unprocessable Entity).
+(Unprocessable Content).
 
 Le code 404 de la fonction est délibéré. Le choix raisonné des codes de statut
 n'est pas l'objet de ce chapitre : retenez seulement qu'une route qui ne trouve
@@ -95,8 +95,8 @@ pourraient répondre à la même adresse se départagent par l'ordre de déclara
 le premier motif inscrit gagnant.
 
 ```python
-@app.get("/velos/disponibles")
-def velos_disponibles() -> list[dict]:
+@app.get("/velos/economiques")
+def velos_economiques() -> list[dict]:
     return [velo for velo in CATALOGUE.values() if velo["prix_jour"] <= 20.0]
 
 
@@ -105,9 +105,9 @@ def lire_velo(velo_id: int) -> dict:
     ...
 ```
 
-Déclarée dans cet ordre, `/velos/disponibles` répond par la première route.
+Déclarée dans cet ordre, `/velos/economiques` répond par la première route.
 Inversez les deux blocs et l'adresse tombe dans `lire_velo` : le segment
-`disponibles` est lu comme un identifiant, la conversion en entier échoue, et
+`economiques` est lu comme un identifiant, la conversion en entier échoue, et
 l'appelant reçoit une 422. Le motif à variable ne "sait" pas qu'une adresse
 fixe existe plus bas.
 
@@ -505,10 +505,11 @@ app/
     └── velos.py
 ```
 
-Chaque dossier porte son `__init__.py`, sans quoi les imports relatifs ne
-trouvent rien. Le serveur de développement se lance en visant le module qui
-contient l'objet `app` : ici, `app.main:app`, depuis le dossier qui contient
-`app/`.
+Les `__init__.py` marquent le paquet. Depuis Python 3.3 ils ne sont plus
+obligatoires : les imports, relatifs compris, fonctionnent sans eux. On les garde
+par convention, et pour que les outils trouvent le paquet. Le serveur de
+développement se lance en visant le module qui contient l'objet `app` : ici,
+`app.main:app`, depuis le dossier qui contient `app/`.
 
 Cette arborescence est un point de départ, pas un modèle complet. La séparation
 des schémas, des services et de la configuration, l'injection de dépendances,
@@ -623,7 +624,7 @@ Voici le contrat attendu de l'API du catalogue, écrit avant tout code.
 | `GET` | `/velos` | `taille` facultatif, parmi `S`, `M`, `L` ; `page` entier, au moins 1, défaut 1 | la liste des vélos |
 | `GET` | `/velos/{velo_id}` | `velo_id` entier, au moins 1 | un vélo, ou une 404 |
 | `POST` | `/velos` | corps portant `modele`, `taille`, `prix_jour` | le vélo enregistré |
-| `GET` | `/velos/disponibles` | aucune | la liste filtrée |
+| `GET` | `/velos/economiques` | aucune | les vélos à 20,00 par jour au plus |
 
 1. Écrivez les quatre routes correspondantes, dans un routeur `velos` monté par
    `app/main.py`. N'ajoutez aucune annotation de documentation pour l'instant.
@@ -641,7 +642,7 @@ Auto-évaluation, à cocher au fur et à mesure :
 - [ ] les quatre adresses du contrat figurent dans `paths`, à la barre finale près
 - [ ] chaque paramètre annonce son type et ses bornes dans le schéma
 - [ ] le corps attendu est décrit par un modèle nommé
-- [ ] `/velos/disponibles` répond sans être capturée par `/velos/{velo_id}`
+- [ ] `/velos/economiques` répond sans être capturée par `/velos/{velo_id}`
 - [ ] chaque route porte un résumé et une étiquette
 - [ ] aucune adresse du contrat ne manque, aucune adresse en trop ne subsiste
 
@@ -679,8 +680,8 @@ CATALOGUE = {
 }
 
 
-@router.get("/disponibles")
-def velos_disponibles() -> list[dict]:
+@router.get("/economiques")
+def velos_economiques() -> list[dict]:
     return [velo for velo in CATALOGUE.values() if velo["prix_jour"] <= 20.0]
 
 
@@ -733,7 +734,7 @@ l'ordre où on les rencontre :
   `Taille`, mais **`page` n'a aucune borne** : `page: int` sans contrainte est
   documenté comme un simple entier, alors que le contrat demande au moins 1.
 - **`velo_id`** n'a pas de borne non plus : le contrat veut au moins 1.
-- **`/velos/disponibles`** est correctement placé avant `/{velo_id}` ; le
+- **`/velos/economiques`** est correctement placé avant `/{velo_id}` ; le
   déplacer après la route à variable la ferait disparaître du comportement, tout
   en restant dans `paths`. Le schéma ne détecterait pas l'erreur.
 - **la 404** n'apparaît pas dans `responses` : elle est rendue par le code, mais
@@ -768,8 +769,8 @@ class VeloCreation(BaseModel):
 # CATALOGUE est inchangé, c'est celui de l'étape 1.
 
 
-@router.get("/disponibles", summary="Lister les vélos disponibles")
-def velos_disponibles() -> list[dict]:
+@router.get("/economiques", summary="Lister les vélos économiques")
+def velos_economiques() -> list[dict]:
     return [velo for velo in CATALOGUE.values() if velo["prix_jour"] <= 20.0]
 
 

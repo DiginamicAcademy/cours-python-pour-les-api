@@ -2,6 +2,8 @@
 
 # TP-01 - API de réservation
 
+> **Nature :** TP de fin de cours · **Notation :** aucune note attribuée à ce jour · **Docker :** facultatif
+
 ## Objectifs
 
 Une salle, un créneau, une réservation : trois ressources suffisent pour rencontrer tout ce que le module a posé, un contrat à tenir, des entrées à valider, des refus à distinguer, des relations à faire vivre et deux tests à écrire. Ce TP ne vous demande pas d'inventer une architecture : il vous demande de mener un contrat jusqu'au bout, sur une base qui survit au redémarrage du serveur.
@@ -240,17 +242,17 @@ uvicorn app.main:app --reload
 
 Le chemin du fichier se règle par la variable d'environnement `DATABASE_URL`, avec une valeur de développement par défaut du genre `sqlite:///./data/app.db`. `.env.example` la documente ; le fichier de base lui-même n'est jamais versionné. Attention au chemin relatif : `./data/app.db` se cherche depuis le répertoire où vous lancez `uvicorn`, pas depuis le dossier du module. Lancez depuis la racine du projet, avec le dossier `data/` créé.
 
-Le schéma ne se crée pas à l'import d'un module. Le geste reste explicite : un module d'initialisation lancé à la main, ou un `lifespan` exécuté au démarrage. Le chapitre 11 donne les deux et dit pourquoi le premier est préféré.
+Le schéma ne se crée pas à l'import d'un module. Le geste reste explicite : `python -m app.db.init` lancé à la main, ou un `lifespan` exécuté au démarrage. Le chapitre 11 donne les deux et dit pourquoi le premier est préféré. Sans cette étape, les tables n'existent pas : la première route qui touche la base rend `500` sur `no such table`.
 
 Trois vérifications, à faire dans cet ordre :
 
 1. Ouvrir la documentation automatique à l'adresse `/docs` et compter les routes : elles doivent y être toutes, avec leurs modèles.
 2. Créer une salle, puis **arrêter le serveur** et le relancer. Un `GET /salles` rend toujours la salle. Une base en mémoire vous aurait menti : elle rend tout au redémarrage, et le mensonge ne se voit qu'au deuxième jour.
-3. Supprimer le fichier à la main pour repartir d'une base vide : le code n'a pas à prévoir un mode de remise à zéro, c'est le privilège du fichier.
+3. Supprimer le fichier à la main pour repartir d'une base vide, puis relancer `python -m app.db.init` : le code n'a pas à prévoir un mode de remise à zéro, c'est le privilège du fichier.
 
 ### F. Les deux tests de fumée
 
-Deux tests, pas un de plus, dans `tests/test_reservations.py` et exécutés par `pytest` depuis la racine du projet :
+Deux tests, pas un de plus, dans `tests/test_reservations.py` et exécutés par `python -m pytest` depuis la racine du projet :
 
 1. **Une réservation valide rend `201`**, et le document rendu porte le créneau demandé.
 2. **Un effectif nul rend `422`**. C'est le refus de validation, celui qui ne doit pas dépendre de votre code métier.
@@ -263,7 +265,7 @@ Deux pièges qui coûtent des heures. Un test qui tape sur le fichier de dévelo
 
 ### G. Docker, facultatif
 
-Si le poste le permet, l'API se construit en image et répond depuis le conteneur, avec un volume pour le fichier SQLite, sans quoi les données meurent avec le conteneur. Les commandes sont celles du chapitre 13 : ce TP n'en introduit aucune.
+Si le poste le permet, l'API se construit en image et répond depuis le conteneur, avec un montage pour le fichier SQLite, le dossier `data/` de l'hôte (chapitre 13), sans quoi les données meurent avec le conteneur. Les commandes sont celles du chapitre 13 : ce TP n'en introduit aucune.
 
 Si Docker n'est pas disponible, le TP se rend quand même, en exécution locale, et le README le dit. Ce qui n'est jamais supprimé, c'est le reste : les routes, les refus, les relations et les deux tests.
 
@@ -289,12 +291,13 @@ mon-tp-api/
 ├── .env.example
 ├── .gitignore
 ├── README.md
-└── requirements.txt
+├── requirements.txt
+└── requirements-dev.txt
 ```
 
-C'est l'ossature du chapitre 11. L'organisation interne de `app/` est la vôtre : routeurs, modèles, services, ce même chapitre en donne les raisons et les interdits. Ce que le rendu exige tient en deux commandes qui doivent fonctionner depuis la racine d'un clone neuf : `uvicorn app.main:app` et `pytest`.
+C'est l'ossature du chapitre 11. L'organisation interne de `app/` est la vôtre : routeurs, modèles, services, ce même chapitre en donne les raisons et les interdits. Ce que le rendu exige tient en trois commandes qui doivent fonctionner depuis la racine d'un clone neuf : `python -m app.db.init`, `uvicorn app.main:app` et `python -m pytest`.
 
-`requirements.txt` liste les dépendances avec leurs versions, celles de vos ateliers. `.gitignore` exclut le fichier de base et l'environnement virtuel.
+`requirements.txt` liste les dépendances avec leurs versions, celles de vos ateliers ; `requirements-dev.txt` porte les outils de test, `pytest` et `httpx` (chapitre 12). `.gitignore` exclut le fichier de base et l'environnement virtuel.
 
 ### B. Le README de lancement
 
@@ -315,7 +318,7 @@ Aucune image n'est demandée. Un schéma en texte et deux tableaux se lisent dan
 
 ### D. Les résultats des tests
 
-La sortie de `pytest`, recopiée telle quelle, avec son compte de tests et son temps. Une sortie verte collée dans un README vaut mieux qu'une phrase qui affirme que les tests passent.
+La sortie de `python -m pytest`, recopiée telle quelle, avec son compte de tests et son temps. Une sortie verte collée dans un README vaut mieux qu'une phrase qui affirme que les tests passent.
 
 Un test laissé en échec et recopié tel quel sera lu comme un test en échec : c'est le seul cas où la copie fidèle dessert son auteur.
 
@@ -328,9 +331,9 @@ Un test laissé en échec et recopié tel quel sera lu comme un test en échec :
 | Les erreurs métier | Les trois règles produisent `409` avec leur code, l'absence `404`, et le corps suit l'enveloppe du chapitre 07 |
 | Les relations | Les deux relations sont modélisées et lisibles par leurs routes ; annuler une réservation libère son créneau |
 | L'exécution locale | L'API tourne sur un fichier, la donnée survit au redémarrage, la documentation liste les routes |
-| Les tests de fumée | Deux tests indépendants, verts, lancés par `pytest` depuis la racine |
+| Les tests de fumée | Deux tests indépendants, verts, lancés par `python -m pytest` depuis la racine |
 | La documentation | Le README permet de lancer le projet sans aide, et porte le schéma et le tableau des routes |
-| Docker, facultatif | L'image se construit, une route répond depuis le conteneur, le fichier est sur un volume |
+| Docker, facultatif | L'image se construit, une route répond depuis le conteneur, le fichier de base est dans un dossier monté |
 
 Ces critères servent la relecture. La part de ce TP dans l'évaluation du module n'est pas fixée à ce jour, et aucune note n'est attribuée ici.
 
@@ -340,7 +343,7 @@ Ces critères servent la relecture. La part de ce TP dans l'évaluation du modul
 
 Avant de rendre, cochez honnêtement. Une case cochée sans avoir été vérifiée ne trompe que vous.
 
-- [ ] Mon dépôt démarre depuis un clone neuf : `pip install -r requirements.txt`, puis `uvicorn app.main:app --reload`, et la documentation s'ouvre.
+- [ ] Mon dépôt démarre depuis un clone neuf : `pip install -r requirements-dev.txt`, `python -m app.db.init`, puis `uvicorn app.main:app --reload`, et la documentation s'ouvre.
 - [ ] Les sept routes répondent aux chemins du contrat, avec les codes de succès du tableau, et mes `201` portent l'en-tête `Location`.
 - [ ] Un `nom` vide, une `capacite` à `0`, une `fin` antérieure au `debut` et un `effectif` à `0` rendent `422`, sans que ma route soit exécutée.
 - [ ] Réserver deux fois le même créneau rend `409` avec le code `creneau_indisponible`.
@@ -351,7 +354,7 @@ Avant de rendre, cochez honnêtement. Une case cochée sans avoir été vérifi�
 - [ ] Mes deux tests passent, et passent encore quand je les relance deux fois de suite.
 - [ ] Mon fichier SQLite n'est pas versionné, et son chemin se règle par une variable d'environnement documentée dans `.env.example`.
 - [ ] J'ai arrêté le serveur, je l'ai relancé, et `GET /salles` rend toujours mes salles.
-- [ ] Mon README porte le schéma relationnel, le tableau des routes, la façon de lancer, l'emplacement de la base et la sortie de `pytest`.
+- [ ] Mon README porte le schéma relationnel, le tableau des routes, la façon de lancer, l'emplacement de la base et la sortie de `python -m pytest`.
 - [ ] Si j'ai fait Docker : l'image se construit, une route répond depuis le conteneur, les données survivent à un redémarrage. Sinon, mon README le dit.
 
 ---

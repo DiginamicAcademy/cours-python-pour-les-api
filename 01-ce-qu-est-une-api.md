@@ -4,18 +4,18 @@
 
 ## Objectifs
 
-Vous avez déjà appelé une API sans le savoir : `print()`, `sorted()`, `json.loads()`
-sont des interfaces publiées par d'autres, avec un mode d'emploi. Ce chapitre
-pose le vocabulaire commun à tout le parcours : ce qu'est un contrat
-d'interface, ce qui change quand l'appel franchit le réseau, et ce qu'une API ne
-promet jamais.
+Vous avez déjà appelé une interface de programmation sans le savoir : `print()`,
+`sorted()`, `json.loads()` sont des interfaces publiées par d'autres, avec un
+mode d'emploi. Ce chapitre pose le vocabulaire commun à tout le parcours : ce
+qu'est un contrat d'interface, ce qui change quand l'appel franchit le réseau,
+et ce qu'elle ne promet jamais.
 
 À l'issue de ce chapitre, vous serez capable de :
 
-- expliquer ce qu'une API décrit, et ce qu'elle laisse caché ;
-- distinguer un appel de fonction, une bibliothèque et une API web ;
+- expliquer ce qu'une interface de programmation décrit, et ce qu'elle laisse caché ;
+- distinguer un appel de fonction, une bibliothèque et une interface web ;
 - décrire un échange client-serveur avec les mots ressource et représentation ;
-- reconnaître les limites d'une API documentée.
+- reconnaître les limites d'une interface documentée.
 
 > 📖 Vocabulaire et acronymes : [glossaire du cours](A-Glossaire-et-ressources.md).
 
@@ -52,7 +52,8 @@ Ce qui rend `sorted()` utilisable sans en lire le code, c'est son contrat :
 - elle échoue avec `TypeError` si les éléments ne sont pas comparables entre eux.
 
 Trois informations, et rien d'autre : vous savez tout ce qu'il faut pour
-l'appeler. La façon dont Python trie réellement (un tri par fusion, en CPython)
+l'appeler. La façon dont Python trie réellement (Timsort, en CPython : un tri
+par fusion adaptatif, complété par de l'insertion binaire sur les petits blocs)
 ne vous concerne pas, et peut changer d'une version à l'autre sans vous
 prévenir. C'est précisément ce que l'API protège : elle fige la surface, elle
 laisse l'intérieur libre.

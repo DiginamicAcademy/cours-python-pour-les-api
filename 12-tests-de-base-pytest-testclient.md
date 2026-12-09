@@ -91,13 +91,26 @@ pytest est un outil de test qui s'installe à côté de Python : il ne fait pas 
 bibliothèque standard, contrairement à `unittest`. Il n'impose ni classe ni héritage, et
 repose sur l'instruction `assert` du langage.
 
-```bash
-pip install pytest httpx
+pytest n'est pas une dépendance de l'application, et `httpx` ne le sera pas davantage
+(section III). Les deux se rangent dans un fichier de développement séparé,
+`requirements-dev.txt`, posé à côté de `requirements.txt` ; le chapitre 11 le place dans
+l'arborescence du projet, en voici le rappel :
+
+```text
+# requirements-dev.txt
+-r requirements.txt
+pytest
+httpx
 ```
 
-Ces deux paquets sont des outils de développement, pas des dépendances de l'application :
-un fichier `requirements-dev.txt` séparé les garde hors de l'image de production décrite
-au chapitre 13.
+```bash
+pip install -r requirements-dev.txt
+```
+
+L'image du chapitre 13 est une image de développement : elle installe ce fichier-là en
+plus de `requirements.txt`, et c'est pour cela que les tests y tournent aussi. Séparer les
+deux fichiers ne sert donc pas à écarter pytest de l'image, mais à garder la trace de ce
+qui est un outil et de ce qui est une dépendance de l'application.
 
 ### A. Un fichier, une fonction
 
@@ -108,12 +121,12 @@ def test_addition():
 ```
 
 ```bash
-pytest
+python -m pytest
 ```
 
-Lancé à la racine du projet, pytest cherche les fichiers nommés `test_*.py` ou
-`*_test.py`, puis, dans chacun, les fonctions dont le nom commence par `test`. Rien
-d'autre n'est exécuté.
+La commande s'écrit depuis la racine du projet. pytest y cherche les fichiers nommés
+`test_*.py` ou `*_test.py`, puis, dans chacun, les fonctions dont le nom commence par
+`test`. Rien d'autre n'est exécuté.
 
 Le corollaire surprend une première fois : une fonction mal nommée est ignorée en
 silence, et la campagne se termine par `no tests ran`, qu'on lit d'abord comme une
@@ -135,16 +148,26 @@ Deux conséquences pratiques :
 
 ### C. Où lancer la commande
 
-Depuis la racine du projet, celle qui contient le dossier `app/`. Si pytest répond
-`ModuleNotFoundError: No module named 'app'`, l'import échoue pour une raison de chemin :
+Toujours depuis la racine du projet, celle qui contient le dossier `app/`, et toujours
+sous la forme `python -m pytest`.
 
-```bash
-python -m pytest
-```
+Le `-m` n'est pas décoratif. `python -m pytest` exécute pytest comme un module de
+l'interpréteur, qui ajoute alors le dossier courant à son chemin d'import : le
+`from app.main import app` du test trouve le paquet `app`. La commande `pytest` seule
+lance l'exécutable installé dans l'environnement virtuel, sans passer par l'interpréteur,
+et le dossier courant n'arrive pas au chemin d'import : pytest y ajoute le dossier du
+fichier de test, pas la racine du projet. Le premier test s'arrête alors sur
+`ModuleNotFoundError: No module named 'app'`.
 
-Cette forme ajoute le dossier courant au chemin d'import de Python, ce que la commande
-`pytest` seule ne fait pas. Deux options utiles au passage : `pytest -q` pour un résumé
-court, et `pytest tests/test_reservations.py::test_creation_reservation_reussie` pour ne
+Mesuré sur le projet des chapitres 11 et 12, sans `tests/__init__.py` : `pytest` rend le
+code 2 sur ce message, `python -m pytest` rend `2 passed`. Contre-mesure, même projet avec
+le fichier `tests/__init__.py` : les deux formes rendent `2 passed`. Le défaut dépend donc
+de la disposition des fichiers, pas de votre code, et une campagne qui passe aujourd'hui
+peut casser au premier déplacement de test. `python -m pytest` marche dans les deux cas :
+c'est la seule forme que ce cours emploie.
+
+Deux options utiles au passage : `python -m pytest -q` pour un résumé court, et
+`python -m pytest tests/test_reservations.py::test_creation_reservation_reussie` pour ne
 lancer qu'un test pendant la mise au point.
 
 <a id="12-iii-client-de-test-fastapi"></a>
@@ -178,9 +201,11 @@ Le préfixe `/api/v1` vient de `API_PREFIX`, lu dans l'environnement au chapitre
 adresse recopiée dans dix tests transforme un changement de préfixe en dix corrections,
 dont une oubliée : d'où la constante en haut du module.
 
-Ce test lit la base de développement, supposée créée par le script d'initialisation du
-chapitre 11. Sans elle, la table n'existe pas et la route répond `500` : le test n'est pas
-faux, l'environnement n'est pas prêt. La section V montre comment s'en affranchir.
+Ce test lit la base de développement, à condition qu'elle ait été initialisée par
+`python -m app.db.init` (chapitre 11). Mesuré sans cette étape : la table n'existe pas, la
+route rend `500` sur `no such table: reservation`, et le test échoue alors qu'il est juste.
+Le verdict dépend donc de l'état du poste, ce qui est une dépendance encombrante ; la
+section V montre comment s'en affranchir.
 
 ### A. Ce qui se passe réellement
 
@@ -321,6 +346,12 @@ Trois détails portent tout le mécanisme.
   vit aussi longtemps que le processus : sans cette ligne, le deuxième test hérite des
   lignes du premier.
 
+Deux points d'ordre, souvent confondus. Le remplacement de dépendance est consulté à
+chaque requête, pas à la construction du client : le poser après `TestClient(app)`
+fonctionne, et ce qui compte est qu'il soit en place avant l'appel. La remise à zéro, elle,
+n'a lieu que dans `client_de_test()` : un test qui garde le client de module de la
+section III ne la déclenche jamais, et son verdict dépend alors de l'état du poste.
+
 La table des modèles est construite à partir des classes SQLModel, pas d'une migration :
 c'est ce qui rend l'installation tenable en six lignes, et c'est aussi sa principale
 limite, énoncée juste après.
@@ -341,10 +372,10 @@ limite, énoncée juste après.
 ### C. Une autre voie, écartée
 
 On peut aussi poser `DATABASE_URL=sqlite:///./test.db` dans l'environnement avant de
-lancer pytest. C'est plus court à écrire, plus fragile à l'usage : la configuration est lue
-à l'import, donc le résultat dépend de l'ordre des imports, et la campagne laisse un
-fichier derrière elle. La substitution de dépendance dit explicitement ce qu'elle
-remplace ; c'est ce qui la rend préférable dans un test.
+lancer `python -m pytest`. C'est plus court à écrire, plus fragile à l'usage : la
+configuration est lue à l'import, donc le résultat dépend de l'ordre des imports, et la
+campagne laisse un fichier derrière elle. La substitution de dépendance dit explicitement
+ce qu'elle remplace ; c'est ce qui la rend préférable dans un test.
 
 <a id="12-vi-ce-qui-sera-approfondi-ensuite"></a>
 
@@ -388,7 +419,8 @@ Contraintes :
    `{"salle_id": 1, "debut": "2027-01-11T09:00:00", "fin": "2027-01-11T12:00:00"}` ;
 3. il vérifie le code de statut, la valeur de `salle_id` dans la réponse et la présence
    d'un `id` ;
-4. il passe avec `pytest` lancé depuis la racine du projet, et repasse si on le relance.
+4. il passe avec `python -m pytest` lancé depuis la racine du projet, et repasse si on le
+   relance.
 
 Le point 4 est celui qui fait la différence entre un test et une écriture : lancez la
 campagne deux fois de suite.
@@ -397,7 +429,9 @@ campagne deux fois de suite.
 <summary>Corrigé - Exercice 25</summary>
 
 Le test utilise le client et la base isolée de la section V. Le fichier, en-tête et
-`client_de_test()` compris ; le test de liste de la section III peut rester à côté :
+`client_de_test()` compris ; le test de liste de la section III peut rester à côté, à
+condition de prendre `client_de_test()` comme les autres, sans quoi il lit la base de
+développement et son verdict dépend de l'état du poste :
 
 ```python
 # tests/test_reservations.py
@@ -467,9 +501,9 @@ clé étrangère (section V.B), donc la réservation est acceptée sans salle. L
 vérifiera que la salle existe, ce test devra créer la sienne avant d'envoyer la
 réservation.
 
-Le point 4 se vérifie en lançant deux fois `pytest` : la seconde campagne doit afficher
-le même nombre de tests passés. Si elle échoue sur un doublon, c'est que la base a
-survécu d'une campagne à l'autre, donc que `drop_all` a été oublié.
+Le point 4 se vérifie en lançant deux fois `python -m pytest` : la seconde campagne doit
+afficher le même nombre de tests passés. Si elle échoue sur un doublon, c'est que la base
+a survécu d'une campagne à l'autre, donc que `drop_all` a été oublié.
 
 </details>
 
@@ -526,8 +560,8 @@ Trois assertions, trois idées différentes :
   les routes qui enregistrent avant de valider.
 
 Pour voir ce que pytest affiche vraiment, cassez volontairement la deuxième assertion,
-remplacez `"salle_id"` par `"salle"`, relancez, lisez, puis rétablissez. Un échec lu une
-fois vaut dix succès.
+remplacez `"salle_id"` par `"salle"`, relancez `python -m pytest`, lisez, puis
+rétablissez. Un échec lu une fois vaut dix succès.
 
 </details>
 

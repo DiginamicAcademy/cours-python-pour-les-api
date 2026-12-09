@@ -149,36 +149,36 @@ commune : les chemins déclarés plus bas s'écrivent donc par rapport à elle.
 
 ```python
 def trouver_ou_404(creneau_id: int) -> CreneauLecture:
-    """Rend le creneau demande, ou leve un 404."""
+    """Rend le créneau demandé, ou lève un 404."""
     creneau = CRENEAUX.get(creneau_id)
     if creneau is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Creneau inconnu",
+            detail="Créneau inconnu",
         )
     return creneau
 
 
 @router.get("", response_model=list[CreneauLecture])
 def lire_creneaux() -> list[CreneauLecture]:
-    """Rend tous les creneaux connus, liste vide comprise."""
+    """Rend tous les créneaux connus, liste vide comprise."""
     return list(CRENEAUX.values())
 
 
 @router.get("/{creneau_id}", response_model=CreneauLecture)
 def lire_creneau(creneau_id: int) -> CreneauLecture:
-    """Rend un creneau, ou 404 s'il n'existe pas."""
+    """Rend un créneau, ou 404 s'il n'existe pas."""
     return trouver_ou_404(creneau_id)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=CreneauLecture)
 def creer_creneau(donnees: CreneauCreation, response: Response) -> CreneauLecture:
-    """Cree un creneau, rend 201, son identifiant et l'en-tete Location."""
+    """Crée un créneau, rend 201, son identifiant et l'en-tête Location."""
     for existant in CRENEAUX.values():
         if existant.salle == donnees.salle and existant.debut == donnees.debut:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="Un creneau commence deja dans cette salle a cette heure",
+                detail="Un créneau commence déjà dans cette salle à cette heure",
             )
     creneau = CreneauLecture(id=next(COMPTEUR), **donnees.model_dump())
     CRENEAUX[creneau.id] = creneau
@@ -188,7 +188,7 @@ def creer_creneau(donnees: CreneauCreation, response: Response) -> CreneauLectur
 
 @router.put("/{creneau_id}", response_model=CreneauLecture)
 def remplacer_creneau(creneau_id: int, donnees: CreneauCreation) -> CreneauLecture:
-    """Remplace un creneau entier, ou 404 s'il n'existe pas."""
+    """Remplace un créneau entier, ou 404 s'il n'existe pas."""
     trouver_ou_404(creneau_id)
     creneau = CreneauLecture(id=creneau_id, **donnees.model_dump())
     CRENEAUX[creneau_id] = creneau
@@ -206,7 +206,7 @@ def modifier_creneau(creneau_id: int, donnees: CreneauMaj) -> CreneauLecture:
 
 @router.delete("/{creneau_id}", status_code=status.HTTP_204_NO_CONTENT)
 def supprimer_creneau(creneau_id: int) -> Response:
-    """Supprime un creneau, ou 404 s'il n'existe pas."""
+    """Supprime un créneau, ou 404 s'il n'existe pas."""
     trouver_ou_404(creneau_id)
     del CRENEAUX[creneau_id]
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -353,7 +353,7 @@ au schéma et c'est `422`, soit votre code lève explicitement une `HTTPExceptio
 en `400`. Ce chapitre n'en a pas besoin, et c'est un enseignement en soi : sur une
 API FastAPI, un `400` est toujours un choix, jamais un défaut.
 
-`422 Unprocessable Entity` : le corps ou un paramètre ne correspond pas au
+`422 Unprocessable Content` : le corps ou un paramètre ne correspond pas au
 schéma. FastAPI le produit seul, avant d'appeler votre fonction. Le corps est
 celui décrit au chapitre 05 : un objet `detail` qui porte une liste, chaque entrée
 situant le champ fautif par son `loc`.
@@ -631,25 +631,25 @@ Auto-évaluation, à cocher avant de lire le corrigé.
 
 ```python
 def trouver_ou_404(creneau_id: int) -> CreneauLecture:
-    """Rend le creneau demande, ou leve un 404."""
+    """Rend le créneau demandé, ou lève un 404."""
     creneau = CRENEAUX.get(creneau_id)
     if creneau is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Creneau inconnu",
+            detail="Créneau inconnu",
         )
     return creneau
 
 
 @router.get("", response_model=list[CreneauLecture])
 def lire_creneaux() -> list[CreneauLecture]:
-    """Rend tous les creneaux connus, liste vide comprise."""
+    """Rend tous les créneaux connus, liste vide comprise."""
     return list(CRENEAUX.values())
 
 
 @router.get("/{creneau_id}", response_model=CreneauLecture)
 def lire_creneau(creneau_id: int) -> CreneauLecture:
-    """Rend un creneau, ou 404 s'il n'existe pas."""
+    """Rend un créneau, ou 404 s'il n'existe pas."""
     return trouver_ou_404(creneau_id)
 ```
 
@@ -698,12 +698,12 @@ Auto-évaluation, à cocher avant de lire le corrigé.
 ```python
 @router.post("", status_code=status.HTTP_201_CREATED, response_model=CreneauLecture)
 def creer_creneau(donnees: CreneauCreation, response: Response) -> CreneauLecture:
-    """Cree un creneau, rend 201, son identifiant et l'en-tete Location."""
+    """Crée un créneau, rend 201, son identifiant et l'en-tête Location."""
     for existant in CRENEAUX.values():
         if existant.salle == donnees.salle and existant.debut == donnees.debut:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail="Un creneau commence deja dans cette salle a cette heure",
+                detail="Un créneau commence déjà dans cette salle à cette heure",
             )
     creneau = CreneauLecture(id=next(COMPTEUR), **donnees.model_dump())
     CRENEAUX[creneau.id] = creneau
@@ -713,7 +713,7 @@ def creer_creneau(donnees: CreneauCreation, response: Response) -> CreneauLectur
 
 @router.put("/{creneau_id}", response_model=CreneauLecture)
 def remplacer_creneau(creneau_id: int, donnees: CreneauCreation) -> CreneauLecture:
-    """Remplace un creneau entier, ou 404 s'il n'existe pas."""
+    """Remplace un créneau entier, ou 404 s'il n'existe pas."""
     trouver_ou_404(creneau_id)
     creneau = CreneauLecture(id=creneau_id, **donnees.model_dump())
     CRENEAUX[creneau_id] = creneau
@@ -731,7 +731,7 @@ def modifier_creneau(creneau_id: int, donnees: CreneauMaj) -> CreneauLecture:
 
 @router.delete("/{creneau_id}", status_code=status.HTTP_204_NO_CONTENT)
 def supprimer_creneau(creneau_id: int) -> Response:
-    """Supprime un creneau, ou 404 s'il n'existe pas."""
+    """Supprime un créneau, ou 404 s'il n'existe pas."""
     trouver_ou_404(creneau_id)
     del CRENEAUX[creneau_id]
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -803,15 +803,15 @@ Auto-évaluation, à cocher avant de lire le corrigé.
 | --- | --- | --- | --- | --- |
 | 1 | `GET /creneaux` | 200 | les créneaux 1 et 2 | inchangé |
 | 2 | `GET /creneaux/2` | 200 | le créneau 2 | inchangé |
-| 3 | `GET /creneaux/7` | 404 | `{"detail": "Creneau inconnu"}` | inchangé |
+| 3 | `GET /creneaux/7` | 404 | `{"detail": "Créneau inconnu"}` | inchangé |
 | 4 | `GET /creneaux/abc` | 422 | `detail` en liste, sur le paramètre de chemin | inchangé |
 | 5 | `POST /creneaux` | 201 | le créneau 3, en-tête `Location: /creneaux/3` | 3 créneaux |
-| 6 | `POST /creneaux` | 409 | `{"detail": "Un creneau commence deja dans cette salle a cette heure"}` | inchangé |
+| 6 | `POST /creneaux` | 409 | `{"detail": "Un créneau commence déjà dans cette salle à cette heure"}` | inchangé |
 | 7 | `POST /creneaux` | 422 | `detail` en liste, champ `fin` manquant | inchangé |
 | 8 | `PATCH /creneaux/1` | 200 | le créneau 1, fin à 11:00 | créneau 1 modifié |
 | 9 | `PUT /creneaux/2` | 200 | le créneau 2, au 2027-01-08 | créneau 2 remplacé |
 | 10 | `DELETE /creneaux/3` | 204 | aucun corps | 2 créneaux |
-| 11 | `DELETE /creneaux/3` | 404 | `{"detail": "Creneau inconnu"}` | inchangé |
+| 11 | `DELETE /creneaux/3` | 404 | `{"detail": "Créneau inconnu"}` | inchangé |
 
 Ce que chaque ligne enseigne.
 

@@ -67,7 +67,8 @@ Accept: application/json
 - `Accept` annonce le format de représentation que le client sait lire.
 
 Une ligne vide sépare toujours les en-têtes du corps. Ici elle est immédiatement
-suivie de la fin du message : une requête `GET` ne transporte pas de corps.
+suivie de la fin du message : une requête `GET` n'a pas de corps défini par la
+norme.
 
 ### B. La réponse
 
@@ -122,7 +123,7 @@ en parties stables.
 | schéma | `https` | le protocole employé |
 | autorité | `api.mediatheque.example` | l'hôte, et le port s'il n'est pas celui par défaut |
 | chemin | `/livres/42` | la ressource visée sur cet hôte |
-| requête | `?disponible=false&tri=titre` | les paramètres, sous forme de couples clé-valeur |
+| chaîne de requête | `?disponible=false&tri=titre` | les paramètres, sous forme de couples clé-valeur |
 | fragment | `#resume` | une ancre interne au document |
 
 Le fragment mérite une mention : il n'est jamais envoyé au serveur. Il reste chez
