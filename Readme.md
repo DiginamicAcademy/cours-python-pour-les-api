@@ -29,8 +29,8 @@ développeur d'applications (CDA, RNCP37873).
 - Encadrement : formateur.
 - Auteur : Robin Hotton (robinhotton).
 
-Le séquençage détaillé du module est en cours d'analyse. Le sommaire des
-chapitres sera publié ici une fois le découpage validé.
+Le programme détaillé et les chapitres seront publiés sur cette page avant le
+début du parcours, le 6 janvier 2027.
 
 ## Prérequis
 
