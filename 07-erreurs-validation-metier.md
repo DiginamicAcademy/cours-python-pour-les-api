@@ -69,6 +69,7 @@ Une règle qui ne dépend que du corps reçu a sa place dans le schéma, même q
 class CreneauCreate(BaseModel):
     """Corps attendu pour ouvrir un créneau dans une salle."""
 
+    salle: str
     debut: datetime
     fin: datetime
 
