@@ -553,8 +553,7 @@ jour ? Le schéma ne tranche pas à votre place ; l'énoncé de la question, si.
 
 ## Exercices
 
-### Exercice 17 - Modéliser une médiathèque (durée ~30 min)
-
+### Exercice 17 - Modéliser une médiathèque
 Une médiathèque veut exposer par API ses auteurs, ses livres et ses emprunts.
 Voici les règles recueillies auprès du service.
 
@@ -660,8 +659,7 @@ homonymes s'y confondent.
 
 </details>
 
-### Exercice 18 - Confronter le modèle à trois requêtes métier (durée ~25 min)
-
+### Exercice 18 - Confronter le modèle à trois requêtes métier
 Reprenez le schéma de l'exercice 17 et chargez ces données.
 
 Auteurs : Italo Calvino (1923), Ursula Le Guin (1929).

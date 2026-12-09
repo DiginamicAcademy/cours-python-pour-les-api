@@ -36,7 +36,7 @@ développeur d'applications (CDA, RNCP37873).
 
 |  | Support |
 | --- | --- |
-| 🔴 | [TP-01 - API de réservation](tp/TP-01-api-crud.md) |
+| 🔴 | [TP-01 - API de réservation](14-TP-01-api-crud.md) |
 
 ## Organisation
 

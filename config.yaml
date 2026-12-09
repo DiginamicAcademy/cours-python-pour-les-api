@@ -1,11 +1,11 @@
 # Déclaration du cours, en deux sections. Vérifiée à chaque push qui la modifie
-# (workflow "Vérifier"). Voir le chapitre 00-Creer-un-depot-de-cours.md.
+# (workflow "Vérifier"). Voir gabarit/00-Creer-un-depot-de-cours.md.
 #
 # - course : ce que vise le cours. Recopiée à chaque version dans sa partie
 #   pédagogique, le dépôt privé <ce-dépôt>-Peda, où elle sert à produire
-#   RNCP.yaml et le syllabus (chapitre 05-Partie-pedagogique.md).
+#   RNCP.yaml et le syllabus (gabarit/05-Partie-pedagogique.md).
 # - credits : qui signe le cours, et avec quels comptes GitHub. Reprise
-#   par le support de cours, elle reste dans ce dépôt (chapitre
+#   par le support de cours, elle reste dans ce dépôt (gabarit/
 #   04-Auteurs-et-contributeurs.md).
 course:
   name: "Python pour les API"

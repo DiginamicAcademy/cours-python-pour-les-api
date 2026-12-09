@@ -1,4 +1,4 @@
-[← Chapitre précédent](03-Slides.md) · [Sommaire](Readme.md) · [Chapitre suivant →](05-Partie-pedagogique.md)
+[← Chapitre précédent](03-Slides.md) · [Sommaire](../Readme.md) · [Chapitre suivant →](05-Partie-pedagogique.md)
 
 # Créditer l'auteur et les contributeurs
 
@@ -141,4 +141,4 @@ il expose les adresses qu'il cite : mieux vaut le supprimer.
 
 ---
 
-[← Chapitre précédent](03-Slides.md) · [Sommaire](Readme.md) · [Chapitre suivant →](05-Partie-pedagogique.md)
+[← Chapitre précédent](03-Slides.md) · [Sommaire](../Readme.md) · [Chapitre suivant →](05-Partie-pedagogique.md)

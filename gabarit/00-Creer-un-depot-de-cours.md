@@ -1,4 +1,4 @@
-[Sommaire](Readme.md) · [Chapitre suivant →](01-Exemple%20de%20cours%20en%20un%20seul%20fichier.md)
+[Sommaire](../Readme.md) · [Chapitre suivant →](01-Exemple%20de%20cours%20en%20un%20seul%20fichier.md)
 
 # Créer le dépôt d'un cours
 
@@ -91,7 +91,7 @@ pas.
 Son titre de niveau 1 est le nom du cours : il figure sur la page de garde et
 nomme les fichiers produits — « Angular — les fondamentaux » donne
 `Angular-les-fondamentaux-support-de-cours.pdf`. Le reste suit les conseils du
-[Readme du template](Readme.md) : les objectifs pédagogiques, puis le parcours
+[Readme du template](../Readme.md) : les objectifs pédagogiques, puis le parcours
 en tableau. Le bloc du logo, en tête, se garde tel quel.
 
 **Les chapitres.** Supprimer les fichiers `00-` à `05-` du template, puis écrire
@@ -161,4 +161,4 @@ Les versions suivantes se numérotent de même : `v1.1` pour une correction,
 
 ---
 
-[Sommaire](Readme.md) · [Chapitre suivant →](01-Exemple%20de%20cours%20en%20un%20seul%20fichier.md)
+[Sommaire](../Readme.md) · [Chapitre suivant →](01-Exemple%20de%20cours%20en%20un%20seul%20fichier.md)

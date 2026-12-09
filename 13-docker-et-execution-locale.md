@@ -1,4 +1,4 @@
-[← Chapitre précédent](12-tests-de-base-pytest-testclient.md) · [Sommaire](Readme.md) · [Chapitre suivant →](A-Glossaire-et-ressources.md)
+[← Chapitre précédent](12-tests-de-base-pytest-testclient.md) · [Sommaire](Readme.md) · [Chapitre suivant →](14-TP-01-api-crud.md)
 
 # 13 - Rappel Docker et exécution locale
 
@@ -333,8 +333,7 @@ Ces sujets arrivent dans le module de qualité et d'intégration continue pour l
 
 ## Exercices
 
-### Exercice 27 - Faire tourner l'API sur un fichier SQLite (durée ~20 min)
-
+### Exercice 27 - Faire tourner l'API sur un fichier SQLite
 Vous partez de l'API du chapitre 12, dont la racine contient `app/`, `tests/` et `requirements.txt`. Vous travaillez sans Docker, sur le poste.
 
 1. Créez le dossier `data/` à la racine du projet, puis ajoutez au `.gitignore` le fichier de base `data/*.db`, le fichier `.env` et le dossier `.venv/`.
@@ -369,8 +368,7 @@ Le fichier n'est pas en cause, c'est son dossier. L'erreur remonte au premier ac
 
 </details>
 
-### Exercice 28 - Construire l'image et exécuter l'API en conteneur (durée ~70 min)
-
+### Exercice 28 - Construire l'image et exécuter l'API en conteneur
 Atelier. Vous produisez l'image de l'API de l'exercice 27 et vous l'exécutez dans un conteneur, avec la base sur un montage.
 
 Livrables attendus, à la racine du projet :
@@ -521,4 +519,4 @@ Le dossier `data/` est intact, et c'est vérifiable par `ls data/`. Pour tout ef
 
 ---
 
-[← Chapitre précédent](12-tests-de-base-pytest-testclient.md) · [Sommaire](Readme.md) · [Chapitre suivant →](A-Glossaire-et-ressources.md)
+[← Chapitre précédent](12-tests-de-base-pytest-testclient.md) · [Sommaire](Readme.md) · [Chapitre suivant →](14-TP-01-api-crud.md)

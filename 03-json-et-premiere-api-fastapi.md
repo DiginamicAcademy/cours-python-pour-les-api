@@ -282,8 +282,7 @@ C'est un serveur de développement : une seule instance, un rechargement permane
 
 ## Exercices
 
-### Exercice 6 - Traduire un document JSON en structures Python (durée ~15 min)
-
+### Exercice 6 - Traduire un document JSON en structures Python
 Un service de boissons renvoie ce document.
 
 ```json
@@ -347,8 +346,7 @@ Un objet `datetime` n'a aucune représentation JSON : `json.dumps` lève une `Ty
 
 </details>
 
-### Exercice 7 - Mettre en service deux routes de lecture (durée ~30 min)
-
+### Exercice 7 - Mettre en service deux routes de lecture
 Un service de réservation de salles veut sa première API. Le contrat tient en deux routes.
 
 - `GET /salles` rend le tableau JSON des salles.

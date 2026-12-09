@@ -1,4 +1,4 @@
-[← Chapitre précédent](04-Auteurs-et-contributeurs.md) · [Sommaire](Readme.md)
+[← Chapitre précédent](04-Auteurs-et-contributeurs.md) · [Sommaire](../Readme.md)
 
 # Déclarer le cours et sa partie pédagogique
 
@@ -170,4 +170,4 @@ main en choisissant le tag dans « Use workflow from ».
 
 ---
 
-[← Chapitre précédent](04-Auteurs-et-contributeurs.md) · [Sommaire](Readme.md)
+[← Chapitre précédent](04-Auteurs-et-contributeurs.md) · [Sommaire](../Readme.md)

@@ -44,10 +44,10 @@ interface de programmation applicative (API).
 
 Le fil conducteur du chapitre est un créneau de réservation de salle : une salle,
 une heure de début, une heure de fin, et un identifiant attribué par le serveur.
-La salle y figure comme une simple chaîne de caractères ; elle deviendra une
-entité à part au chapitre 08, et la relation entre les deux au chapitre 09. Le
-domaine est volontairement pauvre. Ce qui compte ici n'est pas le métier, mais
-la forme de l'échange.
+La salle y figure comme une référence : un identifiant qui désigne une entrée
+d'un petit magasin de salles. Le chapitre 08 en fera une entité à part, et le
+chapitre 09 la relation entre les deux. Le domaine est volontairement pauvre.
+Ce qui compte ici n'est pas le métier, mais la forme de l'échange.
 
 ### A. Ce qui reste à décider
 
@@ -69,8 +69,9 @@ tâtons.
 
 ### B. Trois modèles, parce que le client ne dit pas tout
 
-Les modèles d'entrée et de sortie ne coïncident pas, et c'est l'identifiant qui
-les sépare : le client ne le fournit jamais, le serveur le rend toujours.
+Les modèles d'entrée et de sortie ne coïncident pas, et c'est l'identifiant du
+créneau qui les sépare : le client ne le fournit jamais, le serveur le rend
+toujours.
 
 ```python
 from datetime import datetime
@@ -82,65 +83,82 @@ from pydantic import BaseModel, Field
 router = APIRouter(prefix="/creneaux", tags=["creneaux"])
 
 
-class CreneauCreation(BaseModel):
-    """Ce que le client fournit : jamais l'identifiant."""
+class CreneauCreate(BaseModel):
+    """Ce que le client fournit : jamais l'identifiant du créneau."""
 
-    salle: str = Field(min_length=1, max_length=20)
+    salle_id: int = Field(gt=0)
     debut: datetime
     fin: datetime
 
 
-class CreneauMaj(BaseModel):
+class CreneauPatch(BaseModel):
     """Modification partielle : chaque champ peut manquer."""
 
-    salle: str | None = Field(default=None, min_length=1, max_length=20)
+    salle_id: int | None = Field(default=None, gt=0)
     debut: datetime | None = None
     fin: datetime | None = None
 
 
-class CreneauLecture(CreneauCreation):
-    """Ce que l'API rend : les champs fournis, plus l'identifiant."""
+class CreneauRead(CreneauCreate):
+    """Ce que l'API rend : les champs fournis, plus l'identifiant du créneau."""
 
     id: int
 ```
 
-Les trois noms suivent la convention posée au chapitre 05 : `Creation` pour ce
-qu'on reçoit, `Maj` pour une mise à jour partielle, `Lecture` pour ce qu'on rend.
-`CreneauLecture` hérite de `CreneauCreation` : la réponse contient tout ce que le
+Les trois noms suivent la convention posée au chapitre 05 : `Create` pour ce
+qu'on reçoit, `Patch` pour une mise à jour partielle, `Read` pour ce qu'on rend.
+`CreneauRead` hérite de `CreneauCreate` : la réponse contient tout ce que le
 corps fournissait, plus l'identifiant. L'héritage va dans ce sens et pas dans
 l'autre, sans quoi une route de création pourrait recevoir un `id`.
 
-`CreneauCreation` sert deux fois, à la création et au remplacement, parce que les
-deux exigent exactement les mêmes champs. `CreneauMaj` a une autre forme : ses
+`CreneauCreate` sert deux fois, à la création et au remplacement, parce que les
+deux exigent exactement les mêmes champs. `CreneauPatch` a une autre forme : ses
 trois champs sont facultatifs, et c'est leur absence qui porte le sens. Il
-n'hérite pas de `CreneauCreation`, pour la raison donnée au chapitre précédent :
+n'hérite pas de `CreneauCreate`, pour la raison donnée au chapitre précédent :
 un champ obligatoire ajouté demain à la création passerait sinon dans le corps
 d'une modification partielle.
 
-Les contraintes de `salle` sont répétées dans `CreneauMaj`, et ce n'est pas de
-la prudence excessive. Sans elles, le `PATCH` accepterait une salle vide que la
-création refuse : la validation serait contournable par la porte de derrière.
+Les contraintes de `salle_id` sont répétées dans `CreneauPatch`, et ce n'est pas
+de la prudence excessive. Sans elles, le `PATCH` accepterait un identifiant nul
+que la création refuse : la validation serait contournable par la porte de
+derrière.
 
 Cette factorisation a une limite, et il faut la connaître : le jour où la création
 demandera un champ que le remplacement ne doit pas toucher (une date de création,
 une référence de facture), les deux usages se séparent. Deux modèles
 identiques aujourd'hui ne prouvent pas qu'ils resteront identiques.
 
-Une salle vide ou de plus de 20 caractères est refusée sans qu'une ligne de
+Un identifiant de salle nul ou négatif est refusé sans qu'une ligne de
 vérification soit écrite : c'est `Field` qui s'en charge, sur les trois routes
 d'écriture.
 
 ### C. Le routeur et le stockage du chapitre
 
 ```python
-CRENEAUX: dict[int, CreneauLecture] = {}
+class Salle(BaseModel):
+    """Une salle réservable : ce qu'un créneau référence."""
+
+    id: int
+    nom: str
+    capacite: int
+
+
+SALLES: dict[int, Salle] = {
+    1: Salle(id=1, nom="A101", capacite=12),
+    2: Salle(id=2, nom="B204", capacite=20),
+    3: Salle(id=3, nom="C305", capacite=8),
+}
+
+CRENEAUX: dict[int, CreneauRead] = {}
 COMPTEUR = count(1)
 ```
 
 Un dictionnaire indexé par identifiant, et un compteur qui fournit les suivants.
-Ce choix de stockage est examiné à la section V ; retenez pour l'instant qu'il
-tient lieu de base de données et que rien d'autre n'en dépend dans le code qui
-suit.
+Les salles suivent la même forme, à une différence près : leur dictionnaire est
+rempli d'avance et l'API ne le modifie jamais. Il ne sert qu'à répondre à une
+question, celle de savoir si un identifiant désigne une salle. Ce choix de
+stockage est examiné à la section V ; retenez pour l'instant qu'il tient lieu de
+base de données et que rien d'autre n'en dépend dans le code qui suit.
 
 Le `prefix="/creneaux"` du routeur rassemble les adresses sous une racine
 commune : les chemins déclarés plus bas s'écrivent donc par rapport à elle.
@@ -148,7 +166,7 @@ commune : les chemins déclarés plus bas s'écrivent donc par rapport à elle.
 ### D. Les routes
 
 ```python
-def trouver_ou_404(creneau_id: int) -> CreneauLecture:
+def trouver_ou_404(creneau_id: int) -> CreneauRead:
     """Rend le créneau demandé, ou lève un 404."""
     creneau = CRENEAUX.get(creneau_id)
     if creneau is None:
@@ -159,46 +177,61 @@ def trouver_ou_404(creneau_id: int) -> CreneauLecture:
     return creneau
 
 
-@router.get("", response_model=list[CreneauLecture])
-def lire_creneaux() -> list[CreneauLecture]:
+def trouver_salle_ou_404(salle_id: int) -> Salle:
+    """Rend la salle demandée, ou lève un 404."""
+    salle = SALLES.get(salle_id)
+    if salle is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Salle inconnue",
+        )
+    return salle
+
+
+@router.get("", response_model=list[CreneauRead])
+def lire_creneaux() -> list[CreneauRead]:
     """Rend tous les créneaux connus, liste vide comprise."""
     return list(CRENEAUX.values())
 
 
-@router.get("/{creneau_id}", response_model=CreneauLecture)
-def lire_creneau(creneau_id: int) -> CreneauLecture:
+@router.get("/{creneau_id}", response_model=CreneauRead)
+def lire_creneau(creneau_id: int) -> CreneauRead:
     """Rend un créneau, ou 404 s'il n'existe pas."""
     return trouver_ou_404(creneau_id)
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, response_model=CreneauLecture)
-def creer_creneau(donnees: CreneauCreation, response: Response) -> CreneauLecture:
+@router.post("", status_code=status.HTTP_201_CREATED, response_model=CreneauRead)
+def creer_creneau(donnees: CreneauCreate, response: Response) -> CreneauRead:
     """Crée un créneau, rend 201, son identifiant et l'en-tête Location."""
+    trouver_salle_ou_404(donnees.salle_id)
     for existant in CRENEAUX.values():
-        if existant.salle == donnees.salle and existant.debut == donnees.debut:
+        if existant.salle_id == donnees.salle_id and existant.debut == donnees.debut:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Un créneau commence déjà dans cette salle à cette heure",
             )
-    creneau = CreneauLecture(id=next(COMPTEUR), **donnees.model_dump())
+    creneau = CreneauRead(id=next(COMPTEUR), **donnees.model_dump())
     CRENEAUX[creneau.id] = creneau
     response.headers["Location"] = f"/creneaux/{creneau.id}"
     return creneau
 
 
-@router.put("/{creneau_id}", response_model=CreneauLecture)
-def remplacer_creneau(creneau_id: int, donnees: CreneauCreation) -> CreneauLecture:
+@router.put("/{creneau_id}", response_model=CreneauRead)
+def remplacer_creneau(creneau_id: int, donnees: CreneauCreate) -> CreneauRead:
     """Remplace un créneau entier, ou 404 s'il n'existe pas."""
     trouver_ou_404(creneau_id)
-    creneau = CreneauLecture(id=creneau_id, **donnees.model_dump())
+    trouver_salle_ou_404(donnees.salle_id)
+    creneau = CreneauRead(id=creneau_id, **donnees.model_dump())
     CRENEAUX[creneau_id] = creneau
     return creneau
 
 
-@router.patch("/{creneau_id}", response_model=CreneauLecture)
-def modifier_creneau(creneau_id: int, donnees: CreneauMaj) -> CreneauLecture:
+@router.patch("/{creneau_id}", response_model=CreneauRead)
+def modifier_creneau(creneau_id: int, donnees: CreneauPatch) -> CreneauRead:
     """Applique les seuls champs fournis, ou 404 s'il n'existe pas."""
     actuel = trouver_ou_404(creneau_id)
+    if donnees.salle_id is not None:
+        trouver_salle_ou_404(donnees.salle_id)
     modifie = actuel.model_copy(update=donnees.model_dump(exclude_unset=True))
     CRENEAUX[creneau_id] = modifie
     return modifie
@@ -212,7 +245,7 @@ def supprimer_creneau(creneau_id: int) -> Response:
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 ```
 
-Trois remarques sur ce bloc.
+Quatre remarques sur ce bloc.
 
 La première porte sur la fonction `trouver_ou_404`. Trois routes peuvent échouer
 de la même façon, sur la même cause. Écrire le message une seule fois garantit
@@ -223,12 +256,19 @@ La deuxième porte sur `exclude_unset=True`, déjà expliqué au chapitre 05 : s
 lui, le `PATCH` écraserait par `None` les champs que le client n'a pas envoyés,
 ce qui est le comportement du `PUT` appliqué par erreur. Notez d'ailleurs que
 `model_copy` ne revalide pas les valeurs reçues : elles sont déjà validées par
-`CreneauMaj`, ce qui suffit ici.
+`CreneauPatch`, ce qui suffit ici.
 
 La troisième porte sur le contrôle de doublon. Il parcourt tous les créneaux, ce
 qui est acceptable sur un dictionnaire de démonstration et inacceptable sur une
 table de production. Ce contrôle deviendra une contrainte d'unicité dans la base,
 au chapitre 10, et le code de refus ne changera pas.
+
+La quatrième porte sur la vérification de la salle. Elle passe avant toute
+écriture, et sur les trois routes d'écriture : `POST` et `PUT` l'exigent, `PATCH`
+seulement quand le corps nomme une salle. Le geste est celui de `trouver_ou_404`,
+appliqué à un autre dictionnaire, et pour la même raison : un refus écrit une
+fois se lira toujours pareil. Reste à savoir quel code rendre, et c'est la
+section III qui le tranche.
 
 Pour monter ce routeur dans une application :
 
@@ -338,6 +378,13 @@ ambiguë la question "que renvoie une suppression ?".
 `404 Not Found` : l'adresse ne désigne rien. L'identifiant est valide, il
 correspond simplement à un créneau qui n'existe pas, ou plus.
 
+Une salle inconnue relève du même code, et pour la même logique : la demande est
+bien formée, elle désigne une chose qui n'existe pas. Ce n'est pas un `422` : le
+schéma est satisfait, un entier reste un entier, et FastAPI n'a rien à y redire.
+Ce n'est pas non plus un `409` : l'état ne refuse pas la demande, il ne contient
+pas la salle qu'elle nomme. Le corps de la réponse dit laquelle manque :
+`{"detail": "Salle inconnue"}`.
+
 Un piège classique : `GET /creneaux/abc` ne rend pas `404`, mais `422`. La route a
 bien été reconnue, la valeur du paramètre n'est pas un entier : le refus porte sur
 la forme de la demande, pas sur l'existence de la ressource.
@@ -375,7 +422,7 @@ Il signale une exception que personne n'a prévue. Le chapitre suivant est consa
 | 201 | vous, `status_code=201` | création réussie | lire le corps, retenir `Location` |
 | 204 | vous, `status_code=204` | suppression réussie | ne rien lire |
 | 400 | vous, à la main | demande incohérente dans son ensemble | corriger la demande |
-| 404 | vous, `HTTPException` | identifiant absent | changer d'adresse ou créer |
+| 404 | vous, `HTTPException` | identifiant absent, salle inconnue | changer d'adresse, créer, ou corriger la salle visée |
 | 409 | vous, `HTTPException` | état incompatible avec la demande | changer les données |
 | 422 | FastAPI, automatiquement | corps ou paramètre non conforme | corriger le schéma envoyé |
 | 500 | FastAPI, automatiquement | exception non prévue | remonter le défaut |
@@ -429,9 +476,9 @@ Une création répond `201` et indique où. C'est le rôle de `Location`, et il
 s'ajoute par l'objet `Response` que FastAPI injecte dans la fonction :
 
 ```python
-def creer_creneau(donnees: CreneauCreation, response: Response) -> CreneauLecture:
+def creer_creneau(donnees: CreneauCreate, response: Response) -> CreneauRead:
     ...
-    creneau = CreneauLecture(id=next(COMPTEUR), **donnees.model_dump())
+    creneau = CreneauRead(id=next(COMPTEUR), **donnees.model_dump())
     CRENEAUX[creneau.id] = creneau
     response.headers["Location"] = f"/creneaux/{creneau.id}"
     return creneau
@@ -454,12 +501,16 @@ ressource.
 
 ### C. L'identifiant dans le chemin, jamais dans le corps
 
-Aucun de nos modèles d'entrée ne porte `id`. Ce n'est pas un oubli.
+Aucun de nos modèles d'entrée ne porte l'`id` du créneau. Ce n'est pas un oubli.
 
 L'identifiant d'une route `PUT /creneaux/3` est dans l'adresse. S'il figurait
 aussi dans le corps, il faudrait décider quoi faire quand les deux diffèrent :
 refuser, ignorer l'un, faire confiance à l'autre. Trois réponses défendables, donc
 une ambiguïté à ne pas créer.
+
+`salle_id` n'est pas une exception : c'est une donnée de la demande, qui désigne
+une autre ressource, pas l'identité de celle qu'on crée. Le serveur la reçoit du
+client précisément parce qu'il ne la fabrique pas.
 
 Que se passe-t-il si un client envoie tout de même un `id` dans le corps ? Pydantic
 ignore par défaut les champs inconnus : la valeur est écartée sans erreur, et
@@ -480,7 +531,8 @@ problèmes, et le second se résout sans le premier.
 
 Un dictionnaire rend les deux services dont ce chapitre a besoin : retrouver un
 créneau par son identifiant, et parcourir la collection. Il ne rend rien d'autre,
-et c'est précisément l'intérêt.
+et c'est précisément l'intérêt. Celui des salles rend un seul service, dire si un
+identifiant désigne une salle, et il le rend sans jamais changer.
 
 ### B. Ce que cela coûte
 
@@ -514,7 +566,8 @@ Si l'ordre compte, il s'obtient par un tri explicite, et il se documente.
 Les six routes, leurs adresses, leurs codes, la forme des corps et l'en-tête
 `Location` survivront au remplacement du dictionnaire par une table SQLite. Seuls
 les corps de fonctions changeront : un `select` au lieu d'un `get`, un `commit` au
-lieu d'une affectation, une contrainte d'unicité au lieu d'un balayage.
+lieu d'une affectation, une contrainte d'unicité au lieu d'un balayage, une clé
+étrangère vers la table des salles au lieu d'une entrée de `SALLES`.
 
 C'est la raison d'être de ce chapitre. Un contrat décidé avant le stockage ne
 porte aucune trace du stockage ; un contrat décidé après en porte partout, et
@@ -528,7 +581,8 @@ chaque changement de base devient une rupture pour les clients.
 
 Le serveur se lance comme au chapitre 03, et ces appels supposent un stockage
 vide. Les valeurs sont fictives ; les dates suivent la norme ISO 8601, qui écrit
-une date et une heure sous la forme `2027-01-06T09:00:00`.
+une date et une heure sous la forme `2027-01-06T09:00:00`. Les salles ne bougent
+pas : 1 pour `A101`, 2 pour `B204`, 3 pour `C305`.
 
 ```bash
 # 1. la collection est vide
@@ -537,12 +591,12 @@ curl -s -i http://127.0.0.1:8000/creneaux
 # 2. une creation
 curl -s -i -X POST http://127.0.0.1:8000/creneaux \
   -H "Content-Type: application/json" \
-  -d '{"salle": "A101", "debut": "2027-01-06T09:00:00", "fin": "2027-01-06T10:30:00"}'
+  -d '{"salle_id": 1, "debut": "2027-01-06T09:00:00", "fin": "2027-01-06T10:30:00"}'
 
 # 3. la meme creation, une seconde fois : refus attendu
 curl -s -i -X POST http://127.0.0.1:8000/creneaux \
   -H "Content-Type: application/json" \
-  -d '{"salle": "A101", "debut": "2027-01-06T09:00:00", "fin": "2027-01-06T10:30:00"}'
+  -d '{"salle_id": 1, "debut": "2027-01-06T09:00:00", "fin": "2027-01-06T10:30:00"}'
 
 # 4. l'element cree
 curl -s -i http://127.0.0.1:8000/creneaux/1
@@ -553,7 +607,12 @@ curl -s -i http://127.0.0.1:8000/creneaux/99
 # 6. un identifiant mal forme
 curl -s -i http://127.0.0.1:8000/creneaux/abc
 
-# 7. une suppression, puis sa repetition
+# 7. une salle inconnue
+curl -s -i -X POST http://127.0.0.1:8000/creneaux \
+  -H "Content-Type: application/json" \
+  -d '{"salle_id": 9, "debut": "2027-01-07T09:00:00", "fin": "2027-01-07T11:00:00"}'
+
+# 8. une suppression, puis sa repetition
 curl -s -i -X DELETE http://127.0.0.1:8000/creneaux/1
 curl -s -i -X DELETE http://127.0.0.1:8000/creneaux/1
 ```
@@ -604,11 +663,10 @@ modification, et notez les codes obtenus.
 Les exercices 12 et 13 construisent le fichier du chapitre, bloc par bloc.
 L'exercice 14 porte sur un état donné et se traite sans écrire de code.
 
-### Exercice 12 - Les routes de lecture (durée ~20 min)
-
-On dispose des modèles du chapitre : `CreneauCreation` (`salle`, `debut`, `fin`),
-`CreneauLecture` (`id`, `salle`, `debut`, `fin`), et du stockage `CRENEAUX` de
-type `dict[int, CreneauLecture]`.
+### Exercice 12 - Les routes de lecture
+On dispose des modèles du chapitre : `CreneauCreate` (`salle_id`, `debut`, `fin`),
+`CreneauRead` (`id`, `salle_id`, `debut`, `fin`), et du stockage `CRENEAUX` de
+type `dict[int, CreneauRead]`.
 
 Écrivez les deux routes de lecture :
 
@@ -630,7 +688,7 @@ Auto-évaluation, à cocher avant de lire le corrigé.
 <summary>Corrigé - Exercice 12</summary>
 
 ```python
-def trouver_ou_404(creneau_id: int) -> CreneauLecture:
+def trouver_ou_404(creneau_id: int) -> CreneauRead:
     """Rend le créneau demandé, ou lève un 404."""
     creneau = CRENEAUX.get(creneau_id)
     if creneau is None:
@@ -641,14 +699,14 @@ def trouver_ou_404(creneau_id: int) -> CreneauLecture:
     return creneau
 
 
-@router.get("", response_model=list[CreneauLecture])
-def lire_creneaux() -> list[CreneauLecture]:
+@router.get("", response_model=list[CreneauRead])
+def lire_creneaux() -> list[CreneauRead]:
     """Rend tous les créneaux connus, liste vide comprise."""
     return list(CRENEAUX.values())
 
 
-@router.get("/{creneau_id}", response_model=CreneauLecture)
-def lire_creneau(creneau_id: int) -> CreneauLecture:
+@router.get("/{creneau_id}", response_model=CreneauRead)
+def lire_creneau(creneau_id: int) -> CreneauRead:
     """Rend un créneau, ou 404 s'il n'existe pas."""
     return trouver_ou_404(creneau_id)
 ```
@@ -660,7 +718,7 @@ Trois gestes méritent d'être explicités.
 
 `list(CRENEAUX.values())` : `.values()` rend une vue, pas une liste. La
 sérialisation fonctionnerait souvent sur une vue, mais le type annoncé est
-`list[CreneauLecture]`, et rendre ce qu'on annonce évite de découvrir l'écart en
+`list[CreneauRead]`, et rendre ce qu'on annonce évite de découvrir l'écart en
 production.
 
 `""` comme chemin : sous un préfixe `/creneaux`, cela désigne `/creneaux`. Écrire
@@ -672,8 +730,7 @@ l'identifiant est absent, et c'est ce qui rend la factorisation sûre.
 
 </details>
 
-### Exercice 13 - Les routes d'écriture (durée ~30 min)
-
+### Exercice 13 - Les routes d'écriture
 Toujours sur le même fichier, écrivez les quatre routes d'écriture :
 
 1. `POST /creneaux`, qui crée, refuse un doublon (même salle et même heure de
@@ -682,13 +739,17 @@ Toujours sur le même fichier, écrivez les quatre routes d'écriture :
 3. `PATCH /creneaux/{creneau_id}`, qui ne modifie que les champs reçus ;
 4. `DELETE /creneaux/{creneau_id}`, qui supprime.
 
+Les salles sont celles du chapitre : un créneau ne peut désigner qu'une salle qui
+existe.
+
 Donnez pour chacune le code de statut de chaque issue, et précisez laquelle rend
 un corps vide.
 
 Auto-évaluation, à cocher avant de lire le corrigé.
 
 - [ ] la création déclare 201 et pose l'en-tête `Location`
-- [ ] le doublon rend 409, avec le même message que les autres refus
+- [ ] le doublon rend 409 avec son propre message, distinct des 404
+- [ ] une salle absente est refusée, et rien n'est écrit
 - [ ] le `PATCH` n'écrase pas les champs absents du corps
 - [ ] la suppression rend 204 sans aucun corps
 
@@ -696,34 +757,49 @@ Auto-évaluation, à cocher avant de lire le corrigé.
 <summary>Corrigé - Exercice 13</summary>
 
 ```python
-@router.post("", status_code=status.HTTP_201_CREATED, response_model=CreneauLecture)
-def creer_creneau(donnees: CreneauCreation, response: Response) -> CreneauLecture:
+def trouver_salle_ou_404(salle_id: int) -> Salle:
+    """Rend la salle demandée, ou lève un 404."""
+    salle = SALLES.get(salle_id)
+    if salle is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Salle inconnue",
+        )
+    return salle
+
+
+@router.post("", status_code=status.HTTP_201_CREATED, response_model=CreneauRead)
+def creer_creneau(donnees: CreneauCreate, response: Response) -> CreneauRead:
     """Crée un créneau, rend 201, son identifiant et l'en-tête Location."""
+    trouver_salle_ou_404(donnees.salle_id)
     for existant in CRENEAUX.values():
-        if existant.salle == donnees.salle and existant.debut == donnees.debut:
+        if existant.salle_id == donnees.salle_id and existant.debut == donnees.debut:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
                 detail="Un créneau commence déjà dans cette salle à cette heure",
             )
-    creneau = CreneauLecture(id=next(COMPTEUR), **donnees.model_dump())
+    creneau = CreneauRead(id=next(COMPTEUR), **donnees.model_dump())
     CRENEAUX[creneau.id] = creneau
     response.headers["Location"] = f"/creneaux/{creneau.id}"
     return creneau
 
 
-@router.put("/{creneau_id}", response_model=CreneauLecture)
-def remplacer_creneau(creneau_id: int, donnees: CreneauCreation) -> CreneauLecture:
+@router.put("/{creneau_id}", response_model=CreneauRead)
+def remplacer_creneau(creneau_id: int, donnees: CreneauCreate) -> CreneauRead:
     """Remplace un créneau entier, ou 404 s'il n'existe pas."""
     trouver_ou_404(creneau_id)
-    creneau = CreneauLecture(id=creneau_id, **donnees.model_dump())
+    trouver_salle_ou_404(donnees.salle_id)
+    creneau = CreneauRead(id=creneau_id, **donnees.model_dump())
     CRENEAUX[creneau_id] = creneau
     return creneau
 
 
-@router.patch("/{creneau_id}", response_model=CreneauLecture)
-def modifier_creneau(creneau_id: int, donnees: CreneauMaj) -> CreneauLecture:
+@router.patch("/{creneau_id}", response_model=CreneauRead)
+def modifier_creneau(creneau_id: int, donnees: CreneauPatch) -> CreneauRead:
     """Applique les seuls champs fournis, ou 404 s'il n'existe pas."""
     actuel = trouver_ou_404(creneau_id)
+    if donnees.salle_id is not None:
+        trouver_salle_ou_404(donnees.salle_id)
     modifie = actuel.model_copy(update=donnees.model_dump(exclude_unset=True))
     CRENEAUX[creneau_id] = modifie
     return modifie
@@ -738,10 +814,11 @@ def supprimer_creneau(creneau_id: int) -> Response:
 ```
 
 Les codes : `201` à la création, `409` sur un doublon, `200` sur un remplacement
-ou une modification, `204` sur une suppression, `404` quand l'identifiant est
-absent. Seule la suppression ne rend aucun corps.
+ou une modification, `204` sur une suppression, `404` quand un identifiant est
+absent, celui du créneau comme celui de la salle. Seule la suppression ne rend
+aucun corps.
 
-Quatre points de vigilance.
+Cinq points de vigilance.
 
 Le `409` est levé **avant** `next(COMPTEUR)` : le compteur n'avance pas sur une
 création refusée. Un compteur qui avance quand même laisserait des trous dans la
@@ -759,15 +836,19 @@ le décorateur documente la réponse sans corps dans le schéma OpenAPI (la
 description lisible de l'API), et rendre la `Response` garantit qu'aucun octet
 ne part.
 
+La salle est vérifiée avant tout le reste. Sur `POST` et `PUT`, une salle absente
+rend `404` sans qu'aucun créneau soit écrit. Sur `PATCH`, la vérification est
+conditionnée par la présence du champ, faute de quoi un corps qui ne parle pas de
+la salle serait refusé pour une salle qu'il ne nomme pas.
+
 </details>
 
-### Exercice 14 - Le tableau des réponses (durée ~25 min)
-
+### Exercice 14 - Le tableau des réponses
 Le serveur vient de démarrer. `CRENEAUX` contient deux créneaux, et le compteur
 attend l'identifiant 3.
 
-- créneau 1 : salle `A101`, début `2027-01-06T09:00:00`, fin `2027-01-06T10:30:00`
-- créneau 2 : salle `B204`, début `2027-01-06T14:00:00`, fin `2027-01-06T16:00:00`
+- créneau 1 : salle `A101` (identifiant 1), début `2027-01-06T09:00:00`, fin `2027-01-06T10:30:00`
+- créneau 2 : salle `B204` (identifiant 2), début `2027-01-06T14:00:00`, fin `2027-01-06T16:00:00`
 
 Onze requêtes sont exécutées dans cet ordre. Complétez un tableau à quatre
 colonnes : numéro, code de statut, corps rendu (ou "aucun corps"), état du stockage
@@ -779,11 +860,11 @@ après l'appel.
 | 2 | `GET /creneaux/2` | aucun |
 | 3 | `GET /creneaux/7` | aucun |
 | 4 | `GET /creneaux/abc` | aucun |
-| 5 | `POST /creneaux` | `{"salle": "C305", "debut": "2027-01-07T09:00:00", "fin": "2027-01-07T11:00:00"}` |
-| 6 | `POST /creneaux` | `{"salle": "A101", "debut": "2027-01-06T09:00:00", "fin": "2027-01-06T11:00:00"}` |
-| 7 | `POST /creneaux` | `{"salle": "C305", "debut": "2027-01-07T09:00:00"}` |
+| 5 | `POST /creneaux` | `{"salle_id": 3, "debut": "2027-01-07T09:00:00", "fin": "2027-01-07T11:00:00"}` |
+| 6 | `POST /creneaux` | `{"salle_id": 1, "debut": "2027-01-06T09:00:00", "fin": "2027-01-06T11:00:00"}` |
+| 7 | `POST /creneaux` | `{"salle_id": 3, "debut": "2027-01-07T09:00:00"}` |
 | 8 | `PATCH /creneaux/1` | `{"fin": "2027-01-06T11:00:00"}` |
-| 9 | `PUT /creneaux/2` | `{"salle": "B204", "debut": "2027-01-08T14:00:00", "fin": "2027-01-08T16:00:00"}` |
+| 9 | `PUT /creneaux/2` | `{"salle_id": 2, "debut": "2027-01-08T14:00:00", "fin": "2027-01-08T16:00:00"}` |
 | 10 | `DELETE /creneaux/3` | aucun |
 | 11 | `DELETE /creneaux/3` | aucun |
 

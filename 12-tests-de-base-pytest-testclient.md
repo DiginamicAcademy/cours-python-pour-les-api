@@ -408,8 +408,7 @@ que l'API répond encore à ce qu'elle promettait.
 Les deux exercices complètent le fichier `tests/test_reservations.py` amorcé plus haut. Ils
 se font à la suite, dans un projet dont l'arborescence est celle du chapitre 11.
 
-### Exercice 25 - Le test de la création réussie (durée ~10 min)
-
+### Exercice 25 - Le test de la création réussie
 Écrivez la fonction `test_creation_reservation_reussie` dans `tests/test_reservations.py`.
 
 Contraintes :
@@ -507,8 +506,7 @@ a survécu d'une campagne à l'autre, donc que `drop_all` a été oublié.
 
 </details>
 
-### Exercice 26 - Le test de l'entrée invalide (durée ~10 min)
-
+### Exercice 26 - Le test de l'entrée invalide
 Écrivez la fonction `test_creation_reservation_entree_invalide` dans le même fichier.
 
 Le corps envoyé est `{"debut": "2027-01-11T09:00:00", "fin": "2027-01-11T12:00:00"}` : le

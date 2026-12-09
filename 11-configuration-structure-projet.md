@@ -2,19 +2,28 @@
 
 # 11 - Configuration et structure d'un projet d'API
 
-**Le modèle évolue.** Ce chapitre n'ajoute aucune route, mais il change la table
-`Reservation` héritée du chapitre 10. Autant le dire avant de lire le code, sinon
-le travail du chapitre précédent semble avoir disparu. Quatre écarts :
+**Le modèle évolue.** Ce chapitre n'ajoute aucune route, mais il change ce que le
+chapitre 10 laissait hors de la base. Autant le dire avant de lire le code, sinon le
+travail du chapitre précédent semble avoir disparu. Trois écarts, et une colonne qui
+s'en va.
 
-- `salle`, une chaîne de caractères, devient `salle_id`, une clé étrangère vers une
-  nouvelle table `Salle`. Une salle est désormais une ligne, avec son nom et sa
-  capacité, et non un texte recopié dans chaque réservation ;
-- `debut` et `duree_minutes` cèdent la place à `debut` et `fin`. La réservation
-  porte son début et sa fin, et la durée se calcule au lieu de se stocker ;
-- l'unicité se déplace. La contrainte du chapitre 10 portait sur le couple
-  `(salle, debut)` ; elle porte maintenant sur `(salle_id, debut)`, déclarée au
-  § II.C. La règle est la même, la colonne a changé de forme ;
-- `demandeur` n'est pas reprise. Le chapitre 10 nommait la personne qui réserve ;
+- **La salle devient une table.** Le chapitre 10 renvoyait à une salle par un
+  identifiant, sans rien persister de la salle elle-même : `salle_id` y était un
+  entier ordinaire, qu'aucune contrainte ne reliait à quoi que ce soit. Les salles
+  du chapitre 06, elles, vivent encore dans le dictionnaire `SALLES`. `Salle`
+  rejoint ici `Reservation` dans la base, avec son nom et sa capacité, et
+  `salle_id` devient une clé étrangère déclarée vers `salle.id`. Déclarée, pas
+  encore garantie : SQLite ne fait respecter une clé étrangère qu'avec
+  `PRAGMA foreign_keys=ON`, comme le rappelle le § VI.C du chapitre 10 ;
+- **la réservation gagne sa fin.** `debut` et `duree_minutes` cèdent la place à
+  `debut` et `fin`. La réservation porte ses deux bornes, et la durée se calcule au
+  lieu de se stocker ;
+- **l'unicité ne bouge pas, ce qu'elle compare si.** La contrainte du chapitre 10
+  portait sur le couple `(salle_id, debut)` ; elle est reprise à l'identique au
+  § II.C, sur la même paire de colonnes. Ce qui change n'est pas la paire, c'est ce
+  que `salle_id` désigne : un entier comparé devient une référence à une ligne de
+  `salle` ;
+- **`demandeur` n'est pas reprise.** Le chapitre 10 nommait la personne qui réserve ;
   ce chapitre décrit une salle et un créneau, et laisse cette identité dehors. La
   colonne n'est pas remplacée : si votre projet en a besoin, elle se rajoute au
   modèle, une ligne de plus.
@@ -26,10 +35,11 @@ route du § II.A ne la rattrape pas, en revanche : raccourcie pour la lecture, e
 laisse remonter un `500` sur un doublon. La trappe `IntegrityError` du chapitre 10
 s'y recolle telle quelle le jour où l'on y tient.
 
-La base du chapitre 10, `reservations.db`, n'a ni `salle_id` ni `fin` : ce chapitre
-part d'un fichier neuf, `data/app.db` (§ III.B), plutôt que de convertir l'ancien.
-Convertir une base qui contient déjà des lignes est une migration, et elle n'est
-pas au programme de ce parcours.
+La base du chapitre 10, `reservations.db`, n'a pas de table `salle`, et sa table
+`reservation` n'a pas de colonne `fin` : ce chapitre part d'un fichier neuf,
+`data/app.db` (§ III.B), plutôt que de convertir l'ancien. Convertir une base qui
+contient déjà des lignes est une migration, et elle n'est pas au programme de ce
+parcours.
 
 ## Objectifs
 
@@ -138,7 +148,7 @@ fois pour tout le parcours : les chapitres suivants y renvoient sans le réécri
 # requirements.txt
 fastapi
 uvicorn[standard]
-sqlmodel<0.0.50
+sqlmodel==0.0.24
 python-dotenv
 ```
 
@@ -154,9 +164,9 @@ qui ne sert qu'à développer : `pytest`, et `httpx`, dont le client de test de
 FastAPI a besoin (chapitre 12). Une installation de travail tient donc en une
 commande, `pip install -r requirements-dev.txt`, qui couvre les deux fichiers.
 
-La borne `sqlmodel<0.0.50` n'est pas décorative : c'est un correctif du banc
+L'épingle `sqlmodel==0.0.24` n'est pas décorative : c'est la pile du banc
 d'exécution du cours, la pile par défaut cassant le chapitre 12 sur les dates
-naïves. L'arbitrage reste ouvert, et le cours s'écrit avec cette borne.
+naïves. Toutes les sorties citées dans ce cours viennent de ce banc.
 
 ### C. Ce qu'on ne crée pas
 
@@ -308,10 +318,11 @@ class ReservationRead(ReservationBase):
     id: int
 ```
 
-La contrainte d'unicité du chapitre 10 est redéclarée ici, déplacée sur le couple
+La contrainte d'unicité du chapitre 10 est reprise ici, sur le même couple
 `(salle_id, debut)` : elle est créée avec la table, et c'est elle que la trappe
-`IntegrityError` du chapitre 10 traduisait en `409`. La colonne a changé de forme,
-la règle n'a pas bougé.
+`IntegrityError` du chapitre 10 traduisait en `409`. La paire de colonnes n'a pas
+bougé ; ce que `salle_id` désigne, si : une ligne de `salle`, et non plus un entier
+comparé.
 
 La séparation entre la table et les schémas n'est pas décorative. En acceptant
 `Reservation` en entrée, l'API laisserait le client imposer la clé primaire : la
@@ -768,10 +779,13 @@ python -m app.db.init
 Les deux oublis possibles ont chacun leur message, mesurés sur le projet de ce
 chapitre :
 
-- sans le dossier `data/`, l'initialisation s'arrête sur `unable to open database
-  file`, code 1 ;
+- sans le dossier `data/`, l'initialisation s'arrête sur
+  `sqlalchemy.exc.OperationalError: (sqlite3.OperationalError) unable to open
+  database file`, et la commande rend le code 1 ;
 - sans l'initialisation, l'application démarre quand même, et toute route qui
-  touche la base rend `500` avec `no such table: reservation` pour message.
+  touche la base rend `500`. Le corps de la réponse est `Internal Server Error` ;
+  la cause est dans le journal du serveur, `no such table: reservation` pour les
+  réservations et `no such table: salle` pour les salles.
 
 Après les deux, les mêmes routes répondent : `GET /api/v1/reservations` rend une
 liste vide, et `POST` rend `201`.
@@ -811,8 +825,7 @@ exister avant qu'un incident ne le réclame.
 
 ## Exercices
 
-### Exercice 23 - Réorganiser l'API de réservation (durée ~35 min)
-
+### Exercice 23 - Réorganiser l'API de réservation
 Voici l'API de réservation dans son état d'un seul fichier. Elle démarre, elle
 liste, elle lit ; un seul geste ne passe pas. `POST /reservations` rend `500` sur
 toute création, parce que la route reçoit la table `Reservation` comme modèle
@@ -982,8 +995,7 @@ règle métier est appelée par deux routes, la question se reposera.
 
 </details>
 
-### Exercice 24 - Sortir la configuration et prouver un import sans connexion (durée ~30 min)
-
+### Exercice 24 - Sortir la configuration et prouver un import sans connexion
 À partir du projet de l'exercice 23 :
 
 1. Sortez dans l'environnement les trois valeurs `DATABASE_URL`, `SQL_ECHO` et

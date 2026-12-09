@@ -1,4 +1,4 @@
-[← Chapitre précédent](../13-docker-et-execution-locale.md) · [Sommaire](../Readme.md) · [Glossaire et ressources →](../A-Glossaire-et-ressources.md)
+[← Chapitre précédent](13-docker-et-execution-locale.md) · [Sommaire](Readme.md) · [Chapitre suivant →](A-Glossaire-et-ressources.md)
 
 # TP-01 - API de réservation
 
@@ -17,7 +17,7 @@ Une salle, un créneau, une réservation : trois ressources suffisent pour renco
 - écrire deux tests de fumée et lire leur verdict sans vous raconter d'histoire ;
 - remettre un dépôt que quelqu'un d'autre peut lancer sans vous demander comment.
 
-> 📖 Vocabulaire et acronymes : [glossaire du cours](../A-Glossaire-et-ressources.md).
+> 📖 Vocabulaire et acronymes : [glossaire du cours](A-Glossaire-et-ressources.md).
 
 ## Sommaire
 
@@ -359,4 +359,4 @@ Avant de rendre, cochez honnêtement. Une case cochée sans avoir été vérifi�
 
 ---
 
-[← Chapitre précédent](../13-docker-et-execution-locale.md) · [Sommaire](../Readme.md) · [Glossaire et ressources →](../A-Glossaire-et-ressources.md)
+[← Chapitre précédent](13-docker-et-execution-locale.md) · [Sommaire](Readme.md) · [Chapitre suivant →](A-Glossaire-et-ressources.md)

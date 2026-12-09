@@ -63,16 +63,10 @@ Un effectif à 0 ne sort jamais de Pydantic. Le client reçoit ce document, sans
 
 Quatre clés y disent la même chose à quatre lecteurs : `type` pour un programme, `loc` pour retrouver le champ, `msg` pour l'humain, `input` pour la valeur reçue. Aucune ne connaît votre métier. Notez aussi la langue : ces messages viennent de Pydantic, pas de vous.
 
-Une règle qui ne dépend que du corps reçu a sa place dans le schéma, même quand elle ressemble à du métier. La fin d'un créneau doit suivre son début : c'est le modèle qui le porte.
+Une règle qui ne dépend que du corps reçu a sa place dans le schéma, même quand elle ressemble à du métier. La fin d'un créneau doit suivre son début : c'est le modèle qui le porte. Vous ajoutez donc ce validateur à celui du chapitre 06, sans en changer les trois champs.
 
 ```python
-class CreneauCreate(BaseModel):
-    """Corps attendu pour ouvrir un créneau dans une salle."""
-
-    salle: str
-    debut: datetime
-    fin: datetime
-
+    # dans CreneauCreate, chapitre 06, à la suite des trois champs
     @model_validator(mode="after")
     def fin_apres_debut(self) -> "CreneauCreate":
         if self.fin <= self.debut:
@@ -80,7 +74,9 @@ class CreneauCreate(BaseModel):
         return self
 ```
 
-Le refus sort en 422, avec `"loc": ["body"]` : le défaut ne tient à aucun champ isolé, il tient à leur combinaison.
+`model_validator` s'importe depuis `pydantic`. Le refus sort en 422, avec `"loc": ["body"]` : le défaut ne tient à aucun champ isolé, il tient à leur combinaison.
+
+Cette règle a une limite, et elle tient à ce que le schéma peut voir. `CreneauPatch` ne reçoit qu'une partie des champs : avec `fin` seule, il n'a rien à comparer, et le contrôle ne peut pas vivre dans le modèle. Il vit dans la route, qui lit le créneau stocké avant d'appliquer la modification. Le schéma protège le corps complet, le domaine protège l'objet qui existe déjà.
 
 Le domaine, lui, décide sur un état qu'il est seul à connaître. Deux demandes identiques peuvent recevoir deux réponses différentes selon ce qui est déjà enregistré. Un effectif de 13 est accepté dans une salle de 30 places et refusé dans une salle de 12. Pydantic ne peut pas trancher, il ne voit pas les salles.
 
@@ -131,25 +127,31 @@ class AnnulationTardive(ErreurMetier):
 
 Les trois sous-classes ne déclarent que leur code. C'est ce qui rend le mécanisme tenable : le statut est décidé une fois, le code est lisible dans la liste des règles, et le message est écrit là où le fait est constaté.
 
+Les vérifications lisent deux magasins : ceux du chapitre 06, et un second, propre à ce chapitre, qui reçoit les réservations.
+
+```python
+RESERVATIONS: dict[int, dict] = {}
+```
+
 Viennent les vérifications. Elles prennent l'état en paramètre, ne rendent rien et lèvent quand la règle s'oppose à la demande.
 
 ```python
-def verifier_creneau_libre(creneau: dict) -> None:
+def verifier_creneau_libre(creneau: CreneauRead) -> None:
     """Refuse un créneau qui porte déjà une réservation."""
     for resa in RESERVATIONS.values():
-        if resa["creneau_id"] == creneau["id"]:
+        if resa["creneau_id"] == creneau.id:
             raise CreneauIndisponible(
-                f"Le créneau du {creneau['debut']:%d/%m/%Y} de "
-                f"{creneau['debut']:%H:%M} à {creneau['fin']:%H:%M} est déjà réservé."
+                f"Le créneau du {creneau.debut:%d/%m/%Y} de "
+                f"{creneau.debut:%H:%M} à {creneau.fin:%H:%M} est déjà réservé."
             )
 
 
-def verifier_capacite(creneau: dict, effectif: int) -> None:
+def verifier_capacite(creneau: CreneauRead, effectif: int) -> None:
     """Refuse un effectif supérieur à la capacité de la salle du créneau."""
-    salle = SALLES[creneau["salle_id"]]
-    if effectif > salle["capacite"]:
+    salle = SALLES[creneau.salle_id]
+    if effectif > salle.capacite:
         raise CapaciteDepassee(
-            f"La salle {salle['nom']} accueille {salle['capacite']} personnes au "
+            f"La salle {salle.nom} accueille {salle.capacite} personnes au "
             f"maximum, {effectif} demandées."
         )
 
@@ -157,11 +159,13 @@ def verifier_capacite(creneau: dict, effectif: int) -> None:
 def verifier_annulation(resa: dict) -> None:
     """Refuse l'annulation d'une réservation dont le créneau a commencé."""
     creneau = CRENEAUX[resa["creneau_id"]]
-    if creneau["debut"] <= datetime.now():
+    if creneau.debut <= datetime.now():
         raise AnnulationTardive(
             "Une réservation dont le créneau a commencé ne peut plus être annulée."
         )
 ```
+
+Une règle d'accès vaut pour tout le chapitre : `CRENEAUX` et `SALLES` contiennent des objets Pydantic, on les lit donc par attribut (`creneau.debut`, `salle.capacite`) ; `RESERVATIONS` contient des dictionnaires, on le lit par indice (`resa["creneau_id"]`). Les deux formes ne se mélangent pas.
 
 Reste à les appeler depuis les routes, dans l'ordre où un client les rencontre. L'absence d'abord : un créneau inconnu garde son 404 et reste une `HTTPException`, car aucun client ne doit confondre "ce créneau n'existe pas" avec "ce créneau refuse votre demande". Les règles ensuite.
 
@@ -179,7 +183,7 @@ def creer_reservation(corps: ReservationCreate) -> dict:
     resa_id = max(RESERVATIONS, default=0) + 1
     RESERVATIONS[resa_id] = {
         "id": resa_id,
-        "creneau_id": creneau["id"],
+        "creneau_id": creneau.id,
         "demandeur": corps.demandeur,
         "effectif": corps.effectif,
     }
@@ -187,7 +191,7 @@ def creer_reservation(corps: ReservationCreate) -> dict:
 
 
 @app.delete("/reservations/{resa_id}", status_code=204)
-def annuler_reservation(resa_id: int) -> None:
+def annuler_reservation(resa_id: int) -> Response:
     """Annule une réservation encore annulable."""
     resa = RESERVATIONS.get(resa_id)
     if resa is None:
@@ -196,6 +200,7 @@ def annuler_reservation(resa_id: int) -> None:
         )
     verifier_annulation(resa)
     del RESERVATIONS[resa_id]
+    return Response(status_code=204)
 ```
 
 En l'état, ces exceptions ne sont attrapées par personne. Le client ne reçoit ni 409, ni code, ni message : il reçoit un 500 `Internal Server Error`. C'est le sujet de la section suivante.
@@ -236,7 +241,7 @@ Les trois refus sortent maintenant ainsi.
 ```json
 {
   "code": "capacite_depassee",
-  "message": "La salle B12 accueille 12 personnes au maximum, 13 demandées."
+  "message": "La salle A101 accueille 12 personnes au maximum, 13 demandées."
 }
 ```
 
@@ -249,7 +254,7 @@ Les trois refus sortent maintenant ainsi.
 
 Ce que le gestionnaire remplace n'est pas anodin. Sans lui, mesuré sur le refus de capacité, le client recevait `500 Internal Server Error` en texte brut : ni code, ni message, et aucun moyen de distinguer une règle de gestion d'une panne du serveur.
 
-Les exemples de ce chapitre complètent le module du chapitre 06. Trois symboles s'y ajoutent : `Request` (depuis `fastapi`), `JSONResponse` (depuis `fastapi.responses`) et `RequestValidationError` (depuis `fastapi.exceptions`).
+Les exemples de ce chapitre complètent le module du chapitre 06. Trois autres symboles s'y ajoutent : `Request` (depuis `fastapi`), `JSONResponse` (depuis `fastapi.responses`) et `RequestValidationError` (depuis `fastapi.exceptions`).
 
 Une précision de vocabulaire : le gestionnaire d'exceptions ne remplace pas le contrôle. La règle est vérifiée avant la levée ; le gestionnaire ne fait que traduire une décision déjà prise en réponse HTTP.
 
@@ -444,18 +449,24 @@ La dernière ligne du tableau n'est pas une coquille : le 500 y est correct. Ce 
 
 ## Exercices
 
-### Exercice 15 - Trois règles métier avec leur exception (durée ~30 min)
+### Exercice 15 - Trois règles métier avec leur exception
 
-Votre API de réservation garde ses salles et ses créneaux en mémoire. Les salles portent une date de fin de travaux, les réservations d'un demandeur sont consultables, et l'heure courante est le 12 janvier 2027 à 08:00.
+Votre API de réservation garde ses salles et ses créneaux en mémoire. Pour cet exercice, les salles du chapitre 06 portent en plus une date de fin de travaux, les réservations d'un demandeur sont consultables, et l'heure courante est le 12 janvier 2027 à 08:00.
 
 ```python
-SALLES = {
-    1: {"id": 1, "nom": "B12", "capacite": 12, "fermee_jusqua": datetime(2027, 1, 15)},
-    2: {"id": 2, "nom": "C01", "capacite": 30, "fermee_jusqua": None},
+class SalleEnTravaux(Salle):
+    """Salle du chapitre 06, plus la date de fin de ses travaux."""
+
+    fermee_jusqua: datetime | None = None
+
+
+SALLES: dict[int, SalleEnTravaux] = {
+    1: SalleEnTravaux(id=1, nom="A101", capacite=12, fermee_jusqua=datetime(2027, 1, 15)),
+    2: SalleEnTravaux(id=2, nom="B204", capacite=20),
 }
 ```
 
-Le demandeur Camille Dupont a déjà deux réservations le 12 janvier 2027, l'une à 09:00, l'autre à 14:00. Un créneau visé commence à 09:00 le 12 janvier 2027, dans la salle B12.
+Le demandeur Camille Dupont a déjà deux réservations le 12 janvier 2027, l'une à 09:00, l'autre à 14:00. Un créneau visé commence à 09:00 le 12 janvier 2027, dans la salle A101.
 
 Ajoutez trois règles de gestion :
 
@@ -485,12 +496,12 @@ class DelaiInsuffisant(ErreurMetier):
     code = "delai_insuffisant"
 
 
-def verifier_ouverture(salle: dict, debut: datetime) -> None:
+def verifier_ouverture(salle: SalleEnTravaux, debut: datetime) -> None:
     """Refuse un créneau qui commence pendant la fermeture de la salle."""
-    fermeture = salle["fermee_jusqua"]
+    fermeture = salle.fermee_jusqua
     if fermeture is not None and debut < fermeture:
         raise SalleFermee(
-            f"La salle {salle['nom']} est fermée jusqu'au {fermeture:%d/%m/%Y}."
+            f"La salle {salle.nom} est fermée jusqu'au {fermeture:%d/%m/%Y}."
         )
 
 
@@ -511,7 +522,7 @@ Le tableau attendu.
 
 | Règle | Exception | Code | Statut | Message rendu |
 | --- | --- | --- | --- | --- |
-| salle fermée | `SalleFermee` | `salle_fermee` | 409 | La salle B12 est fermée jusqu'au 15/01/2027. |
+| salle fermée | `SalleFermee` | `salle_fermee` | 409 | La salle A101 est fermée jusqu'au 15/01/2027. |
 | quota journalier | `QuotaDepasse` | `quota_depasse` | 409 | Ce demandeur a déjà 2 réservations le 12/01/2027. |
 | délai avant créneau | `DelaiInsuffisant` | `delai_insuffisant` | 409 | Un créneau se réserve au moins 2 heures à l'avance. |
 
@@ -537,12 +548,12 @@ Le corrigé suppose les imports `from datetime import datetime, timedelta` en t�
 
 </details>
 
-### Exercice 16 - Trier six erreurs (durée ~15 min)
+### Exercice 16 - Trier six erreurs
 
 Pour chacune des six situations, donnez le statut rendu, la famille (validation, métier, absence, bug) et qui décide. Si un statut vous paraît faux, dites ce qu'il faudrait changer dans le code.
 
 1. `POST /reservations` avec `"effectif": 0`.
-2. `POST /creneaux` avec `salle`, `debut` et `fin`, les deux bornes à la même heure.
+2. `POST /creneaux` avec `salle_id`, `debut` et `fin`, les deux bornes à la même heure.
 3. `POST /reservations` sur un créneau qui porte déjà une réservation.
 4. `DELETE /reservations/57` alors que la réservation 57 n'existe pas.
 5. `POST /reservations` avec `"participants": 8` au lieu d'`"effectif": 8`.

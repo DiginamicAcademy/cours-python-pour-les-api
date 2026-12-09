@@ -16,7 +16,7 @@ Le chapitre précédent a écrit un schéma sur le papier : des tables, des colo
 
 > 📖 Vocabulaire et acronymes : [glossaire du cours](A-Glossaire-et-ressources.md).
 
-Les sorties citées dans ce chapitre viennent d'exécutions réelles, sur la pile fixée par le `requirements.txt` du chapitre 11 : SQLModel < 0.0.50, SQLAlchemy 2.0, Pydantic 2. Les messages d'erreur appartiennent à ces bibliothèques : une version différente peut les formuler autrement.
+Les sorties citées dans ce chapitre viennent d'exécutions réelles, sur la pile fixée par le `requirements.txt` du chapitre 11 : SQLModel 0.0.24, SQLAlchemy 2.0, Pydantic 2. Les messages d'erreur appartiennent à ces bibliothèques : une version différente peut les formuler autrement.
 
 ## Sommaire
 
@@ -63,16 +63,16 @@ Trois choses se lisent dans ces six lignes.
 La même forme, sans `table=True`, ne produit aucun SQL :
 
 ```python
-class LivreCree(SQLModel):
+class LivreCreate(SQLModel):
     """Modèle de données : aucune table, un contrat."""
 
     titre: str
     annee: int | None = None
 ```
 
-Mesuré : `LivreCree` n'a pas d'attribut `__table__`, `SQLModel.metadata` ne la connaît pas, et `select(LivreCree)` échoue sur `ArgumentError: Column expression, FROM clause, or other columns clause element expected`. Aucune session ne peut l'ouvrir, puisqu'il n'y a rien à ouvrir.
+Mesuré : `LivreCreate` n'a pas d'attribut `__table__`, `SQLModel.metadata` ne la connaît pas, et `select(LivreCreate)` échoue sur `ArgumentError: Column expression, FROM clause, or other columns clause element expected`. Aucune session ne peut l'ouvrir, puisqu'il n'y a rien à ouvrir.
 
-Ce qu'elle sait faire, en revanche, c'est valider. `LivreCree(titre="Solaris", annee=1961)` se construit sans base, et `LivreCree(titre=None)` lève `ValidationError`. La section VI explique pourquoi cette validation est ici et pas dans le modèle de table : ce n'est pas un détail d'implémentation, c'est ce qui décide où placer vos garde-fous.
+Ce qu'elle sait faire, en revanche, c'est valider. `LivreCreate(titre="Solaris", annee=1961)` se construit sans base, et `LivreCreate(titre=None)` lève `ValidationError`. La section VI explique pourquoi cette validation est ici et pas dans le modèle de table : ce n'est pas un détail d'implémentation, c'est ce qui décide où placer vos garde-fous.
 
 ### C. Les deux se composent
 
@@ -88,11 +88,11 @@ class Auteur(AuteurBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
 
 
-class AuteurCree(AuteurBase):
+class AuteurCreate(AuteurBase):
     """Ce que le client envoie : les champs du domaine, sans identifiant."""
 
 
-class AuteurLu(AuteurBase):
+class AuteurRead(AuteurBase):
     """Ce que l'API rend : les champs du domaine, avec identifiant."""
 
     id: int
@@ -389,17 +389,19 @@ with Session(engine) as session:
     session.commit()
 ```
 
-Mesuré après ce bloc : les deux livres et les deux étiquettes sont toujours en base, et il ne reste qu'un lien.
+Mesuré après ce bloc : ni le livre ni l'étiquette ne disparaissent, seule la ligne de liaison s'en va.
 
 ### D. L'ordre des écritures
 
-Une clé étrangère impose un ordre : la ligne visée doit exister avant celle qui la cite. Une relation déclarée le fait comprendre à la session, qui ordonne ses `INSERT`. Sans relation, rien ne l'informe, et l'ordre dépend de l'ordre interne des objets en attente. Mesuré, dans une seule session, sur deux modèles reliés par la seule clé étrangère :
+Une clé étrangère impose un ordre : la ligne visée doit exister avant celle qui la cite. SQLAlchemy s'en charge, et il le fait sur ce que la clé étrangère déclare, pas sur la `Relationship` : mesuré sur deux modèles reliés par la seule clé étrangère, `add_all([Livre(auteur_id=1), Auteur(id=1)])` passe, et l'ordre inverse aussi. La session trie ses `INSERT` d'après la dépendance de tables, qu'elle lit dans le schéma.
+
+Ce qui casse, c'est un `flush` intercalé entre l'enfant et le parent : la dépendance est alors consommée avant que la ligne visée existe, et l'erreur tombe sur le `flush`, avant le `commit`.
 
 ```text
 IntegrityError: FOREIGN KEY constraint failed
 ```
 
-Deux façons de s'en sortir : déclarer la relation, ou écrire en deux temps, avec un `commit` pour la ligne visée avant d'insérer celle qui la cite. La première est préférable : elle dit la dépendance une fois, et le code n'a plus à s'en souvenir.
+La `Relationship` propage la clé du parent dans l'enfant et sert à naviguer dans le graphe d'objets. L'ordre des `INSERT`, lui, vient de la dépendance que la clé étrangère déclare entre les tables. Écrire l'enfant et le parent dans une même session, sans `flush` entre les deux, suffit à l'ordre.
 
 <a id="09-v-cycle-de-vie-d-une-session"></a>
 
@@ -525,24 +527,24 @@ La protection se place donc du côté des modèles de données, à l'entrée et 
 À l'entrée, un modèle sans clé :
 
 ```python
-class AuteurCree(SQLModel):
+class AuteurCreate(SQLModel):
     nom: str = Field(min_length=1, max_length=80)
     prenom: str = Field(min_length=1, max_length=80)
     annee_naissance: int | None = None
 ```
 
-Mesuré : `AuteurCree(nom="")` lève `ValidationError`, avec `string_too_short` sur `nom` et `missing` sur `prenom` ; `AuteurCree(nom="Calvino", prenom="Italo", annee_naissance="1923")` convertit la chaîne en entier `1923` ; et `AuteurCree.model_validate({"nom": "Ada"})` échoue sur `missing`.
+Mesuré : `AuteurCreate(nom="")` lève `ValidationError`, avec `string_too_short` sur `nom` et `missing` sur `prenom` ; `AuteurCreate(nom="Calvino", prenom="Italo", annee_naissance="1923")` convertit la chaîne en entier `1923` ; et `AuteurCreate.model_validate({"nom": "Ada"})` échoue sur `missing`.
 
 À la sortie, un modèle construit depuis une ligne, dans la session :
 
 ```python
 with Session(engine) as session:
     calvino = session.get(Auteur, 1)
-    rendu = AuteurLu.model_validate(calvino)
+    rendu = AuteurRead.model_validate(calvino)
     print(rendu.model_dump())
 ```
 
-Mesuré : `AuteurLu.model_validate(ligne)` fonctionne directement sur un objet chargé, et `{'nom': 'Calvino', 'prenom': 'Italo', 'annee_naissance': 1923, 'id': 1}` est produit sans que l'objet quitte la session. C'est la sortie propre de la section V.C : on construit le contrat à l'intérieur, on rend le contrat, et plus aucun objet rattaché ne circule.
+Mesuré : `AuteurRead.model_validate(ligne)` fonctionne directement sur un objet chargé, et `{'nom': 'Calvino', 'prenom': 'Italo', 'annee_naissance': 1923, 'id': 1}` est produit sans que l'objet quitte la session. C'est la sortie propre de la section V.C : on construit le contrat à l'intérieur, on rend le contrat, et plus aucun objet rattaché ne circule.
 
 ### D. Où poser les bornes
 
@@ -556,8 +558,7 @@ Les bornes se posent donc sur les modèles de données, à l'entrée de l'API. L
 
 ## Exercices
 
-### Exercice 19 - Écrire le schéma de la médiathèque en SQLModel (durée ~35 min)
-
+### Exercice 19 - Écrire le schéma de la médiathèque en SQLModel
 Reprenez le schéma de l'exercice 17 et écrivez-le en SQLModel. Voici le schéma à traduire, tel qu'il avait été arrêté.
 
 - `auteur` : identifiant entier attribué par la base ; `nom` et `prenom` obligatoires, 80 caractères au plus ; `annee_naissance` facultative.
@@ -568,12 +569,12 @@ Reprenez le schéma de l'exercice 17 et écrivez-le en SQLModel. Voici le schém
 Travail demandé :
 
 1. écrire les trois modèles de table, avec leurs clés étrangères et les relations déclarées dans les deux sens ;
-2. écrire deux modèles de données : `AuteurCree` (nom, prenom, annee_naissance, avec les bornes) et `AuteurLu` (les mêmes champs plus l'identifiant) ;
+2. écrire deux modèles de données : `AuteurCreate` (nom, prenom, annee_naissance, avec les bornes) et `AuteurRead` (les mêmes champs plus l'identifiant) ;
 3. créer la base dans un fichier temporaire, avec le contrôle des clés étrangères activé ;
 4. afficher l'ordre de création, les colonnes avec leur nullabilité, et les clés étrangères avec leur `ondelete` ;
 5. charger ces données et constater qu'elles passent : auteurs Italo Calvino (1923) et Ursula Le Guin (1929) ; livres Les Villes invisibles (1972, Calvino), Le Baron perché (1957, Calvino), La Main gauche de la nuit (1969, Le Guin) ; emprunts Les Villes invisibles par Aline du 2026-11-04 au 2026-11-18, Les Villes invisibles par Boris depuis le 2026-12-01 non rendu, La Main gauche de la nuit par Aline du 2026-10-12 au 2026-10-26 ;
 6. provoquer deux refus et les citer : l'insertion d'un livre dont `auteur_id` vaut `99`, et la suppression de l'auteur d'identifiant `1` ;
-7. construire un `AuteurLu` depuis la ligne de l'auteur d'identifiant `1` et afficher `model_dump()`.
+7. construire un `AuteurRead` depuis la ligne de l'auteur d'identifiant `1` et afficher `model_dump()`.
 
 Auto-évaluation, à cocher avant de comparer :
 
@@ -630,7 +631,7 @@ class Emprunt(SQLModel, table=True):
     livre: Livre | None = Relationship(back_populates="emprunts")
 
 
-class AuteurCree(SQLModel):
+class AuteurCreate(SQLModel):
     """Ce que le client a le droit d'envoyer."""
 
     nom: str = Field(min_length=1, max_length=80)
@@ -638,7 +639,7 @@ class AuteurCree(SQLModel):
     annee_naissance: int | None = None
 
 
-class AuteurLu(AuteurCree):
+class AuteurRead(AuteurCreate):
     """Ce que l'API rend."""
 
     id: int
@@ -664,6 +665,11 @@ def active_les_cles_etrangeres(dbapi_connection, _record):
     curseur.execute("PRAGMA foreign_keys=ON")
     curseur.close()
 
+
+# Sans cet import, `create_all` ne connaît aucune table : les classes n'ont pas
+# encore été déclarées, le schéma reste vide, et rien ne le signale. C'est
+# l'erreur silencieuse que le § III.A décrit pour `main.py`.
+import mediatheque  # noqa: F401,E402
 
 SQLModel.metadata.create_all(engine)
 ```
@@ -711,7 +717,7 @@ with Session(engine) as session:
     session.commit()
 ```
 
-Deux remarques sur ce bloc. Les livres sont liés à leur auteur par la relation (`auteur=calvino`), pas par `auteur_id` : c'est la relation qui garantit l'ordre des insertions et qui renseigne la clé. Les emprunts, eux, sont insérés après le `commit` des livres, avec `villes.id` déjà attribué.
+Deux remarques sur ce bloc. Les livres sont liés à leur auteur par la relation (`auteur=calvino`), pas par `auteur_id` : c'est la relation qui renseigne la clé, et l'ordre des insertions suit la dépendance entre les tables (§ IV.D). Les emprunts, eux, sont insérés après le `commit` des livres, avec `villes.id` déjà attribué.
 
 ```python
 try:
@@ -743,7 +749,7 @@ Sans le branchement `connect` de `base.py`, les deux cas passeraient : l'inserti
 ```python
 with Session(engine) as session:
     calvino = session.get(Auteur, 1)
-    print(AuteurLu.model_validate(calvino).model_dump())
+    print(AuteurRead.model_validate(calvino).model_dump())
 ```
 
 ```text
@@ -754,8 +760,7 @@ with Session(engine) as session:
 
 </details>
 
-### Exercice 20 - Étiquettes et cycle de vie d'une session (durée ~30 min)
-
+### Exercice 20 - Étiquettes et cycle de vie d'une session
 Une médiathèque veut étiqueter ses livres : un livre peut porter plusieurs étiquettes, une étiquette peut désigner plusieurs livres. Voici la forme retenue.
 
 - `etiquette` : identifiant entier ; `libelle` obligatoire, 40 caractères au plus.
@@ -831,7 +836,7 @@ with Session(engine) as session:
     session.commit()
 ```
 
-Mesuré : `['science-fiction', 'aventure']`. Les deux étiquettes sont créées par la même session, et les deux lignes de liaison sont écrites après elles, sans que l'ordre ait à être précisé : la relation le connaît.
+Mesuré : `['science-fiction', 'aventure']`. Les deux étiquettes sont créées par la même session, et les deux lignes de liaison sont écrites après elles, sans que l'ordre ait à être précisé : la dépendance entre les tables le règle (§ IV.D).
 
 **Question 3.** Le retrait se fait sur la liste de l'objet, et c'est un `commit` qui écrit la suppression du lien.
 

@@ -233,8 +233,7 @@ vérifié est supposé, et une supposition ne se transmet pas à un utilisateur.
 
 ## Exercices
 
-### Exercice 1 - Nommer entrées, sorties et erreurs (durée ~15 min)
-
+### Exercice 1 - Nommer entrées, sorties et erreurs
 Pour chacune de ces trois interfaces, écrivez le contrat en trois lignes : les
 entrées attendues, la sortie rendue, les cas d'échec.
 
@@ -266,8 +265,7 @@ soi, prévoir une panne chez l'autre.
 
 </details>
 
-### Exercice 2 - Dessiner un échange client-serveur (durée ~10 min)
-
+### Exercice 2 - Dessiner un échange client-serveur
 Sans outil, sur papier : une application mobile veut afficher la fiche du livre
 `42` d'une médiathèque.
 

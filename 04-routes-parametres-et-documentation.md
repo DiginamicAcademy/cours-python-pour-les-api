@@ -204,18 +204,18 @@ documente pas et les intermédiaires réseau peuvent le perdre. On ne le fait pa
 from pydantic import BaseModel
 
 
-class VeloCreation(BaseModel):
+class VeloCreate(BaseModel):
     modele: str
     taille: str
     prix_jour: float
 
 
 @app.post("/velos")
-def creer_velo(velo: VeloCreation) -> VeloCreation:
+def creer_velo(velo: VeloCreate) -> VeloCreate:
     return velo
 ```
 
-La fonction ne reçoit pas un dictionnaire, elle reçoit un objet `VeloCreation`
+La fonction ne reçoit pas un dictionnaire, elle reçoit un objet `VeloCreate`
 déjà rempli et validé : `velo.modele` existe, c'est une chaîne, et votre éditeur
 le sait.
 
@@ -233,7 +233,7 @@ réponse ne sont pas traités ici.
 
 ```python
 @app.put("/velos/{velo_id}")
-def remplacer_velo(velo_id: int, velo: VeloCreation, notifier: bool = False) -> dict:
+def remplacer_velo(velo_id: int, velo: VeloCreate, notifier: bool = False) -> dict:
     return {"velo_id": velo_id, "velo": velo, "notifier": notifier}
 ```
 
@@ -420,8 +420,9 @@ def lire_velo(velo_id: int) -> dict:
 - `tags` regroupe les routes sous une même étiquette dans l'interface. Le
   paramètre `openapi_tags` de `FastAPI()` décrit ces étiquettes et fixe leur
   ordre d'affichage.
-- `summary` donne la ligne courte affichée dans la liste. Sans lui, l'interface
-  n'affiche que l'adresse.
+- `summary` donne la ligne courte affichée dans la liste. Sans résumé écrit,
+  l'interface affiche le nom de la fonction mis en forme, ce que le § V.D
+  mesure sur un schéma non annoté.
 - La chaîne de documentation de la fonction devient la description longue,
   affichée quand l'entrée est dépliée. C'est du Markdown, il est rendu.
 - `responses` documente les réponses autres que le succès.
@@ -434,7 +435,7 @@ un document écrit à la main, qui vieillit sans prévenir.
 
 Il ne prouve pas pour autant que l'API tient ses promesses.
 
-- Une route déclarée sans annotation apparaît, mais sans résumé ni description :
+- Une route déclarée sans annotation apparaît, mais sans résumé écrit ni description :
   le schéma est aussi précis que ce qu'on y a mis.
 - Le schéma décrit ce que la fonction **dit** rendre. Sans modèle de réponse
   déclaré, rien ne garantit que le document rendu y ressemble.
@@ -519,8 +520,7 @@ les variables d'environnement et la base de données viennent après.
 
 ## Exercices
 
-### Exercice 8 - Placer chaque information au bon endroit (durée ~20 min)
-
+### Exercice 8 - Placer chaque information au bon endroit
 Le catalogue de vélos contient les trois fiches suivantes :
 
 | Identifiant | Modèle | Taille | Prix par jour |
@@ -575,7 +575,7 @@ class Taille(StrEnum):
     L = "L"
 
 
-class VeloCreation(BaseModel):
+class VeloCreate(BaseModel):
     modele: str
     taille: Taille
     prix_jour: float
@@ -595,7 +595,7 @@ def lister_velos(
 
 
 @app.post("/velos")
-def creer_velo(velo: VeloCreation) -> VeloCreation:
+def creer_velo(velo: VeloCreate) -> VeloCreate:
     ...  # besoin 3
 ```
 
@@ -615,8 +615,7 @@ et un appel de plus à faire côté client pour afficher une seule fiche.
 
 </details>
 
-### Exercice 9 - Le catalogue face à son contrat (durée ~30 min)
-
+### Exercice 9 - Le catalogue face à son contrat
 Voici le contrat attendu de l'API du catalogue, écrit avant tout code.
 
 | Méthode | Adresse | Entrées | Réponse attendue |
@@ -643,7 +642,7 @@ Auto-évaluation, à cocher au fur et à mesure :
 - [ ] chaque paramètre annonce son type et ses bornes dans le schéma
 - [ ] le corps attendu est décrit par un modèle nommé
 - [ ] `/velos/economiques` répond sans être capturée par `/velos/{velo_id}`
-- [ ] chaque route porte un résumé et une étiquette
+- [ ] chaque route porte un résumé écrit à la main et une étiquette
 - [ ] aucune adresse du contrat ne manque, aucune adresse en trop ne subsiste
 
 <details>
@@ -667,7 +666,7 @@ class Taille(StrEnum):
     L = "L"
 
 
-class VeloCreation(BaseModel):
+class VeloCreate(BaseModel):
     modele: str
     taille: Taille
     prix_jour: float
@@ -698,7 +697,7 @@ def lire_velo(velo_id: int) -> dict:
 
 
 @router.post("/")
-def creer_velo(velo: VeloCreation) -> VeloCreation:
+def creer_velo(velo: VeloCreate) -> VeloCreate:
     return velo
 ```
 
@@ -720,9 +719,10 @@ paths
 Après l'étape 1, le schéma est complet mais muet. Les écarts à relever, dans
 l'ordre où on les rencontre :
 
-- **`summary`** absent partout : `paths` ne porte que les adresses, et `/docs`
-  n'affiche aucune ligne de résumé. Rien ne manque au contrat au sens strict,
-  mais rien n'est lisible pour un client.
+- **`summary`** automatique : chaque opération en porte un, fabriqué par FastAPI
+  à partir du nom de la fonction (`Lister Velos`, `Lire Velo`). Ce n'est pas un
+  résumé, c'est le nom de votre fonction rendu au client. Le résumé qui sert se
+  écrit à la main.
 - **`/velos` et `/velos/`** ne sont pas la même clé. Le contrat demande `/velos` ;
   le routeur, avec un préfixe `/velos` et un chemin `/`, produit `/velos/`. Le
   schéma affiche l'adresse réellement déclarée, pas celle qu'on croit avoir
@@ -740,7 +740,7 @@ l'ordre où on les rencontre :
 - **la 404** n'apparaît pas dans `responses` : elle est rendue par le code, mais
   elle n'est pas annoncée au client.
 - **le corps** de `POST` est bien décrit, par référence à un modèle de
-  `components.schemas` construit à partir de `VeloCreation`.
+  `components.schemas` construit à partir de `VeloCreate`.
 
 **4. Le code corrigé.**
 
@@ -760,7 +760,7 @@ class Taille(StrEnum):
     L = "L"
 
 
-class VeloCreation(BaseModel):
+class VeloCreate(BaseModel):
     modele: str
     taille: Taille
     prix_jour: float
@@ -800,7 +800,7 @@ def lire_velo(
 
 
 @router.post("/", summary="Enregistrer un vélo")
-def creer_velo(velo: VeloCreation) -> VeloCreation:
+def creer_velo(velo: VeloCreate) -> VeloCreate:
     return velo
 ```
 
@@ -815,7 +815,7 @@ pas, c'est que le schéma et le contrat affichent la même adresse.
 
 **5. La leçon de l'exercice.** Le schéma ne se compare pas à l'intention, il se
 compare à un contrat écrit. Un schéma bien formé peut documenter une API qui ne
-tient pas son contrat : des routes justes, sans résumé, sans borne et sans
+tient pas son contrat : des routes justes, sans résumé écrit, sans borne et sans
 réponse d'erreur annoncée. La comparaison ligne à ligne est le seul contrôle qui
 les trouve.
 

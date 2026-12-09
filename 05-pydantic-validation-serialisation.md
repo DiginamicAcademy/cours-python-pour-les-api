@@ -64,7 +64,7 @@ documentation.
 ```python
 utilisateur = User(name="Alice", age="30")
 
-print(utilisateur)            # User(name='Alice', age=30)
+print(utilisateur)            # name='Alice' age=30
 print(type(utilisateur.age))  # <class 'int'>
 ```
 
@@ -284,24 +284,24 @@ Une mise à jour ne transporte que les champs modifiés. Un modèle où tout est
 facultatif rend la distinction entre "champ absent" et "champ mis à `null`".
 
 ```python
-class MajClient(BaseModel):
-    nom: str | None = None
-    courriel: str | None = None
-    ville: str | None = None
+class ReservationPatch(BaseModel):
+    salle: str | None = None
+    debut: str | None = None
+    personnes: int | None = None
 
 
-maj = MajClient(courriel="x@example.org")
+maj = ReservationPatch(debut="2027-01-12T11:00")
 
 print(maj.model_dump())
-# {'nom': None, 'courriel': 'x@example.org', 'ville': None}
+# {'salle': None, 'debut': '2027-01-12T11:00', 'personnes': None}
 
 print(maj.model_dump(exclude_unset=True))
-# {'courriel': 'x@example.org'}
+# {'debut': '2027-01-12T11:00'}
 ```
 
-Sans `exclude_unset=True`, les deux `None` écraseraient le nom et la ville du
-client alors que le client n'a rien demandé. Ce paramètre sera votre outil de
-base au chapitre 10, quand la mise à jour touchera la base.
+Sans `exclude_unset=True`, les deux `None` écraseraient la salle et le nombre de
+personnes de la réservation alors que le client n'a rien demandé. Ce paramètre
+sera votre outil de base au chapitre 10, quand la mise à jour touchera la base.
 
 <a id="05-iv-modèles-dentrée-et-de-sortie"></a>
 
@@ -314,49 +314,50 @@ envoie à la création n'a pas d'identifiant, ce que l'API renvoie n'a pas de
 note interne, et ce que l'application garde porte les deux. Quatre classes donc,
 dont une base commune.
 
-Voici la réécriture en Pydantic 2 d'un petit schéma client, tel qu'on le
-rencontre dans un projet réel :
+Voici la réécriture en Pydantic 2 du schéma d'une salle de réservation, tel
+qu'on le rencontre dans un projet réel :
 
 ```python
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class ClientBase(BaseModel):
-    """Champs communs à tous les usages d'un client."""
+class SalleBase(BaseModel):
+    """Champs communs à tous les usages d'une salle."""
 
     nom: str = Field(min_length=1, max_length=60)
-    prenom: str = Field(min_length=1, max_length=60)
-    courriel: str
-    ville: str
-    newsletter: bool = False
+    capacite: int = Field(ge=1, le=200)
+    ouverture: str  # horaires, par exemple "08:00-19:00"
+    description: str
+    reservable: bool = True
 
 
-class ClientCreation(ClientBase):
+class SalleCreate(SalleBase):
     """Corps attendu par la route de création : rien de plus que la base."""
 
 
-class ClientMaj(BaseModel):
+class SallePatch(BaseModel):
     """Corps d'une mise à jour partielle : tout est facultatif."""
 
     nom: str | None = Field(default=None, min_length=1, max_length=60)
-    prenom: str | None = Field(default=None, min_length=1, max_length=60)
-    courriel: str | None = None
-    ville: str | None = None
-    newsletter: bool | None = None
+    capacite: int | None = Field(default=None, ge=1, le=200)
+    ouverture: str | None = None
+    description: str | None = None
+    reservable: bool | None = None
 
 
-class ClientLecture(ClientBase):
+class SalleRead(SalleBase):
     """Ce que l'API renvoie : la base plus l'identifiant."""
 
-    codcli: int
+    id: int
 
 
-class ClientEnBase(ClientLecture):
+class SalleRecord(SalleRead):
     """Modèle interne : porte en plus ce qui ne sort jamais."""
 
     model_config = ConfigDict(from_attributes=True)
 
-    score_risque: float = 0.0
+    tarif_centimes: int = 0
+    note_interne: str | None = None
 ```
 
 Quatre écarts avec ce que l'on trouve dans les projets écrits pour Pydantic 1,
@@ -368,18 +369,18 @@ et leur raison :
 - `class Config: from_attributes = True` devient un `model_config` qui reçoit un
   `ConfigDict`. Sans cette option, valider un objet qui n'est pas un dictionnaire
   échoue avec le type `model_type`.
-- `newsletter: Optional[int] = 0` devient `newsletter: bool = False`. Le `0` et
+- `reservable: Optional[int] = 0` devient `reservable: bool = True`. Le `0` et
   le `1` d'une vieille colonne restent acceptés, et le type dit la vérité.
-- `ClientMaj` n'hérite pas de `ClientBase`. Un héritage ferait passer tout champ
+- `SallePatch` n'hérite pas de `SalleBase`. Un héritage ferait passer tout champ
   obligatoire ajouté demain à la base dans le corps de mise à jour, sans que
   personne ne l'ait décidé.
 
 ### B. Pourquoi ne pas réutiliser le modèle interne
 
-Il est tentant de déclarer la route avec `ClientEnBase` et de laisser sortir
+Il est tentant de déclarer la route avec `SalleRecord` et de laisser sortir
 l'objet tel quel. Deux choses alors voyagent vers le client sans décision : le
-score de risque et la note interne. Un champ ajouté plus tard au modèle interne
-partirait de même, sans revue.
+tarif et la note interne. Un champ ajouté plus tard au modèle interne partirait
+de même, sans revue.
 
 Le modèle de sortie est une décision, pas un reflet. Il nomme ce que l'API
 s'engage à rendre, et il vieillit à son rythme.
@@ -388,10 +389,10 @@ s'engage à rendre, et il vieillit à son rythme.
 
 | Moment | Modèle | Contient |
 | --- | --- | --- |
-| création | `ClientCreation` | les champs fournis par le client |
-| mise à jour | `ClientMaj` | les seuls champs modifiés |
-| réponse | `ClientLecture` | l'identifiant et les champs publics |
-| usage interne | `ClientEnBase` | tout, y compris ce qui ne sort jamais |
+| création | `SalleCreate` | les champs fournis par le client |
+| mise à jour | `SallePatch` | les seuls champs modifiés |
+| réponse | `SalleRead` | l'identifiant et les champs publics |
+| usage interne | `SalleRecord` | tout, y compris ce qui ne sort jamais |
 
 Un modèle d'entrée ne sert jamais de modèle de sortie, et l'inverse est vrai
 aussi. La duplication de quelques lignes d'annotations est le prix de cette
@@ -412,33 +413,33 @@ from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class ClientIn(BaseModel):
+class SalleCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     nom: str = Field(min_length=1, max_length=60)
-    courriel: str
-    remise_pct: int = Field(default=0, ge=0, le=50)
+    capacite: int = Field(ge=1, le=200)
+    tarif_centimes: int = Field(default=0, ge=0, le=50000)
 
 
-class ClientOut(BaseModel):
+class SalleRead(BaseModel):
     id: int
     nom: str
-    courriel: str
+    capacite: int
 
 
-class ClientRecord(ClientIn):
+class SalleRecord(SalleCreate):
     """Le modèle interne : tout ce que l'application garde."""
 
     id: int
-    score_risque: float = 0.0
+    note_interne: str | None = None
 
 
 app = FastAPI()
 
 
-@app.post("/clients", response_model=ClientOut, status_code=201)
-def creer_client(client: ClientIn) -> ClientRecord:
-    return ClientRecord(id=1, score_risque=0.82, **client.model_dump())
+@app.post("/salles", response_model=SalleRead, status_code=201)
+def creer_salle(corps: SalleCreate) -> SalleRecord:
+    return SalleRecord(id=1, note_interne="à revoir", **corps.model_dump())
 ```
 
 Appelée avec un corps valide, la route rend exactement les champs du modèle de
@@ -447,13 +448,13 @@ sortie :
 ```json
 {
   "id": 1,
-  "nom": "Dupont",
-  "courriel": "dupont@example.org"
+  "nom": "Amphi B",
+  "capacite": 40
 }
 ```
 
-Ni `score_risque`, ni `remise_pct` n'y figurent, alors que l'objet retourné les
-portait tous les deux. Le filtrage est fait par la déclaration, pas par la
+Ni `note_interne`, ni `tarif_centimes` n'y figurent, alors que l'objet retourné
+les portait tous les deux. Le filtrage est fait par la déclaration, pas par la
 fonction.
 
 ### B. Le filtre agit à la sérialisation, pas avant
@@ -463,28 +464,28 @@ route retourne une instance d'une sous-classe du modèle de sortie, FastAPI filt
 quand même.
 
 ```python
-class Lecture(BaseModel):
+class Read(BaseModel):
     id: int
     nom: str
 
 
-class Interne(Lecture):
-    score_risque: float = 0.0
+class Record(Read):
+    note_interne: str | None = None
 
 
-interne = Interne(id=1, nom="Dupont", score_risque=0.82)
+interne = Record(id=1, nom="Amphi B", note_interne="à revoir")
 
-Lecture.model_validate(interne).model_dump()
-# {'id': 1, 'nom': 'Dupont', 'score_risque': 0.82}
+Read.model_validate(interne).model_dump()
+# {'id': 1, 'nom': 'Amphi B', 'note_interne': 'à revoir'}
 ```
 
 `model_validate` reconnaît une instance de la classe et la rend inchangée : la
 sous-classe garde son champ. Pydantic ne filtre pas là. C'est FastAPI qui filtre,
 au moment de sérialiser la réponse, et la même route déclarée avec
-`response_model=Lecture` rend bien :
+`response_model=Read` rend bien :
 
 ```json
-{"id": 1, "nom": "Dupont"}
+{"id": 1, "nom": "Amphi B"}
 ```
 
 Conséquence pratique : ne comptez jamais sur une annotation de retour pour
@@ -517,10 +518,14 @@ code de la règle violée) et `input` (la valeur reçue). Certains détails port
 en plus `ctx`, le contexte de la règle.
 
 ```python
-# {'type': 'less_than_equal', 'loc': ['body', 'remise_pct'],
-#  'msg': 'Input should be less than or equal to 50', 'input': 80,
-#  'ctx': {'le': 50}}
+# Détail d'une erreur de borne, tel qu'il sort dans le corps d'un 422 :
+# {'type': 'less_than_equal', 'loc': ['body', 'tarif_centimes'],
+#  'msg': 'Input should be less than or equal to 50000', 'input': 80000,
+#  'ctx': {'le': 50000}}
 ```
+
+Appelée directement, `errors()` ajoute à ce dictionnaire une clé `url` qui pointe
+vers la documentation du code ; le corps du `422` ne la porte pas.
 
 `type` est le code stable de l'erreur : c'est la clé sur laquelle écrire un
 traitement conditionnel. `msg`, lui, est en anglais et Pydantic peut le
@@ -537,9 +542,9 @@ Transfer Protocol) et un corps JSON détaillé.
   "detail": [
     {
       "type": "missing",
-      "loc": ["body", "courriel"],
+      "loc": ["body", "nom"],
       "msg": "Field required",
-      "input": {"nom": "Dupont"}
+      "input": {"capacite": 12}
     }
   ]
 }
@@ -608,8 +613,7 @@ s'arrête au détail des champs, et cette limite est la bonne.
 
 ## Exercices
 
-### Exercice 10 - Transformer un corps permissif en contrat validé (durée ~20 min)
-
+### Exercice 10 - Transformer un corps permissif en contrat validé
 Une API de réservation de salles accepte aujourd'hui n'importe quel corps. Voici
 la route en place :
 
@@ -655,7 +659,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class ReservationIn(BaseModel):
+class ReservationCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     salle: str = Field(min_length=2, max_length=40)
@@ -664,7 +668,7 @@ class ReservationIn(BaseModel):
     options: list[str] = Field(default_factory=list)
 
 
-class ReservationOut(BaseModel):
+class ReservationRead(BaseModel):
     id: int
     salle: str
     debut: str
@@ -673,12 +677,12 @@ class ReservationOut(BaseModel):
 
 
 app = FastAPI()
-reservations: list[ReservationOut] = []
+reservations: list[ReservationRead] = []
 
 
-@app.post("/reservations", response_model=ReservationOut, status_code=201)
-def creer_reservation(corps: ReservationIn) -> ReservationOut:
-    ligne = ReservationOut(id=len(reservations) + 1, **corps.model_dump())
+@app.post("/reservations", response_model=ReservationRead, status_code=201)
+def creer_reservation(corps: ReservationCreate) -> ReservationRead:
+    ligne = ReservationRead(id=len(reservations) + 1, **corps.model_dump())
     reservations.append(ligne)
     return ligne
 ```
@@ -721,8 +725,7 @@ modèle interne sortirait sans revue.
 
 </details>
 
-### Exercice 11 - Faire disparaître un champ interne (durée ~15 min)
-
+### Exercice 11 - Faire disparaître un champ interne
 Une route de lecture rend aujourd'hui l'objet interne complet :
 
 ```python
@@ -730,37 +733,37 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 
-class ClientEnBase(BaseModel):
-    codcli: int
+class SalleRecord(BaseModel):
+    id: int
     nom: str
-    courriel: str
-    score_risque: float = 0.0
+    capacite: int
+    tarif_centimes: int = 0
     note_interne: str | None = None
 
 
-interne = ClientEnBase(
-    codcli=42,
-    nom="Dupont",
-    courriel="d@example.org",
-    score_risque=0.82,
-    note_interne="relance a faire",
+interne = SalleRecord(
+    id=42,
+    nom="Amphi B",
+    capacite=40,
+    tarif_centimes=3500,
+    note_interne="tableau à réparer",
 )
 
 app = FastAPI()
 
 
-@app.get("/clients/{codcli}")
-def lire_client(codcli: int) -> ClientEnBase:
+@app.get("/salles/{id}")
+def lire_salle(id: int) -> SalleRecord:
     return interne
 ```
 
-La réponse porte `score_risque` et `note_interne`, deux informations qui ne
+La réponse porte `tarif_centimes` et `note_interne`, deux informations qui ne
 doivent pas sortir de l'application.
 
-1. Modifiez la route pour que la réponse ne contienne plus que `codcli`, `nom` et
-   `courriel`, sans retirer les deux champs du modèle interne.
-2. Un champ `ville` est ajouté au modèle de sortie alors que l'objet retourné ne
-   le porte pas. Que reçoit le client, et où le serveur l'apprend-il ?
+1. Modifiez la route pour que la réponse ne contienne plus que `id`, `nom` et
+   `capacite`, sans retirer les deux champs du modèle interne.
+2. Un champ `batiment` est ajouté au modèle de sortie alors que l'objet retourné
+   ne le porte pas. Que reçoit le client, et où le serveur l'apprend-il ?
 
 <details>
 <summary>Corrigé - Exercice 11</summary>
@@ -768,14 +771,14 @@ doivent pas sortir de l'application.
 Un modèle de sortie séparé, et `response_model` sur la route :
 
 ```python
-class ClientLecture(BaseModel):
-    codcli: int
+class SalleRead(BaseModel):
+    id: int
     nom: str
-    courriel: str
+    capacite: int
 
 
-@app.get("/clients/{codcli}", response_model=ClientLecture)
-def lire_client(codcli: int) -> ClientEnBase:
+@app.get("/salles/{id}", response_model=SalleRead)
+def lire_salle(id: int) -> SalleRecord:
     return interne
 ```
 
@@ -783,35 +786,38 @@ Avant, la réponse était :
 
 ```json
 {
-  "codcli": 42,
-  "nom": "Dupont",
-  "courriel": "d@example.org",
-  "score_risque": 0.82,
-  "note_interne": "relance a faire"
+  "id": 42,
+  "nom": "Amphi B",
+  "capacite": 40,
+  "tarif_centimes": 3500,
+  "note_interne": "tableau à réparer"
 }
 ```
 
 Après, elle est réduite au modèle déclaré :
 
 ```json
-{"codcli": 42, "nom": "Dupont", "courriel": "d@example.org"}
+{"id": 42, "nom": "Amphi B", "capacite": 40}
 ```
 
 Le modèle interne n'a pas changé : les deux champs restent disponibles pour le
 code, ils ne sont simplement plus déclarés dans le contrat de sortie.
 
-Une précision utile : c'est bien la déclaration de la route qui filtre. La même
-instance passée par `ClientLecture.model_validate(interne)` garde son champ
-supplémentaire, parce que Pydantic reconnaît la sous-classe et rend l'objet tel
-quel. Ne tirez donc aucune conclusion d'un essai fait hors de la route.
+Une précision utile : c'est bien la déclaration de la route qui filtre. Hors de
+la route, `SalleRead.model_validate(interne)` ne rend pas l'objet filtré : les
+deux classes n'ont aucun lien d'héritage, et Pydantic refuse l'instance avec le
+type `model_type`. La section V montrait le cas inverse, où la classe interne
+héritait de la classe de sortie : `model_validate` y rendait l'objet inchangé,
+champ supplémentaire compris. Ne tirez donc aucune conclusion d'un essai fait
+hors de la route.
 
-2. Le champ `ville` étant obligatoire dans le modèle de sortie et absent de
+2. Le champ `batiment` étant obligatoire dans le modèle de sortie et absent de
    l'objet retourné, la sérialisation échoue : Pydantic lève une
    `ResponseValidationError` et le client reçoit un statut `500` avec un corps
    `Internal Server Error`. Le journal du serveur porte le détail :
 
 ```text
-{'type': 'missing', 'loc': ('response', 'ville'), 'msg': 'Field required', 'input': ...}
+{'type': 'missing', 'loc': ('response', 'batiment'), 'msg': 'Field required', 'input': ...}
 ```
 
 Le contrat a cédé du côté `response`, pas du côté `body`. Un `500` en dit long

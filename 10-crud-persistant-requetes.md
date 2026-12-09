@@ -72,7 +72,7 @@ from sqlmodel import Field, SQLModel
 
 
 class ReservationBase(SQLModel):
-    salle: str = Field(min_length=1, max_length=40)
+    salle_id: int = Field(gt=0)
     debut: datetime
     duree_minutes: int = Field(gt=0, le=480)
     demandeur: str = Field(min_length=1, max_length=80)
@@ -82,16 +82,20 @@ class Reservation(ReservationBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
 
     # Une salle ne peut pas être réservée deux fois au même instant.
-    __table_args__ = (UniqueConstraint("salle", "debut", name="unique_salle_debut"),)
+    __table_args__ = (UniqueConstraint("salle_id", "debut", name="unique_salle_debut"),)
 ```
 
-Trois points de lecture.
+Quatre points de lecture.
 
 - `id: int | None` avec `default=None` : `None` avant l'insertion, un entier après.
   C'est la base qui décide de la valeur, pas le code.
-- La contrainte d'unicité porte sur le couple `(salle, debut)`. Elle est déclarée dans
-  `__table_args__`, et elle sera créée avec la table : ce n'est pas une politesse de
-  rédaction, c'est une règle que SQLite fera respecter.
+- `salle_id` est un identifiant, pas un nom de salle : les salles du chapitre 06 en
+  portent un, de 1 à 3. L'entier est comparé tel quel, et rien dans cette table ne
+  garantit encore qu'il désigne une salle existante ; le chapitre 11 en fait une clé
+  étrangère.
+- La contrainte d'unicité porte sur le couple `(salle_id, debut)`. Elle est déclarée
+  dans `__table_args__`, et elle sera créée avec la table : ce n'est pas une politesse
+  de rédaction, c'est une règle que SQLite fera respecter.
 - `ReservationBase` porte les champs communs, et la table y ajoute la clé. Les schémas
   d'échange en héritent, ce qui évite de décrire deux fois le même domaine.
 
@@ -171,7 +175,7 @@ from sqlmodel import Field, SQLModel
 
 
 class ReservationCreate(SQLModel):
-    salle: str = Field(min_length=1, max_length=40)
+    salle_id: int = Field(gt=0)
     debut: datetime
     duree_minutes: int = Field(gt=0, le=480)
     demandeur: str = Field(min_length=1, max_length=80)
@@ -182,7 +186,7 @@ class ReservationRead(ReservationCreate):
 
 
 class ReservationPatch(SQLModel):
-    salle: str | None = Field(default=None, min_length=1, max_length=40)
+    salle_id: int | None = Field(default=None, gt=0)
     debut: datetime | None = None
     duree_minutes: int | None = Field(default=None, gt=0, le=480)
     demandeur: str | None = Field(default=None, min_length=1, max_length=80)
@@ -300,7 +304,7 @@ voulez voir signalée.
 # La réservation la plus proche dans une salle donnée
 statement = (
     select(Reservation)
-    .where(Reservation.salle == "A1")
+    .where(Reservation.salle_id == 1)
     .order_by(Reservation.debut)
 )
 prochaine = session.exec(statement).first()   # None si la salle n'a aucune réservation
@@ -477,7 +481,7 @@ from fastapi import Query
 @app.get("/reservations", response_model=list[ReservationRead])
 def lister_reservations(
     session: Annotated[Session, Depends(get_session)],
-    salle: str | None = None,
+    salle_id: int | None = None,
     apres: datetime | None = None,
     offset: int = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 10,
@@ -485,8 +489,8 @@ def lister_reservations(
     """Liste les réservations, avec filtres facultatifs, tri et pagination."""
     statement = select(Reservation)
 
-    if salle is not None:
-        statement = statement.where(Reservation.salle == salle)
+    if salle_id is not None:
+        statement = statement.where(Reservation.salle_id == salle_id)
 
     if apres is not None:
         statement = statement.where(Reservation.debut >= apres)
@@ -495,9 +499,9 @@ def lister_reservations(
     return list(session.exec(statement).all())
 ```
 
-Un paramètre de route déclaré `str | None = None` devient un paramètre de requête
+Un paramètre de route déclaré `int | None = None` devient un paramètre de requête
 facultatif : FastAPI l'expose dans le schéma OpenAPI, et la route n'applique le filtre
-que s'il est fourni. C'est ce qui distingue "toutes les salles" de "la salle A1".
+que s'il est fourni. C'est ce qui distingue la liste complète de la seule salle 1.
 
 `Query(ge=1, le=100)` borne `limit`. Sans borne, un client peut demander un million de
 lignes : la base les lira toutes, et le serveur les sérialisera toutes.
@@ -509,7 +513,7 @@ Deux `where()` successifs se combinent en ET.
 ```python
 statement = (
     select(Reservation)
-    .where(Reservation.salle == "A1")
+    .where(Reservation.salle_id == 1)
     .where(Reservation.debut >= debut_de_journee)
 )
 ```
@@ -520,7 +524,7 @@ Pour un OU, il faut le dire explicitement.
 from sqlalchemy import or_
 
 statement = select(Reservation).where(
-    or_(Reservation.salle == "A1", Reservation.salle == "B2")
+    or_(Reservation.salle_id == 1, Reservation.salle_id == 2)
 )
 ```
 
@@ -656,7 +660,7 @@ On écrit souvent ceci :
 ```python
 existe = session.exec(
     select(Reservation)
-    .where(Reservation.salle == donnees.salle)
+    .where(Reservation.salle_id == donnees.salle_id)
     .where(Reservation.debut == donnees.debut)
 ).first()
 
@@ -697,30 +701,32 @@ qu'il faut savoir lire.
 
 ### A. Ce que `where()` envoie réellement
 
-`Reservation.salle == salle` ne fabrique pas une chaîne de caractères. L'expression
+`Reservation.demandeur == demandeur` ne produit pas un morceau de SQL : l'expression
 construit un objet de requête, et la valeur voyage comme **paramètre lié** : le pilote
 l'envoie séparément du texte SQL.
 
 Cette propriété est ce qui vous protège de l'injection SQL (ou *SQL injection*), la
-technique qui consiste à faire exécuter du SQL par une entrée utilisateur. Comparez.
+technique qui consiste à faire exécuter du SQL par une entrée utilisateur. L'exemple
+porte sur `demandeur` : un identifiant entier ne transporte pas de charge utile, un
+champ texte libre si. Comparez.
 
 ```python
 # À ne jamais écrire
-session.exec(text(f"SELECT * FROM reservation WHERE salle = '{salle}'"))
+session.exec(text(f"SELECT * FROM reservation WHERE demandeur = '{demandeur}'"))
 
 # La forme correcte, et la seule à employer
-session.exec(select(Reservation).where(Reservation.salle == salle))
+session.exec(select(Reservation).where(Reservation.demandeur == demandeur))
 ```
 
-Avec la première ligne, une valeur comme `A1' OR '1'='1` change le sens de la requête.
-Avec la seconde, elle est comparée telle quelle, et ne trouve rien.
+Avec la première ligne, une valeur comme `Camille' OR '1'='1` change le sens de la
+requête. Avec la seconde, elle est comparée telle quelle, et ne trouve rien.
 
 La même règle vaut pour un tri : un `order_by` ne prend pas le nom d'une colonne reçu du
 client. On traduit le paramètre vers une colonne connue, par un dictionnaire ou une
 enum.
 
 ```python
-COLONNES_TRIABLES = {"debut": Reservation.debut, "salle": Reservation.salle}
+COLONNES_TRIABLES = {"debut": Reservation.debut, "salle_id": Reservation.salle_id}
 colonne = COLONNES_TRIABLES.get(tri, Reservation.debut)
 statement = select(Reservation).order_by(colonne)
 ```
@@ -759,17 +765,15 @@ class Livre(SQLModel, table=True):
     auteur: Auteur | None = Relationship(back_populates="livres")
 ```
 
-Avec cette relation, une boucle innocente interroge la base une fois de plus par ligne.
+Avec cette relation, une boucle innocente interroge la base une fois de plus par ligne dont la dépendance n'est pas encore chargée.
 
 ```python
-# Cent livres, cent une requêtes
+# Cent livres sur cent auteurs : cent une requêtes
 for livre in session.exec(select(Livre)).all():
     print(livre.auteur.nom)
 ```
 
-C'est le problème dit du N+1 : une requête pour la liste, puis une par élément. Les
-données rendues sont justes, le coût ne l'est pas, et rien ne le signale. Le nom vient du
-calcul : une requête pour `N` lignes, plus `N` requêtes pour leurs dépendances.
+C'est le problème dit du N+1 : une requête pour la liste, puis une par élément. Mesuré, le compte dépend des données : cent livres sur cinq auteurs donnent six requêtes, parce que la session se souvient d'un auteur déjà lu ; cent livres sur cent auteurs en donnent cent une. Les données rendues sont justes, le coût ne l'est pas, et rien ne le signale.
 
 La réponse consiste à demander les objets liés en même temps que la liste.
 
@@ -858,8 +862,7 @@ une route est lente.
 
 ## Exercices
 
-### Exercice 21 - Porter le CRUD de réservation sur SQLModel (durée ~40 min)
-
+### Exercice 21 - Porter le CRUD de réservation sur SQLModel
 Voici le point de départ : le CRUD de réservation en mémoire, dans la forme du chapitre
 06. Vous le portez sur SQLModel.
 
@@ -873,31 +876,31 @@ from pydantic import BaseModel
 app = FastAPI()
 
 
-class ReservationIn(BaseModel):
-    salle: str
+class ReservationCreate(BaseModel):
+    salle_id: int
     debut: datetime
     duree_minutes: int
     demandeur: str
 
 
-class ReservationOut(ReservationIn):
+class ReservationRead(ReservationCreate):
     id: int
 
 
-reservations: dict[int, ReservationOut] = {}
+reservations: dict[int, ReservationRead] = {}
 prochain_id = 0
 
 
-@app.post("/reservations", response_model=ReservationOut, status_code=201)
-def creer(donnees: ReservationIn):
+@app.post("/reservations", response_model=ReservationRead, status_code=201)
+def creer(donnees: ReservationCreate):
     global prochain_id
     prochain_id += 1
-    reservation = ReservationOut(id=prochain_id, **donnees.model_dump())
+    reservation = ReservationRead(id=prochain_id, **donnees.model_dump())
     reservations[reservation.id] = reservation
     return reservation
 
 
-@app.get("/reservations/{reservation_id}", response_model=ReservationOut)
+@app.get("/reservations/{reservation_id}", response_model=ReservationRead)
 def lire(reservation_id: int):
     if reservation_id not in reservations:
         raise HTTPException(status_code=404, detail="Réservation inconnue")
@@ -907,7 +910,7 @@ def lire(reservation_id: int):
 Il manque la liste, la mise à jour, la suppression et la persistance. Travail demandé :
 
 1. écrire le modèle de table `Reservation` avec une clé primaire entière et une
-   contrainte d'unicité sur le couple `(salle, debut)` ;
+   contrainte d'unicité sur le couple `(salle_id, debut)` ;
 2. écrire une dépendance `get_session` et la brancher sur les routes ;
 3. écrire les cinq routes : création (`201`), liste (`200`), lecture d'une ligne,
    modification partielle, suppression (`204`) ;
@@ -941,7 +944,7 @@ from sqlmodel import Field, SQLModel
 
 
 class ReservationBase(SQLModel):
-    salle: str = Field(min_length=1, max_length=40)
+    salle_id: int = Field(gt=0)
     debut: datetime
     duree_minutes: int = Field(gt=0, le=480)
     demandeur: str = Field(min_length=1, max_length=80)
@@ -950,7 +953,7 @@ class ReservationBase(SQLModel):
 class Reservation(ReservationBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
 
-    __table_args__ = (UniqueConstraint("salle", "debut", name="unique_salle_debut"),)
+    __table_args__ = (UniqueConstraint("salle_id", "debut", name="unique_salle_debut"),)
 
 
 class ReservationCreate(ReservationBase):
@@ -964,7 +967,7 @@ class ReservationRead(ReservationBase):
 
 
 class ReservationPatch(SQLModel):
-    salle: str | None = Field(default=None, min_length=1, max_length=40)
+    salle_id: int | None = Field(default=None, gt=0)
     debut: datetime | None = None
     duree_minutes: int | None = Field(default=None, gt=0, le=480)
     demandeur: str | None = Field(default=None, min_length=1, max_length=80)
@@ -1114,8 +1117,7 @@ renvoyer les quatre champs à chaque modification, et transformerait un PATCH en
 
 </details>
 
-### Exercice 22 - Vérifier 404, 409 et liste vide (durée ~25 min)
-
+### Exercice 22 - Vérifier 404, 409 et liste vide
 L'API de l'exercice 21 tourne sur `127.0.0.1:8000`. Vous écrivez un script de vérification
 qui couvre les trois cas limites, et vous lisez chaque réponse.
 
@@ -1126,7 +1128,7 @@ import httpx
 BASE = "http://127.0.0.1:8000"
 
 creneau = {
-    "salle": "A1",
+    "salle_id": 1,
     "debut": "2027-01-12T09:00:00",
     "duree_minutes": 90,
     "demandeur": "Camille Roy",

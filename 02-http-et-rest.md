@@ -485,8 +485,7 @@ C'est cette propriété qui rend l'idempotence exploitable : si une requête se 
 
 ## Exercices
 
-### Exercice 3 - Lire un échange HTTP (durée ~15 min)
-
+### Exercice 3 - Lire un échange HTTP
 Voici trois échanges avec l'API d'une médiathèque.
 
 Échange A :
@@ -571,8 +570,7 @@ Reprise après coupure :
 
 </details>
 
-### Exercice 4 - Corriger méthode et code (durée ~15 min)
-
+### Exercice 4 - Corriger méthode et code
 Six intentions, six requêtes proposées, six réponses proposées. Chaque ligne
 contient au moins une erreur de méthode, d'adresse ou de code. Corrigez et
 justifiez en une phrase.
@@ -606,8 +604,7 @@ la ligne 3 rend la route impossible à deviner pour un client qui connaît déj�
 
 </details>
 
-### Exercice 5 - Les routes d'une médiathèque (durée ~25 min)
-
+### Exercice 5 - Les routes d'une médiathèque
 On veut une API pour une petite médiathèque. Les besoins exprimés sont les
 suivants :
 
