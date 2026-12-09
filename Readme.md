@@ -8,7 +8,7 @@
 # Python pour les API
 
 Module de 4 jours du parcours API Python, pour le titre de Concepteur
-développeur d'application (CDA, RNCP37873).
+développeur d'applications (CDA, RNCP37873).
 
 ## Objectifs
 
@@ -19,7 +19,8 @@ développeur d'application (CDA, RNCP37873).
 - modéliser une base de données avec SQLModel ;
 - construire une API REST avec FastAPI ;
 - écrire et exécuter des tests avec pytest ;
-- préparer un environnement de développement et de déploiement.
+- construire une image simple et exécuter l'API avec sa base localement via
+  Compose.
 
 ## Organisation
 
@@ -33,6 +34,6 @@ chapitres sera publié ici une fois le découpage validé.
 
 ## Prérequis
 
-Les prérequis seront précisés avec le séquençage. Une pratique de Python
-(variables, fonctions, modules) est nécessaire pour aborder sereinement
-la modélisation d'une base et la construction d'une API.
+Les cours Python impératif et Python orienté objet, ou un niveau équivalent,
+sont nécessaires : fonctions, classes, exceptions, annotations de type et
+environnements virtuels. Un positionnement est prévu à l'entrée du parcours.
