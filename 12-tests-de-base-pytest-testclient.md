@@ -415,12 +415,17 @@ se font à la suite, dans un projet dont l'arborescence est celle du chapitre 11
 Contraintes :
 
 1. le test ne doit rien écrire dans la base de développement ;
-2. il envoie sur `POST /reservations` le corps
-   `{"salle_id": 1, "debut": "2027-01-11T09:00:00", "fin": "2027-01-11T12:00:00"}` ;
+2. il envoie sur `POST /reservations` un corps complet, celui du schéma d'entrée :
+   `salle_id` à 1, `debut` à `2027-01-11T09:00:00+01:00`, `fin` à
+   `2027-01-11T12:00:00+01:00`, `demandeur` à `Camille Roy`, `effectif` à 4 ;
 3. il vérifie le code de statut, la valeur de `salle_id` dans la réponse et la présence
    d'un `id` ;
 4. il passe avec `python -m pytest` lancé depuis la racine du projet, et repasse si on le
    relance.
+
+Le corps porte les cinq champs que le client envoie, plus l'identifiant que seul le serveur
+décide. Un champ manquant ne rend pas `201` mais `422` : la validation du schéma refuse le
+corps avant d'appeler la route, et le test ne peut pas passer.
 
 Le point 4 est celui qui fait la différence entre un test et une écriture : lancez la
 campagne deux fois de suite.
@@ -474,8 +479,10 @@ def test_creation_reservation_reussie():
         ENDPOINT_RESERVATIONS,
         json={
             "salle_id": 1,
-            "debut": "2027-01-11T09:00:00",
-            "fin": "2027-01-11T12:00:00",
+            "debut": "2027-01-11T09:00:00+01:00",
+            "fin": "2027-01-11T12:00:00+01:00",
+            "demandeur": "Camille Roy",
+            "effectif": 4,
         },
     )
 
@@ -492,7 +499,10 @@ Ce que chaque ligne défend :
   jamais touchée.
 - le corps envoyé est celui de l'énoncé, recopié sans transformation. Les dates sont des
   chaînes au format ISO 8601, la norme d'écriture des dates ; c'est Pydantic qui les
-  convertit en `datetime` côté serveur.
+  convertit en `datetime` côté serveur. Elles portent un décalage horaire, comme tous les
+  horodatages du socle : une date sans décalage est acceptée par l'épingle
+  `sqlmodel==0.0.24` du chapitre 11 et refusée en `StatementError` par les versions
+  suivantes, où le test échoue sur cette erreur au lieu de lire le `201` attendu.
 - `corps["salle_id"] == 1` attrape une route qui aurait cessé de lire le corps ;
   `"id" in corps` attrape une réponse qui ne rendrait plus la ressource créée.
 
@@ -510,8 +520,10 @@ a survécu d'une campagne à l'autre, donc que `drop_all` a été oublié.
 ### Exercice 26 - Le test de l'entrée invalide
 Écrivez la fonction `test_creation_reservation_entree_invalide` dans le même fichier.
 
-Le corps envoyé est `{"debut": "2027-01-11T09:00:00", "fin": "2027-01-11T12:00:00"}` : le
-champ `salle_id` est absent, et c'est la seule chose qui cloche.
+Le corps envoyé est celui de l'exercice 25, `salle_id` retiré : `debut` à
+`2027-01-11T09:00:00+01:00`, `fin` à `2027-01-11T12:00:00+01:00`, `demandeur` à
+`Camille Roy`, `effectif` à 4. Le champ `salle_id` est absent, et c'est la seule chose qui
+cloche.
 
 Le test vérifie trois choses :
 
@@ -535,8 +547,10 @@ def test_creation_reservation_entree_invalide():
     reponse = client.post(
         ENDPOINT_RESERVATIONS,
         json={
-            "debut": "2027-01-11T09:00:00",
-            "fin": "2027-01-11T12:00:00",
+            "debut": "2027-01-11T09:00:00+01:00",
+            "fin": "2027-01-11T12:00:00+01:00",
+            "demandeur": "Camille Roy",
+            "effectif": 4,
         },
     )
 
