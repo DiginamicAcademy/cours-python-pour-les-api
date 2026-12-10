@@ -17,8 +17,7 @@ style: |
   table { font-size: 0.85em; }
   section img { max-height: 360px; }
   section pre { font-size: 0.9em; }
-  section footer { font-size: 0.68em; color: #c8c4d0; left: 200px; right: 70px; bottom: 26px; border-top: 1px solid #3a3542; padding-top: 6px; }
-  section::before { content: ""; position: absolute; left: 26px; bottom: 14px; width: 150px; height: 26px; background: url(assets/Logo-diginamic-color-blk.png) no-repeat left center / contain; }
+  section .glossaire { position: absolute; left: 60px; right: 60px; bottom: 52px; font-size: 0.66em; color: #c8c4d0; border-top: 1px solid #3a3542; padding-top: 6px; }
   section tr, section td { background-color: transparent !important; }
   section th { background-color: #272133 !important; font-weight: bolder; }
   th { color: #8393f0; }
@@ -104,12 +103,19 @@ Le module travaille sur **une seule API**, celle de la réservation de salles, e
 
 # 01 - Ce qu'est une API
 
+---
+
 ## I. Une interface qui publie ce qu'elle cache
 
-- Un programme qui en appelle un autre
-- API locale, bibliothèque et API web
-- Client, serveur, ressource et représentation
-- Ce qu'une API ne garantit pas
+Une **API** est la partie d'un logiciel qu'un autre logiciel a le droit d'utiliser.
+
+| Ce qu'elle dit | Ce qu'elle cache |
+| --- | --- |
+| les opérations qu'on peut demander | comment elles sont réalisées |
+| les paramètres qu'elles acceptent | comment elles sont traitées |
+| ce qu'elles rendent, et leurs échecs | ce qui se passe derrière |
+
+`sorted(notes)` : un itérable en entrée, une **nouvelle** liste en sortie, `TypeError` si les éléments ne se comparent pas.
 
 ---
 
@@ -137,7 +143,6 @@ Ces quatre contraintes expliquent la suite : codes de statut, contrat documenté
 
 ---
 
-<!-- _footer: "**API** : interface de programmation : ce qu'un programme expose à un autre, sous contrat." -->
 ## IV. Trois niveaux sous le même mot
 
 | Niveau | Qui appelle qui | Ce qui circule | Ce qui peut échouer |
@@ -163,7 +168,6 @@ Un site se juge à l'oeil, une API se juge à son contrat.
 
 ---
 
-<!-- _footer: "**JSON** : format texte à six types de valeur, celui que l'API échange." -->
 ## VI. Quatre mots, et ce que le client ignore
 
 ![Le client sait ce qu'il demande et ce qu'il reçoit ; le serveur seul sait comment il a trouvé la ressource](assets/deck/ch01-quatre-mots.svg)
@@ -172,10 +176,10 @@ Un site se juge à l'oeil, une API se juge à son contrat.
 - Ressource : ce dont on parle, désignée par un nom stable.
 - Représentation : la forme envoyée de cette ressource, ici un document JSON.
 - Le client ignore comment le serveur l'a trouvée : c'est ce qui laisse le serveur libre de changer.
+<div class="glossaire"><strong>JSON</strong> : format texte à six types de valeur, celui que l'API échange.</div>
 
 ---
 
-<!-- _footer: "**URI** : identifiant d'une ressource ; l'URL en est une forme, qui dit aussi comment la joindre." -->
 ## VII. Ressource, représentation, URI
 
 - La salle A101 reste la même quelle que soit la façon de la demander.
@@ -183,10 +187,10 @@ Un site se juge à l'oeil, une API se juge à son contrat.
 - Deux clients peuvent demander deux formats de la même ressource, les deux sont légitimes.
 - Une représentation est une photographie : rien ne garantit que la suivante sera identique.
 - Une URI identifie la ressource ; une URL dit en plus comment la joindre.
+<div class="glossaire"><strong>URI</strong> : identifiant d'une ressource ; l'URL en est une forme, qui dit aussi comment la joindre.</div>
 
 ---
 
-<!-- _footer: "**HTTP** : protocole requête et réponse sans état, où une méthode dit l'intention." -->
 ## VIII. Trois familles d'API web
 
 | Famille | Principe | Où on la rencontre |
@@ -196,6 +200,7 @@ Un site se juge à l'oeil, une API se juge à son contrat.
 | SOAP | des documents XML décrits par un contrat WSDL | systèmes d'entreprise anciens, banques |
 
 REST est retenu ici pour trois raisons : il s'appuie sur HTTP, il se documente automatiquement, il se lit dans un navigateur.
+<div class="glossaire"><strong>HTTP</strong> : protocole requête et réponse sans état, où une méthode dit l'intention.</div>
 
 ---
 
@@ -472,13 +477,13 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 
 ---
 
-<!-- _footer: "**REST** : style d'architecture : ressources nommées, méthodes, aucun état gardé côté serveur." -->
 ## XXI. REST est un style, pas un protocole
 
 - Un style d'architecture décrit par Roy Fielding, ni norme ni certification.
 - Il repose sur HTTP sans l'inventer : méthodes, codes et en-têtes existaient avant.
 - Une API peut s'appeler REST sans tenir ses contraintes.
 - Ce qui engage l'appelant reste le contrat.
+<div class="glossaire"><strong>REST</strong> : style d'architecture : ressources nommées, méthodes, aucun état gardé côté serveur.</div>
 
 ---
 
@@ -701,7 +706,6 @@ json.dumps({"quand": datetime.now()})
 
 ---
 
-<!-- _footer: "**Pydantic** : bibliothèque qui valide et sérialise à partir des annotations de type." -->
 ## X. Deux bibliothèques, un cadre
 
 ![Starlette traite les requêtes, Pydantic valide les données, FastAPI câble les deux et produit le schéma](assets/deck/ch03-anatomie.svg)
@@ -709,10 +713,10 @@ json.dumps({"quand": datetime.now()})
 - Starlette traite les requêtes : routage, réponses, asynchrone.
 - Pydantic valide et sérialise à partir des annotations de type.
 - FastAPI n'implémente ni HTTP ni la validation : il assemble et épargne le câblage.
+<div class="glossaire"><strong>Pydantic</strong> : bibliothèque qui valide et sérialise à partir des annotations de type.</div>
 
 ---
 
-<!-- _footer: "**FastAPI** : cadre d'API web pour Python, bâti sur Starlette et Pydantic." -->
 ## XI. Trois lignes, et une application existe
 
 `main.py`
@@ -726,6 +730,7 @@ app = FastAPI()
 - `app` est l'objet que le serveur ira chercher, sous la forme `module:app`.
 - L'import ne déclenche aucun effet de bord : rien ne se connecte, rien ne s'écrit.
 - La convention cherche un objet `app` dans un fichier `main.py`.
+<div class="glossaire"><strong>FastAPI</strong> : cadre d'API web pour Python, bâti sur Starlette et Pydantic.</div>
 
 ---
 
@@ -804,7 +809,6 @@ L'annotation `int` convertit `"42"` en `42`, et refuse le reste sans appeler la 
 
 ---
 
-<!-- _footer: "**Swagger** : nom courant de la page de documentation interactive publiée par FastAPI." -->
 ## XVII. Pourquoi ces trois adresses existent
 
 ![Les décorateurs et les annotations engendrent openapi.json, que deux pages lisent](assets/deck/ch03-doc.svg)
@@ -812,6 +816,7 @@ L'annotation `int` convertit `"42"` en `42`, et refuse le reste sans appeler la 
 - `/openapi.json` : le document que les clients génèrent, comparent et versionnent.
 - `/docs` (Swagger UI) liste les routes et propose `Try it out`.
 - `/redoc` donne la même information en lecture seule, plus dense.
+<div class="glossaire"><strong>Swagger</strong> : nom courant de la page de documentation interactive publiée par FastAPI.</div>
 
 ---
 
@@ -1931,7 +1936,6 @@ Exercices 12 à 14.
 
 ---
 
-<!-- _footer: "**CRUD** : les quatre opérations de base : créer, lire, modifier, supprimer." -->
 ## II. Quatre intentions, et parfois moins
 
 | Intention | Route | Succès |
@@ -1945,6 +1949,7 @@ Exercices 12 à 14.
 
 - Le CRUD est quatre intentions, pas quatre routes obligatoires.
 - Une réservation ne se modifie pas : elle s'annule et se refait.
+<div class="glossaire"><strong>CRUD</strong> : les quatre opérations de base : créer, lire, modifier, supprimer.</div>
 
 ---
 
@@ -2516,13 +2521,13 @@ Exercices 17 et 18.
 
 ---
 
-<!-- _footer: "**SQLModel** : bibliothèque qui réunit modèle Pydantic et table SQLAlchemy." -->
 ## II. Pourquoi un schéma
 
 - Une API garde ses données : elle décide ce qu'elle range avant d'écrire du code.
 - Le schéma fixe ce que la base garantit, quel que soit le programme qui écrit.
 - Un schéma se juge aux questions qu'il permet de poser, pas à son élégance.
 - Le code SQLModel vient ensuite, au chapitre 09.
+<div class="glossaire"><strong>SQLModel</strong> : bibliothèque qui réunit modèle Pydantic et table SQLAlchemy.</div>
 
 ---
 
@@ -2560,7 +2565,6 @@ Une base qui accepte tout ce que l'API refuse fait de l'API sa seule gardienne. 
 
 ---
 
-<!-- _footer: "**SQLite** : moteur SQL sans serveur : la base est un fichier." -->
 ## V. Le type déclaré n'est pas le type tenu
 
 ```text
@@ -2579,6 +2583,7 @@ INSERT INTO mesuree_stricte (annee) VALUES ('douze');
 - SQLite applique une affinité de type, pas un contrôle : la déclaration n'a rien empêché.
 - Une table `STRICT` tient le type, et l'erreur arrive plus tôt.
 - C'est Pydantic qui refuse `'douze'` à la frontière de l'API (chapitre 05).
+<div class="glossaire"><strong>SQLite</strong> : moteur SQL sans serveur : la base est un fichier.</div>
 
 ---
 
@@ -2626,7 +2631,6 @@ Une contrainte posée trop tôt coûte une migration ; posée trop tard, elle co
 
 ---
 
-<!-- _footer: "**PRAGMA** : instruction SQLite qui règle un comportement du moteur pour la connexion." -->
 ## X. La clé étrangère n'est tenue qu'après un réglage
 
 ![Le sort d'une insertion fautive selon que le PRAGMA a été posé ou non sur la connexion](assets/deck/ch08-fk-connexion.svg)
@@ -2640,6 +2644,7 @@ VALUES ('Les Villes invisibles', 1972, 99);
 
 - Le réglage vaut pour la connexion, pas pour le fichier : une seconde connexion repart à zéro.
 - Il se repose donc à chaque ouverture, là où le programme branche sa session (chapitre 09).
+<div class="glossaire"><strong>PRAGMA</strong> : instruction SQLite qui règle un comportement du moteur pour la connexion.</div>
 
 ---
 
@@ -2841,7 +2846,6 @@ class Salle(SQLModel, table=True):
 
 ---
 
-<!-- _footer: "**URL** : adresse d'une ressource : schéma, hôte, chemin, paramètres." -->
 ## IV. Pourquoi un moteur, et une session
 
 Le moteur dit où est la base et fabrique les connexions ; la session organise un travail sur cette base. On crée le premier une fois, on ouvre la seconde à chaque travail.
@@ -2854,6 +2858,7 @@ engine = create_engine("sqlite:///./mediatheque.db")
 
 - L'URL dit le dialecte (`sqlite`), puis la cible.
 - Le moteur ne se connecte pas à sa création : il garde un pool de connexions.
+<div class="glossaire"><strong>URL</strong> : adresse d'une ressource : schéma, hôte, chemin, paramètres.</div>
 
 ---
 
@@ -2877,7 +2882,6 @@ Le chemin relatif se résout depuis le dossier de lancement du processus, pas de
 
 ---
 
-<!-- _footer: "**ORM** : couche qui traduit les objets du code en lignes de table, et l'inverse." -->
 ## VII. L'ORM écrit le SQL à votre place, `echo=True` le montre
 
 ```python
@@ -2888,6 +2892,7 @@ engine = create_engine("sqlite:///./mediatheque.db", echo=True)
 
 - Chaque ordre envoyé à la base s'affiche, DDL comme requêtes.
 - À garder en développement ; la sortie devient vite bavarde.
+<div class="glossaire"><strong>ORM</strong> : couche qui traduit les objets du code en lignes de table, et l'inverse.</div>
 
 ---
 
@@ -3227,7 +3232,6 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 ---
 
-<!-- _footer: "**injection** : défaut où une valeur fournie par l'appelant devient du code exécuté." -->
 ## V. L'intégration : la route reçoit une session
 
 ```python
@@ -3251,6 +3255,7 @@ def lister_salles(session: SessionDep) -> list[Salle]:
 - La route reçoit une session, jamais le moteur.
 - C'est cette injection qui rend le moteur remplaçable (chapitre 12).
 - Ces imports plats supposent les quatre fichiers dans le même dossier.
+<div class="glossaire"><strong>injection</strong> : défaut où une valeur fournie par l'appelant devient du code exécuté.</div>
 
 ---
 
@@ -3576,7 +3581,6 @@ Un fichier unique reste la bonne forme pour une API de trois routes : le seuil n
 
 ---
 
-<!-- _footer: "**pytest** : outil de test Python : il découvre les fichiers test_*.py et exécute leurs fonctions." -->
 ## IV. Le fichier qui décrit les dépendances
 
 ```text
@@ -3590,6 +3594,7 @@ python-dotenv
 - Il liste ce que l'application importe pour tourner, et rien de plus.
 - L'épingle de `sqlmodel` fige la pile : les sorties montrées dans ce cours viennent de cette version.
 - `requirements-dev.txt` le reprend par `-r requirements.txt`, puis ajoute `pytest` et `httpx`.
+<div class="glossaire"><strong>pytest</strong> : outil de test Python : il découvre les fichiers test_*.py et exécute leurs fonctions.</div>
 
 ---
 
