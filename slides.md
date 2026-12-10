@@ -159,8 +159,8 @@ Exercices 1 et 2.
 
 Énoncés et corrigés : [exercices 1 et 2](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/01-ce-qu-est-une-api.md#01-exercices).
 
-- 1. Trois interfaces, trois contrats : les entrées, la sortie, les cas d'échec, et ce que votre code peut corriger.
-- 2. Les quatre étapes d'un échange, ce que le client sait à chacune, et une représentation possible de la réponse.
+- 1\. Trois interfaces, trois contrats : les entrées, la sortie, les cas d'échec, et ce que votre code peut corriger.
+- 2\. Les quatre étapes d'un échange, ce que le client sait à chacune, et une représentation possible de la réponse.
 
 ---
 
@@ -249,9 +249,9 @@ Content-Type: application/json
 
 Énoncés et corrigés : [exercices 3 à 5](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/02-http-et-rest.md#02-exercices).
 
-- 3. Trois échanges de la médiathèque : qui écrit chaque en-tête, et ce qu'on peut rejouer après une coupure.
-- 4. Six intentions, six erreurs : corriger la méthode, l'adresse ou le code, et justifier en une phrase.
-- 5. Le tableau des routes d'une médiathèque, avec idempotence, rejeu, et les routes volontairement écartées.
+- 3\. Trois échanges de la médiathèque : qui écrit chaque en-tête, et ce qu'on peut rejouer après une coupure.
+- 4\. Six intentions, six erreurs : corriger la méthode, l'adresse ou le code, et justifier en une phrase.
+- 5\. Le tableau des routes d'une médiathèque, avec idempotence, rejeu, et les routes volontairement écartées.
 
 ---
 
@@ -328,8 +328,8 @@ def lister_salles() -> list[dict]:
 
 Énoncés et corrigés : [exercices 6 et 7](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/03-json-et-premiere-api-fastapi.md#03-exercices).
 
-- 6. Un document JSON à traduire en valeurs Python annotées, puis deux erreurs de syntaxe à nommer et corriger.
-- 7. Deux routes de lecture à mettre en service, puis le serveur lancé et la documentation interrogée.
+- 6\. Un document JSON à traduire en valeurs Python annotées, puis deux erreurs de syntaxe à nommer et corriger.
+- 7\. Deux routes de lecture à mettre en service, puis le serveur lancé et la documentation interrogée.
 
 ---
 
@@ -438,8 +438,8 @@ app.include_router(routeur)
 
 Énoncés et corrigés : [exercices 8 et 9](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/04-routes-parametres-et-documentation.md#04-exercices).
 
-- 8. Quatre besoins, quatre routes : la méthode, l'adresse complète, l'emplacement de chaque information et la signature.
-- 9. Quatre routes dans un routeur `salles`, et le contrat à retrouver dans le schéma, en corrigeant jusqu'à ce qu'il s'y lise.
+- 8\. Quatre besoins, quatre routes : la méthode, l'adresse complète, l'emplacement de chaque information et la signature.
+- 9\. Quatre routes dans un routeur `salles`, et le contrat à retrouver dans le schéma, en corrigeant jusqu'à ce qu'il s'y lise.
 
 ---
 
@@ -521,8 +521,8 @@ def creer_salle(corps: SalleCreate) -> SalleRead:
 
 Énoncés et corrigés : [exercices 10 et 11](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/05-pydantic-validation-serialisation.md#05-exercices).
 
-- 10. Un corps permissif transformé en contrat validé : la route cesse d'accepter n'importe quel dictionnaire.
-- 11. Une route de lecture qui rend le stock tel quel, et le modèle de sortie qui garantit la forme de ce qui part.
+- 10\. Un corps permissif transformé en contrat validé : la route cesse d'accepter n'importe quel dictionnaire.
+- 11\. Une route de lecture qui rend le stock tel quel, et le modèle de sortie qui garantit la forme de ce qui part.
 
 ---
 
@@ -602,9 +602,9 @@ Exercices 12 à 14.
 
 Énoncés et corrigés : [exercices 12 à 14](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/06-crud-et-codes-http.md#06-exercices).
 
-- 12. Les deux routes de lecture, leurs codes, et ce que rend la collection quand le stockage est vide.
-- 13. Les quatre routes d'écriture, le statut de chaque issue, et celle qui rend un corps vide.
-- 14. Onze requêtes dans l'ordre : le statut, le corps rendu et l'état du stockage après l'appel.
+- 12\. Les deux routes de lecture, leurs codes, et ce que rend la collection quand le stockage est vide.
+- 13\. Les quatre routes d'écriture, le statut de chaque issue, et celle qui rend un corps vide.
+- 14\. Onze requêtes dans l'ordre : le statut, le corps rendu et l'état du stockage après l'appel.
 
 ---
 
@@ -693,8 +693,8 @@ raise RefusMetier(409, "salle_indisponible", "La salle Atelier est déjà réser
 
 Énoncés et corrigés : [exercices 15 et 16](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/07-erreurs-validation-metier.md#07-exercices).
 
-- 15. Trois règles de gestion, trois créations tentées, et l'exception qui porte chaque refus.
-- 16. Six situations à trier : le statut, la famille, et qui décide.
+- 15\. Trois règles de gestion, trois créations tentées, et l'exception qui porte chaque refus.
+- 16\. Six situations à trier : le statut, la famille, et qui décide.
 
 ---
 
@@ -766,8 +766,8 @@ Exercices 17 et 18.
 
 Énoncés et corrigés : [exercices 17 et 18](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/08-modelisation-relationnelle.md#08-exercices).
 
-- 17. Trois tables à modéliser : colonnes et types, clé primaire, clés étrangères avec l'action de suppression et sa raison.
-- 18. Le modèle confronté à trois requêtes métier, dont une que le modèle ne peut pas rendre.
+- 17\. Trois tables à modéliser : colonnes et types, clé primaire, clés étrangères avec l'action de suppression et sa raison.
+- 18\. Le modèle confronté à trois requêtes métier, dont une que le modèle ne peut pas rendre.
 
 ---
 
@@ -858,8 +858,8 @@ with Session(engine) as session:
 
 Énoncés et corrigés : [exercices 19 et 20](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/09-sqlmodel-tables-relations.md#09-exercices).
 
-- 19. Le schéma de la médiathèque en SQLModel, relations dans les deux sens, et deux refus à provoquer.
-- 20. Étiquettes et table de liaison, puis quatre affirmations sur `flush`, `rollback` et `commit` à trancher sur la sortie.
+- 19\. Le schéma de la médiathèque en SQLModel, relations dans les deux sens, et deux refus à provoquer.
+- 20\. Étiquettes et table de liaison, puis quatre affirmations sur `flush`, `rollback` et `commit` à trancher sur la sortie.
 
 ---
 
@@ -963,8 +963,8 @@ session.exec(select(Reservation).where(Reservation.demandeur == demandeur))
 
 Énoncés et corrigés : [exercices 21 et 22](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/10-crud-persistant-requetes.md#10-exercices).
 
-- 21. Le CRUD de réservation porté de la mémoire à SQLModel, clé étrangère comprise.
-- 22. Un script qui interroge l'API : ce que chaque statut et chaque corps apprennent sur la route qui a répondu.
+- 21\. Le CRUD de réservation porté de la mémoire à SQLModel, clé étrangère comprise.
+- 22\. Un script qui interroge l'API : ce que chaque statut et chaque corps apprennent sur la route qui a répondu.
 
 ---
 
@@ -1069,8 +1069,8 @@ app.include_router(reservations.routeur)
 
 Énoncés et corrigés : [exercices 23 et 24](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/11-configuration-structure-projet.md#11-exercices).
 
-- 23. L'API d'un seul fichier réorganisée, et le `500` de la création de réservation corrigé.
-- 24. La configuration sortie dans l'environnement, le fichier d'exemple livré, et la preuve qu'un import n'ouvre aucune connexion.
+- 23\. L'API d'un seul fichier réorganisée, et le `500` de la création de réservation corrigé.
+- 24\. La configuration sortie dans l'environnement, le fichier d'exemple livré, et la preuve qu'un import n'ouvre aucune connexion.
 
 ---
 
@@ -1130,8 +1130,8 @@ def test_lister_salles_vide() -> None:
 
 Énoncés et corrigés : [exercices 25 et 26](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/12-tests-de-base-pytest-testclient.md#12-exercices).
 
-- 25. Le test de la création réussie, sans écrire une ligne dans la base de développement.
-- 26. Le test de l'entrée invalide : le refus attendu, le champ nommé, et aucune réservation créée.
+- 25\. Le test de la création réussie, sans écrire une ligne dans la base de développement.
+- 26\. Le test de l'entrée invalide : le refus attendu, le champ nommé, et aucune réservation créée.
 
 ---
 
@@ -1206,8 +1206,8 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 Énoncés et corrigés : [exercices 27 et 28](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/13-docker-et-execution-locale.md#13-exercices).
 
-- 27. L'API sur un fichier SQLite, la base renommée, et le message d'erreur lu puis expliqué.
-- 28. L'image construite et l'API en conteneur, la base sur un montage, et le lancement documenté.
+- 27\. L'API sur un fichier SQLite, la base renommée, et le message d'erreur lu puis expliqué.
+- 28\. L'image construite et l'API en conteneur, la base sur un montage, et le lancement documenté.
 
 ---
 
