@@ -5,7 +5,7 @@
 **Le modèle évolue.** Ce chapitre n'ajoute aucune route, mais il change ce que le
 chapitre 10 laissait hors de la base. Autant le dire avant de lire le code, sinon le
 travail du chapitre précédent semble avoir disparu. Trois écarts, et une colonne qui
-s'en va.
+change de nature.
 
 - **La salle devient une table.** Le chapitre 10 renvoyait à une salle par un
   identifiant, sans rien persister de la salle elle-même : `salle_id` y était un
@@ -22,11 +22,10 @@ s'en va.
   portait sur le couple `(salle_id, debut)` ; elle est reprise à l'identique au
   § II.C, sur la même paire de colonnes. Ce qui change n'est pas la paire, c'est ce
   que `salle_id` désigne : un entier comparé devient une référence à une ligne de
-  `salle` ;
-- **`demandeur` n'est pas reprise.** Le chapitre 10 nommait la personne qui réserve ;
-  ce chapitre décrit une salle et un créneau, et laisse cette identité dehors. La
-  colonne n'est pas remplacée : si votre projet en a besoin, elle se rajoute au
-  modèle, une ligne de plus.
+  `salle`.
+
+Les quatre colonnes de la réservation restent celles du chapitre 10 : la salle, les
+deux bornes, le demandeur et l'effectif. Seule la façon de désigner la salle change.
 
 Le `409` du chapitre 10 reste donc juste : il traduisait la violation de cette
 contrainte, et la violation existe toujours, sur les deux mêmes colonnes. Ce qui
@@ -299,6 +298,8 @@ class ReservationBase(SQLModel):
     salle_id: int = Field(foreign_key="salle.id")
     debut: datetime
     fin: datetime
+    demandeur: str = Field(min_length=1, max_length=80)
+    effectif: int = Field(ge=1, le=500)
 
 
 class Reservation(ReservationBase, table=True):
@@ -859,6 +860,8 @@ class Reservation(SQLModel, table=True):
     salle_id: int = Field(foreign_key="salle.id")
     debut: datetime
     fin: datetime
+    demandeur: str = Field(min_length=1, max_length=80)
+    effectif: int = Field(ge=1, le=500)
 
     __table_args__ = (UniqueConstraint("salle_id", "debut", name="unique_salle_debut"),)
 

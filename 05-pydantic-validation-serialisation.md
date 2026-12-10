@@ -4,25 +4,26 @@
 
 ## Objectifs
 
-Au chapitre précédent, une route acceptait un corps JSON (JavaScript Object
-Notation) sans en vérifier la forme : tout ce qui arrive est un dictionnaire, et
-la première erreur survient au milieu du traitement, au moment où vous lisez une
-clé qui n'existe pas. Ce chapitre installe le contrat aux deux bords : des
-classes qui refusent une donnée mal formée avant votre code, et des modèles qui
-décident ce qui sort de l'API.
+Au chapitre précédent, un corps de requête est devenu un objet typé : la
+fonction reçoit un modèle déjà rempli, et un type qui ne convient pas rend une
+réponse 422 sans que la fonction soit appelée. Ce premier niveau s'arrêtait là,
+et le disait : les règles fines, la séparation des modèles d'entrée et de sortie
+et la maîtrise de ce qui sort de l'API restaient à traiter. Ce chapitre installe
+ces trois choses, aux deux bords de l'échange.
 
 À l'issue de ce chapitre, vous serez capable de :
 
 - écrire un modèle Pydantic et lire l'erreur qu'il produit ;
 - contraindre un champ par sa longueur, ses bornes ou son format, et refuser les
   champs inconnus ;
-- distinguer un champ obligatoire, un champ à valeur par défaut et un champ
-  nullable ;
-- séparer les modèles d'entrée, de sortie et internes ;
-- configurer une route pour qu'un champ interne ne sorte jamais ;
+- distinguer un champ obligatoire, un champ à valeur par défaut et un champ nullable ;
+- séparer le modèle d'entrée du modèle de sortie, et dire quelle promesse porte chacun ;
+- configurer une route pour que la réponse ne contienne que les champs déclarés ;
 - traduire une erreur de validation en message exploitable.
 
 > 📖 Vocabulaire et acronymes : [glossaire du cours](A-Glossaire-et-ressources.md).
+
+> ℹ️ Versions mesurées. Les sorties de ce chapitre ont été obtenues avec Python 3.13.5, FastAPI 0.166.0 et Pydantic 2.14.4. Un message d'erreur, un code de type ou l'ordre des clés d'une réponse dépendent de ces versions : une sortie recopiée d'une autre installation peut différer sans que le code soit faux.
 
 ## Sommaire
 
@@ -38,6 +39,11 @@ décident ce qui sort de l'API.
 
 ## I. Modèle de données et annotations
 
+Une classe de modèle ne dit pas seulement quels champs existent. Elle fixe, à
+un seul endroit et avant tout traitement, ce qui est accepté, ce qui est
+converti et ce qui est refusé. Cette section montre comment elle le fait, et où
+s'arrête son pouvoir.
+
 ### A. Une classe qui décrit une forme
 
 Pydantic lit les annotations d'une classe pour en déduire la forme attendue.
@@ -48,9 +54,9 @@ champs.
 from pydantic import BaseModel
 
 
-class User(BaseModel):
-    name: str
-    age: int
+class Salle(BaseModel):
+    nom: str
+    capacite: int
 ```
 
 `BaseModel` fournit d'office le constructeur, l'affichage, l'égalité par valeur
@@ -62,27 +68,27 @@ documentation.
 ### B. Instancier, c'est valider
 
 ```python
-utilisateur = User(name="Alice", age="30")
+salle = Salle(nom="Amphi B", capacite="40")
 
-print(utilisateur)            # name='Alice' age=30
-print(type(utilisateur.age))  # <class 'int'>
+print(salle)                    # nom='Amphi B' capacite=40
+print(type(salle.capacite))     # <class 'int'>
 ```
 
-La chaîne `"30"` est devenue un entier : Pydantic convertit ce qui peut l'être,
+La chaîne `"40"` est devenue un entier : Pydantic convertit ce qui peut l'être,
 puis refuse le reste. Deux échecs courants, avec le message exact qu'ils
 produisent :
 
 ```python
 from pydantic import ValidationError
 
-for corps in ({"name": "Alice"}, {"name": "Alice", "age": "trente"}):
+for corps in ({"nom": "Amphi B"}, {"nom": "Amphi B", "capacite": "quarante"}):
     try:
-        User(**corps)
+        Salle(**corps)
     except ValidationError as erreur:
         for detail in erreur.errors():
             print(detail["loc"], "|", detail["msg"])
-# ('age',) | Field required
-# ('age',) | Input should be a valid integer, unable to parse string as an integer
+# ('capacite',) | Field required
+# ('capacite',) | Input should be a valid integer, unable to parse string as an integer
 ```
 
 Le premier cas est un champ manquant, le second un type inconvertible. Notez la
@@ -93,18 +99,23 @@ endroit.
 ### C. Ce que le modèle ne fait pas
 
 Un modèle décrit une forme, pas une autorisation. Il ne sait pas si l'appelant a
-le droit d'écrire, si la salle est déjà réservée, ni si la base acceptera la
-ligne. Ces vérifications vivent dans la route et dans les services. La frontière
-tient en une phrase : Pydantic répond à "cette donnée est-elle bien formée ?",
-jamais à "cette action est-elle légitime ?".
+le droit d'écrire, si la valeur convient à un autre objet déjà enregistré, ni si
+le stockage acceptera la ligne. Ces vérifications vivent dans la route et dans
+les services. La frontière tient en une phrase : Pydantic répond à "cette donnée
+est-elle bien formée ?", jamais à "cette action est-elle légitime ?".
 
-Un modèle Pydantic n'est pas non plus une table. Le chapitre 09 présentera
-SQLModel, dont les classes de table sont précisément des modèles Pydantic
-enrichis d'un lien vers la base.
+Un modèle Pydantic n'est pas non plus une table. Il ne connaît ni clé primaire,
+ni contrainte de base, ni transaction. Une valeur qu'il accepte peut encore être
+refusée par le stockage, et c'est au stockage de le dire.
 
 <a id="05-ii-validation-des-champs"></a>
 
 ## II. Validation des champs
+
+Un type dit de quelle nature est une valeur ; il ne dit pas lesquelles sont
+acceptables à l'intérieur de cette nature. Cette section pose les trois outils
+qui manquent ensuite partout : les bornes, le format, et le refus de ce qui
+n'est pas au contrat.
 
 ### A. Ce qui est converti, ce qui est refusé
 
@@ -124,27 +135,33 @@ pour un booléen.
 
 ### B. Contraindre avec Field
 
-Un type ne dit pas tout. Une réservation de quinze personnes pour une salle de
-douze n'est pas moins bien typée qu'une réservation de dix personnes : elle est
-invalide. `Field` ajoute ces bornes au modèle.
+Un type ne dit pas tout. Une salle de huit cents places n'est pas moins bien
+typée qu'une salle de quarante : c'est un entier dans les deux cas, et pourtant
+la première ne devrait pas entrer dans le système. `Field` ajoute ces bornes au
+modèle.
 
 ```python
 from pydantic import BaseModel, Field
 
 
-class Inscription(BaseModel):
-    pseudo: str = Field(min_length=3, max_length=20)
-    age: int = Field(ge=18, le=120)
-    tags: list[str] = Field(default_factory=list)
+class SalleStricte(BaseModel):
+    nom: str = Field(min_length=1, max_length=60)
+    capacite: int = Field(ge=1, le=500)
 ```
 
-Deux de ces règles, violées, rendent les messages que voici :
+Ces deux champs portent le contrat de la ressource : un nom non vide de soixante
+caractères au plus, une capacité entre une et cinq cents places. Violées une à
+une, les règles rendent les messages que voici.
 
 ```python
-# Inscription(pseudo="ro", age=42)
-#   ('pseudo',) String should have at least 3 characters          string_too_short
-# Inscription(pseudo="robin", age=17)
-#   ('age',) Input should be greater than or equal to 18          greater_than_equal
+# SalleStricte(nom="", capacite=40)
+#   ('nom',) String should have at least 1 character          string_too_short
+# SalleStricte(nom="x" * 61, capacite=40)
+#   ('nom',) String should have at most 60 characters         string_too_long
+# SalleStricte(nom="Amphi B", capacite=0)
+#   ('capacite',) Input should be greater than or equal to 1  greater_than_equal
+# SalleStricte(nom="Amphi B", capacite=501)
+#   ('capacite',) Input should be less than or equal to 500   less_than_equal
 ```
 
 Les bornes portent les noms habituels des inégalités : `ge` et `le` pour les
@@ -152,18 +169,24 @@ inégalités larges, `gt` et `lt` pour les strictes. Le format, lui, passe par u
 expression régulière.
 
 ```python
-class Creneau(BaseModel):
-    debut: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")
+class Contact(BaseModel):
+    telephone: str = Field(pattern=r"^0\d{9}$")
 
 
-Creneau(debut="12/01/2027")
-# ('debut',) String should match pattern '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$'
-#            string_pattern_mismatch
+Contact(telephone="06 12 34 56 78")
+# ('telephone',) String should match pattern '^0\d{9}$'
+#                string_pattern_mismatch
 ```
 
 Une expression régulière est un contrat lisible par la machine et illisible par
-un humain pressé. Elle sert à un format que le client produit à la machine
-(horodatage, référence) ; pour un texte libre, la longueur suffit.
+un humain pressé. Elle sert à un format qu'une machine produit ou vérifie (un
+horodatage, une référence) ; pour un texte libre, la longueur suffit. C'est le
+cas des deux champs d'une salle : un nom et une capacité bornée se passent de
+motif.
+
+Une borne, enfin, ne regarde qu'un champ à la fois. Une règle qui compare deux
+valeurs du même corps, ou une valeur reçue à une valeur déjà enregistrée, n'est
+plus une borne : c'est une règle métier, et un modèle de forme ne la porte pas.
 
 ### C. Refuser les champs inconnus
 
@@ -174,12 +197,14 @@ class Loose(BaseModel):
     nom: str
 
 
-print(Loose(nom="a", prix=10))               # nom='a'
-print("prix" in Loose(nom="a", prix=10).model_dump())  # False
+lache = Loose(nom="Amphi B", capacite=40)
+
+print(lache)                              # nom='Amphi B'
+print("capacite" in lache.model_dump())   # False
 ```
 
-Le client qui écrit `prix` au lieu de `tarif` reçoit un `200` et croit avoir
-envoyé son prix. Le modèle strict ferme cette porte.
+Le client qui écrit `capaciter` au lieu de `capacite` reçoit une réponse de
+succès et croit avoir envoyé sa capacité. Le modèle strict ferme cette porte.
 
 ```python
 from pydantic import ConfigDict
@@ -191,8 +216,8 @@ class Strict(BaseModel):
     nom: str
 
 
-Strict(nom="a", prix=10)
-# ('prix',) Extra inputs are not permitted    extra_forbidden
+Strict(nom="Amphi B", capacite=40)
+# ('capacite',) Extra inputs are not permitted    extra_forbidden
 ```
 
 `model_config` remplace la classe `Config` de Pydantic 1 : c'est un attribut de
@@ -203,27 +228,41 @@ erreur au premier appel plutôt qu'au premier incident.
 ### D. Toutes les erreurs d'un coup
 
 Pydantic n'abandonne pas au premier défaut : il valide l'objet entier et rend la
-liste complète.
+liste complète. Voici le modèle de la ressource, avec ses bornes et son refus des
+champs inconnus.
 
 ```python
-class Reservation(BaseModel):
-    salle: str = Field(min_length=2)
-    debut: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")
-    personnes: int = Field(ge=1, le=20)
+class SalleBase(BaseModel):
+    """Champs communs à tous les usages d'une salle."""
+
+    nom: str = Field(min_length=1, max_length=60)
+    capacite: int = Field(ge=1, le=500)
+
+
+class SalleCreate(SalleBase):
+    """Corps attendu par la route de création."""
+
+    model_config = ConfigDict(extra="forbid")
 
 
 try:
-    Reservation(salle="A", debut="demain", personnes=0)
+    SalleCreate(nom="", capacite=0, prix=10)
 except ValidationError as erreur:
-    print(erreur.error_count())  # 3
+    print(erreur.error_count())   # 3
 ```
 
-Trois erreurs d'un seul tenant. C'est ce qui permet à un client de corriger son
-formulaire en une passe au lieu de découvrir les défauts un par un.
+Trois défauts d'un seul tenant, et trois types différents : `string_too_short`
+sur `nom`, `greater_than_equal` sur `capacite`, `extra_forbidden` sur `prix`.
+C'est ce qui permet à un client de corriger son formulaire en une passe au lieu
+de découvrir les défauts un par un.
 
 <a id="05-iii-valeurs-par-défaut-et-optionalité"></a>
 
 ## III. Valeurs par défaut et optionalité
+
+Deux champs obligatoires suffisent à décrire une salle. Dès qu'un champ devient
+facultatif, trois situations différentes se cachent derrière le mot, et les
+confondre coûte des données écrasées.
 
 ### A. Un mot, trois situations
 
@@ -278,44 +317,48 @@ Réservez `= []` aux défauts réellement constants. Dès que la valeur est
 construite (une liste, un dictionnaire, la date du jour), `default_factory` dit
 au lecteur ce qui se passe.
 
-### C. Le cas de la mise à jour partielle
+### C. Absent et null ne se confondent pas
 
-Une mise à jour ne transporte que les champs modifiés. Un modèle où tout est
-facultatif rend la distinction entre "champ absent" et "champ mis à `null`".
+Un champ facultatif transporte deux silences différents : le client n'a pas
+envoyé la clé, ou il l'a envoyée à `null`. Pydantic les distingue, à condition de
+le lui demander.
 
 ```python
-class ReservationPatch(BaseModel):
-    salle: str | None = None
-    debut: str | None = None
-    personnes: int | None = None
+partiel = Compte(courriel="a@example.org", second_courriel=None)
 
+print(partiel.model_dump())
+# {'courriel': 'a@example.org', 'langue': 'fr', 'telephone': None,
+#  'second_courriel': None}
 
-maj = ReservationPatch(debut="2027-01-12T11:00")
+print(partiel.model_dump(exclude_unset=True))
+# {'courriel': 'a@example.org', 'second_courriel': None}
 
-print(maj.model_dump())
-# {'salle': None, 'debut': '2027-01-12T11:00', 'personnes': None}
-
-print(maj.model_dump(exclude_unset=True))
-# {'debut': '2027-01-12T11:00'}
+print(sorted(partiel.model_fields_set))
+# ['courriel', 'second_courriel']
 ```
 
-Sans `exclude_unset=True`, les deux `None` écraseraient la salle et le nombre de
-personnes de la réservation alors que le client n'a rien demandé. Ce paramètre
-sera votre outil de base au chapitre 10, quand la mise à jour touchera la base.
+`model_dump()` rend tous les champs, valeurs par défaut comprises : le silence du
+client et son `null` explicite sortent tous deux en `None`, indiscernables.
+`exclude_unset=True` ne rend que les clés réellement reçues, et
+`model_fields_set` nomme ces clés.
+
+La conséquence pratique est directe. Écrire `None` sur un champ que personne n'a
+envoyé écrase une valeur que personne n'a demandé d'effacer. Toute écriture qui
+applique un modèle partiel à une donnée existante doit donc lire
+`exclude_unset=True`, jamais le dictionnaire complet.
 
 <a id="05-iv-modèles-dentrée-et-de-sortie"></a>
 
 ## IV. Modèles d'entrée et de sortie
 
+Un même objet a plusieurs formes selon le moment de l'échange. Ce que le client
+envoie à la création n'a pas d'identifiant, ce que l'API renvoie en a un.
+Écrire une seule classe pour les deux usages oblige l'un des deux côtés à
+mentir, et le mensonge ne se voit qu'au premier client qui s'y fie.
+
 ### A. Une classe par usage
 
-Un même objet a plusieurs formes selon le moment de l'échange : ce que le client
-envoie à la création n'a pas d'identifiant, ce que l'API renvoie n'a pas de
-note interne, et ce que l'application garde porte les deux. Quatre classes donc,
-dont une base commune.
-
-Voici la réécriture en Pydantic 2 du schéma d'une salle de réservation, tel
-qu'on le rencontre dans un projet réel :
+Trois classes : une base commune qui porte les bornes, et deux usages.
 
 ```python
 from pydantic import BaseModel, ConfigDict, Field
@@ -325,74 +368,63 @@ class SalleBase(BaseModel):
     """Champs communs à tous les usages d'une salle."""
 
     nom: str = Field(min_length=1, max_length=60)
-    capacite: int = Field(ge=1, le=200)
-    ouverture: str  # horaires, par exemple "08:00-19:00"
-    description: str
-    reservable: bool = True
+    capacite: int = Field(ge=1, le=500)
 
 
 class SalleCreate(SalleBase):
-    """Corps attendu par la route de création : rien de plus que la base."""
+    """Corps attendu par la route de création : la base, champs inconnus refusés."""
 
-
-class SallePatch(BaseModel):
-    """Corps d'une mise à jour partielle : tout est facultatif."""
-
-    nom: str | None = Field(default=None, min_length=1, max_length=60)
-    capacite: int | None = Field(default=None, ge=1, le=200)
-    ouverture: str | None = None
-    description: str | None = None
-    reservable: bool | None = None
+    model_config = ConfigDict(extra="forbid")
 
 
 class SalleRead(SalleBase):
     """Ce que l'API renvoie : la base plus l'identifiant."""
 
     id: int
-
-
-class SalleRecord(SalleRead):
-    """Modèle interne : porte en plus ce qui ne sort jamais."""
-
-    model_config = ConfigDict(from_attributes=True)
-
-    tarif_centimes: int = 0
-    note_interne: str | None = None
 ```
 
-Quatre écarts avec ce que l'on trouve dans les projets écrits pour Pydantic 1,
-et leur raison :
+Deux écarts avec les projets écrits pour Pydantic 1, et la règle de structure qui
+va avec :
 
 - `Optional[str] = None` devient `str | None = None`. La syntaxe d'union date de
   Python 3.10 et remplace `typing.Optional`, plus verbeux et longtemps confondu
   avec l'optionalité alors qu'il ne décrit que la nullabilité.
-- `class Config: from_attributes = True` devient un `model_config` qui reçoit un
-  `ConfigDict`. Sans cette option, valider un objet qui n'est pas un dictionnaire
-  échoue avec le type `model_type`.
-- `reservable: Optional[int] = 0` devient `reservable: bool = True`. Le `0` et
-  le `1` d'une vieille colonne restent acceptés, et le type dit la vérité.
-- `SallePatch` n'hérite pas de `SalleBase`. Un héritage ferait passer tout champ
-  obligatoire ajouté demain à la base dans le corps de mise à jour, sans que
-  personne ne l'ait décidé.
+- `class Config: extra = "forbid"` devient un `model_config` qui reçoit un
+  `ConfigDict`. Même réglage, autre emplacement, et il est typé : une clé
+  inconnue dans ce dictionnaire se voit à la relecture.
+- Une contrainte ne se réécrit pas dans la classe fille. `SalleRead` hérite de
+  `SalleBase` et n'ajoute que l'identifiant : les bornes du nom et de la capacité
+  sont écrites une fois, et un champ ajouté demain à la base arrive dans les deux
+  modèles sans copie.
 
-### B. Pourquoi ne pas réutiliser le modèle interne
+### B. Pourquoi le modèle d'entrée ne devient pas le modèle de sortie
 
-Il est tentant de déclarer la route avec `SalleRecord` et de laisser sortir
-l'objet tel quel. Deux choses alors voyagent vers le client sans décision : le
-tarif et la note interne. Un champ ajouté plus tard au modèle interne partirait
-de même, sans revue.
+Le modèle d'entrée est une promesse faite au client sur ce qu'il peut envoyer.
+Le modèle de sortie est une promesse faite au client sur ce qu'il recevra. Les
+deux promesses ne vont pas dans le même sens, et rien n'oblige qu'elles aient la
+même forme.
 
-Le modèle de sortie est une décision, pas un reflet. Il nomme ce que l'API
-s'engage à rendre, et il vieillit à son rythme.
+L'identifiant en donne l'exemple le plus net. Il est décidé par le serveur : il
+n'est donc pas dans `SalleCreate`, et un client qui essaie de le fournir est
+refusé.
 
-### C. Quatre formes pour un même objet
+```python
+SalleCreate(nom="Amphi B", capacite=40, id=7)
+# ('id',) Extra inputs are not permitted    extra_forbidden
+```
+
+Symétriquement, `SalleRead` porte l'identifiant et `SalleCreate` ne le porte pas.
+Déclarer le modèle de création comme modèle de réponse ne laisse donc pas la
+réponse inchangée : elle perd le champ que la fonction avait produit. La section
+suivante le mesure sur une route réelle.
+
+### C. Trois formes pour un même objet
 
 | Moment | Modèle | Contient |
 | --- | --- | --- |
-| création | `SalleCreate` | les champs fournis par le client |
-| mise à jour | `SallePatch` | les seuls champs modifiés |
+| forme commune | `SalleBase` | le nom et la capacité, avec leurs bornes |
+| création | `SalleCreate` | les champs fournis par le client, champs inconnus refusés |
 | réponse | `SalleRead` | l'identifiant et les champs publics |
-| usage interne | `SalleRecord` | tout, y compris ce qui ne sort jamais |
 
 Un modèle d'entrée ne sert jamais de modèle de sortie, et l'inverse est vrai
 aussi. La duplication de quelques lignes d'annotations est le prix de cette
@@ -402,6 +434,10 @@ séparation, et elle se paie une fois.
 
 ## V. response_model et exposition minimale
 
+Une route peut déclarer la forme de ce qu'elle rend. Cette déclaration n'est pas
+décorative : elle documente, elle valide et elle filtre. Les trois effets se
+mesurent, et le troisième surprend.
+
 ### A. Ce que la route déclare
 
 `response_model` attache un modèle à la réponse d'une route. FastAPI s'en sert à
@@ -410,36 +446,13 @@ retourne, et filtrer les champs que ce modèle ne déclare pas.
 
 ```python
 from fastapi import FastAPI
-from pydantic import BaseModel, ConfigDict, Field
-
-
-class SalleCreate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-
-    nom: str = Field(min_length=1, max_length=60)
-    capacite: int = Field(ge=1, le=200)
-    tarif_centimes: int = Field(default=0, ge=0, le=50000)
-
-
-class SalleRead(BaseModel):
-    id: int
-    nom: str
-    capacite: int
-
-
-class SalleRecord(SalleCreate):
-    """Le modèle interne : tout ce que l'application garde."""
-
-    id: int
-    note_interne: str | None = None
-
 
 app = FastAPI()
 
 
 @app.post("/salles", response_model=SalleRead, status_code=201)
-def creer_salle(corps: SalleCreate) -> SalleRecord:
-    return SalleRecord(id=1, note_interne="à revoir", **corps.model_dump())
+def creer_salle(corps: SalleCreate) -> SalleRead:
+    return SalleRead(id=1, **corps.model_dump())
 ```
 
 Appelée avec un corps valide, la route rend exactement les champs du modèle de
@@ -447,15 +460,17 @@ sortie :
 
 ```json
 {
-  "id": 1,
   "nom": "Amphi B",
-  "capacite": 40
+  "capacite": 40,
+  "id": 1
 }
 ```
 
-Ni `note_interne`, ni `tarif_centimes` n'y figurent, alors que l'objet retourné
-les portait tous les deux. Le filtrage est fait par la déclaration, pas par la
-fonction.
+L'ordre des clés surprend un lecteur habitué à voir l'identifiant en tête : il
+suit l'ordre de déclaration des champs, `nom` et `capacite` venant de la base et
+`id` étant déclaré ensuite. Un document JSON (JavaScript Object Notation) n'a
+pas d'ordre significatif, donc aucun client correct ne s'en plaint ; c'est la
+lecture de la documentation qui demande un moment d'attention.
 
 ### B. Le filtre agit à la sérialisation, pas avant
 
@@ -464,51 +479,77 @@ route retourne une instance d'une sous-classe du modèle de sortie, FastAPI filt
 quand même.
 
 ```python
-class Read(BaseModel):
+class Sortie(BaseModel):
     id: int
     nom: str
 
 
-class Record(Read):
-    note_interne: str | None = None
+class Interne(Sortie):
+    capacite: int
 
 
-interne = Record(id=1, nom="Amphi B", note_interne="à revoir")
+interne = Interne(id=1, nom="Amphi B", capacite=40)
 
-Read.model_validate(interne).model_dump()
-# {'id': 1, 'nom': 'Amphi B', 'note_interne': 'à revoir'}
+Sortie.model_validate(interne).model_dump()
+# {'id': 1, 'nom': 'Amphi B', 'capacite': 40}
 ```
 
-`model_validate` reconnaît une instance de la classe et la rend inchangée : la
-sous-classe garde son champ. Pydantic ne filtre pas là. C'est FastAPI qui filtre,
-au moment de sérialiser la réponse, et la même route déclarée avec
-`response_model=Read` rend bien :
+`model_validate` reconnaît une instance de la classe, ou d'une sous-classe, et la
+rend inchangée : la sous-classe garde son champ. Pydantic ne filtre pas là.
+C'est FastAPI qui filtre, au moment de sérialiser la réponse, et la même route
+déclarée avec `response_model=Sortie` rend bien :
 
 ```json
 {"id": 1, "nom": "Amphi B"}
 ```
 
+Le défaut inverse se mesure aussi, et il est plus coûteux parce qu'il est
+silencieux. La même route de création, déclarée avec le modèle d'entrée pour
+modèle de sortie, rend un `201` dont le corps a perdu l'identifiant :
+
+```json
+{"nom": "Amphi B", "capacite": 40}
+```
+
+Le client ne peut plus désigner la salle qu'il vient de créer. Rien n'a échoué,
+aucun journal n'en porte trace, et la perte ne se voit qu'à l'usage.
+
 Conséquence pratique : ne comptez jamais sur une annotation de retour pour
-masquer un champ. C'est `response_model` qui décide, et lui seul.
+masquer un champ, ni sur l'héritage pour en ajouter un. C'est `response_model`
+qui décide, et lui seul.
 
 ### C. Quand le contrat casse
 
 Si la fonction retourne un objet auquel il manque un champ du modèle de sortie,
-la réponse échoue. Pydantic lève une `ResponseValidationError`, FastAPI rend un
-statut `500`, et le journal du serveur porte la ligne :
+la réponse échoue.
+
+```python
+@app.get("/salles/{id}", response_model=SalleRead)
+def lire_salle(id: int):
+    return {"id": id}
+```
+
+Pydantic lève une `ResponseValidationError`, et le détail porte les deux champs
+manquants :
 
 ```text
 {'type': 'missing', 'loc': ('response', 'nom'), 'msg': 'Field required', 'input': {'id': 1}}
+{'type': 'missing', 'loc': ('response', 'capacite'), 'msg': 'Field required', 'input': {'id': 1}}
 ```
 
-Le `loc` commence par `response`, non par `body` : cela suffit à savoir de quel
-côté de l'échange le contrat a cédé. Un `500` est ici le bon comportement : le
-serveur a promis une forme et ne la tient pas. Mieux vaut une erreur visible
-qu'une réponse incomplète que le client interprétera de travers.
+Le client, lui, reçoit un statut `500` et le corps `Internal Server Error`. Le
+`loc` commence par `response`, non par `body` : cela suffit à savoir de quel côté
+de l'échange le contrat a cédé. Un `500` est ici le bon comportement : le serveur
+a promis une forme et ne la tient pas. Mieux vaut une erreur visible qu'une
+réponse incomplète que le client interprétera de travers.
 
 <a id="05-vi-messages-derreur-lisibles"></a>
 
 ## VI. Messages d'erreur lisibles
+
+Une erreur de validation utile désigne un champ, un motif et une valeur reçue.
+Pydantic produit déjà tout cela ; le travail restant est de le lire sans en
+dépendre mot à mot.
 
 ### A. La forme d'une erreur de validation
 
@@ -518,14 +559,17 @@ code de la règle violée) et `input` (la valeur reçue). Certains détails port
 en plus `ctx`, le contexte de la règle.
 
 ```python
-# Détail d'une erreur de borne, tel qu'il sort dans le corps d'un 422 :
-# {'type': 'less_than_equal', 'loc': ['body', 'tarif_centimes'],
-#  'msg': 'Input should be less than or equal to 50000', 'input': 80000,
-#  'ctx': {'le': 50000}}
+# Détail d'une erreur de borne, tel que le rend errors() appelé directement :
+# {'type': 'less_than_equal', 'loc': ('capacite',),
+#  'msg': 'Input should be less than or equal to 500', 'input': 800,
+#  'ctx': {'le': 500},
+#  'url': 'https://errors.pydantic.dev/2.14/v/less_than_equal'}
 ```
 
-Appelée directement, `errors()` ajoute à ce dictionnaire une clé `url` qui pointe
-vers la documentation du code ; le corps du `422` ne la porte pas.
+`errors()` inclut une clé `url` qui pointe vers la documentation du code, et qui
+nomme au passage la version de Pydantic qui a produit le message. FastAPI ne la
+transmet pas : le corps du `422` ne la porte pas, comme le montre le paragraphe
+suivant.
 
 `type` est le code stable de l'erreur : c'est la clé sur laquelle écrire un
 traitement conditionnel. `msg`, lui, est en anglais et Pydantic peut le
@@ -566,12 +610,12 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 MESSAGES = {
     "missing": "champ obligatoire absent",
     "int_parsing": "un nombre entier est attendu",
-    "string_too_short": "chaine trop courte",
-    "string_too_long": "chaine trop longue",
+    "string_too_short": "chaîne trop courte",
+    "string_too_long": "chaîne trop longue",
     "greater_than_equal": "valeur trop petite",
     "less_than_equal": "valeur trop grande",
-    "string_pattern_mismatch": "format attendu non respecte",
-    "extra_forbidden": "champ non prevu par le contrat",
+    "string_pattern_mismatch": "format attendu non respecté",
+    "extra_forbidden": "champ non prévu par le contrat",
 }
 
 
@@ -585,25 +629,32 @@ def phrases(erreur: ValidationError) -> list[str]:
     return sortie
 
 
-class ReservationStricte(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+class SalleBase(BaseModel):
+    nom: str = Field(min_length=1, max_length=60)
+    capacite: int = Field(ge=1, le=500)
 
-    salle: str = Field(min_length=2, max_length=40)
-    personnes: int = Field(ge=1, le=12)
+
+class SalleCreate(SalleBase):
+    model_config = ConfigDict(extra="forbid")
 
 
 try:
-    ReservationStricte(salle="A", personnes=20, couleur="bleu")
+    SalleCreate(nom="", capacite=800, prix=10)
 except ValidationError as erreur:
     print(phrases(erreur))
-# ['salle : chaine trop courte',
-#  'personnes : valeur trop grande',
-#  'couleur : champ non prevu par le contrat']
+# ['nom : chaîne trop courte',
+#  'capacite : valeur trop grande',
+#  'prix : champ non prévu par le contrat']
 ```
 
 Le `msg` d'origine sert de repli : une erreur non prévue par la table sort en
 anglais technique plutôt que de disparaître. Un message manquant vaut mieux
 qu'un message muet.
+
+Le chemin rendu ici est court parce que le modèle a été construit directement.
+Quand la même erreur vient d'une requête, `loc` commence par `body`, et le chemin
+se lit `body.nom`. Une fonction de traduction qui reçoit les deux cas doit donc
+accepter le préfixe plutôt que le retirer.
 
 Ce que la réponse ne doit jamais contenir : la trace d'exécution, le contenu
 complet de la requête, ni le message d'une exception interne. Le `422` de FastAPI
@@ -614,32 +665,32 @@ s'arrête au détail des champs, et cette limite est la bonne.
 ## Exercices
 
 ### Exercice 10 - Transformer un corps permissif en contrat validé
-Une API de réservation de salles accepte aujourd'hui n'importe quel corps. Voici
-la route en place :
+Une API de salles accepte aujourd'hui n'importe quel corps. Voici la route en
+place :
 
 ```python
 from fastapi import FastAPI
 
 app = FastAPI()
 
-reservations = []
+salles = []
 
 
-@app.post("/reservations")
-def creer_reservation(reservation: dict) -> dict:
-    reservation["id"] = len(reservations) + 1
-    reservations.append(reservation)
-    return reservation
+@app.post("/salles")
+def creer_salle(salle: dict) -> dict:
+    salle["id"] = len(salles) + 1
+    salles.append(salle)
+    return salle
 ```
+
+Appelée avec `{"nom": "A"}`, elle rend un `200` et le corps
+`{"nom": "A", "id": 1}` : une salle sans capacité entre dans la liste, et rien
+ne l'a signalé.
 
 Le contrat attendu, à appliquer :
 
-- `salle` : texte de 2 à 40 caractères, obligatoire ;
-- `debut` : texte au format `AAAA-MM-JJTHH:MM`, obligatoire, soit l'année sur
-  quatre chiffres, le mois, le jour, un `T`, puis l'heure et les minutes, comme
-  `2027-01-12T09:00` ;
-- `personnes` : entier de 1 à 12, obligatoire ;
-- `options` : liste de textes, vide par défaut ;
+- `nom` : texte de 1 à 60 caractères, obligatoire ;
+- `capacite` : entier de 1 à 500, obligatoire ;
 - tout autre champ est refusé.
 
 Écrivez les modèles d'entrée et de sortie, adaptez la route, puis répondez :
@@ -659,31 +710,27 @@ from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class ReservationCreate(BaseModel):
+class SalleBase(BaseModel):
+    nom: str = Field(min_length=1, max_length=60)
+    capacite: int = Field(ge=1, le=500)
+
+
+class SalleCreate(SalleBase):
     model_config = ConfigDict(extra="forbid")
 
-    salle: str = Field(min_length=2, max_length=40)
-    debut: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$")
-    personnes: int = Field(ge=1, le=12)
-    options: list[str] = Field(default_factory=list)
 
-
-class ReservationRead(BaseModel):
+class SalleRead(SalleBase):
     id: int
-    salle: str
-    debut: str
-    personnes: int
-    options: list[str]
 
 
 app = FastAPI()
-reservations: list[ReservationRead] = []
+salles: list[SalleRead] = []
 
 
-@app.post("/reservations", response_model=ReservationRead, status_code=201)
-def creer_reservation(corps: ReservationCreate) -> ReservationRead:
-    ligne = ReservationRead(id=len(reservations) + 1, **corps.model_dump())
-    reservations.append(ligne)
+@app.post("/salles", response_model=SalleRead, status_code=201)
+def creer_salle(corps: SalleCreate) -> SalleRead:
+    ligne = SalleRead(id=len(salles) + 1, **corps.model_dump())
+    salles.append(ligne)
     return ligne
 ```
 
@@ -691,11 +738,9 @@ Le corps valide rend un `201` :
 
 ```json
 {
-  "id": 1,
-  "salle": "Amphi B",
-  "debut": "2027-01-12T09:00",
-  "personnes": 10,
-  "options": []
+  "nom": "Amphi B",
+  "capacite": 40,
+  "id": 1
 }
 ```
 
@@ -703,16 +748,16 @@ Les refus, tous mesurés sur cette route, avec leur code et leur `type` :
 
 | Corps envoyé | Statut | `loc` | `type` |
 | --- | --- | --- | --- |
-| `salle` valant `"A"` | 422 | `body.salle` | `string_too_short` |
-| `debut` valant `"12/01/2027"` | 422 | `body.debut` | `string_pattern_mismatch` |
-| `personnes` valant `15` | 422 | `body.personnes` | `less_than_equal` |
-| un champ `couleur` en plus | 422 | `body.couleur` | `extra_forbidden` |
-| `personnes` absent | 422 | `body.personnes` | `missing` |
+| `nom` valant `""` | 422 | `body.nom` | `string_too_short` |
+| `capacite` valant `800` | 422 | `body.capacite` | `less_than_equal` |
+| `capacite` valant `0` | 422 | `body.capacite` | `greater_than_equal` |
+| un champ `prix` en plus | 422 | `body.prix` | `extra_forbidden` |
+| `capacite` absent | 422 | `body.capacite` | `missing` |
 
-1. Deux règles violées à la fois, par exemple `salle` valant `"A"` et
-   `personnes` valant `15`, rendent un `422` unique dont `detail` porte les deux
-   erreurs : Pydantic valide l'objet entier avant de rendre la liste. C'est ce
-   qui permet au client de tout corriger en une passe.
+1. Deux règles violées à la fois, par exemple `nom` valant `""` et `capacite`
+   valant `800`, rendent un `422` unique dont `detail` porte les deux erreurs :
+   Pydantic valide l'objet entier avant de rendre la liste. C'est ce qui permet
+   au client de tout corriger en une passe.
 2. Côté client, trois changements. Le refus arrive avant tout traitement, donc
    aucune ligne invalide n'entre dans la liste. Le corps de la réponse d'erreur
    désigne le champ fautif par un chemin stable, ce qui autorise un affichage
@@ -720,109 +765,80 @@ Les refus, tous mesurés sur cette route, avec leur code et leur `type` :
    visible, là où l'ancienne route l'enregistrait en silence.
 
 Le choix de `response_model` n'est pas décoratif : sans lui, la réponse
-contiendrait tout ce que la fonction retourne, et un champ ajouté plus tard au
-modèle interne sortirait sans revue.
+contiendrait tout ce que la fonction retourne, et un champ ajouté plus tard à
+l'objet rendu sortirait sans revue.
 
 </details>
 
-### Exercice 11 - Faire disparaître un champ interne
-Une route de lecture rend aujourd'hui l'objet interne complet :
+### Exercice 11 - Déclarer la sortie pour garantir sa forme
+Une route de lecture rend le stock tel quel :
 
 ```python
 from fastapi import FastAPI
-from pydantic import BaseModel
-
-
-class SalleRecord(BaseModel):
-    id: int
-    nom: str
-    capacite: int
-    tarif_centimes: int = 0
-    note_interne: str | None = None
-
-
-interne = SalleRecord(
-    id=42,
-    nom="Amphi B",
-    capacite=40,
-    tarif_centimes=3500,
-    note_interne="tableau à réparer",
-)
 
 app = FastAPI()
 
+salles = [
+    {"id": 1, "nom": "Amphi B", "capacite": 40},
+    {"id": 2, "nom": "Salle 12"},
+]
 
-@app.get("/salles/{id}")
-def lire_salle(id: int) -> SalleRecord:
-    return interne
+
+@app.get("/salles")
+def lister_salles() -> list[dict]:
+    return salles
 ```
 
-La réponse porte `tarif_centimes` et `note_interne`, deux informations qui ne
-doivent pas sortir de l'application.
+Appelée, elle rend un `200` et le corps
+`[{"id": 1, "nom": "Amphi B", "capacite": 40}, {"id": 2, "nom": "Salle 12"}]` :
+une des deux salles arrive sans capacité, et le client n'a aucun moyen de le
+savoir.
 
-1. Modifiez la route pour que la réponse ne contienne plus que `id`, `nom` et
-   `capacite`, sans retirer les deux champs du modèle interne.
-2. Un champ `batiment` est ajouté au modèle de sortie alors que l'objet retourné
-   ne le porte pas. Que reçoit le client, et où le serveur l'apprend-il ?
+1. Déclarez la sortie pour que la réponse ne contienne que `id`, `nom` et
+   `capacite`, sans rien changer au stock.
+2. Une fois la déclaration posée, que reçoit le client, et où le serveur
+   l'apprend-il ?
 
 <details>
 <summary>Corrigé - Exercice 11</summary>
 
-Un modèle de sortie séparé, et `response_model` sur la route :
+Un modèle de sortie et sa déclaration sur la route :
 
 ```python
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+
 class SalleRead(BaseModel):
     id: int
-    nom: str
-    capacite: int
+    nom: str = Field(min_length=1, max_length=60)
+    capacite: int = Field(ge=1, le=500)
 
 
-@app.get("/salles/{id}", response_model=SalleRead)
-def lire_salle(id: int) -> SalleRecord:
-    return interne
+@app.get("/salles", response_model=list[SalleRead])
+def lister_salles():
+    return salles
 ```
 
-Avant, la réponse était :
+1. La route déclare une liste de `SalleRead`, et non un `list[dict]`. La forme de
+   chaque élément est désormais celle du contrat de sortie, sans que le stock ait
+   été touché : ses dictionnaires restent tels quels.
 
-```json
-{
-  "id": 42,
-  "nom": "Amphi B",
-  "capacite": 40,
-  "tarif_centimes": 3500,
-  "note_interne": "tableau à réparer"
-}
-```
-
-Après, elle est réduite au modèle déclaré :
-
-```json
-{"id": 42, "nom": "Amphi B", "capacite": 40}
-```
-
-Le modèle interne n'a pas changé : les deux champs restent disponibles pour le
-code, ils ne sont simplement plus déclarés dans le contrat de sortie.
-
-Une précision utile : c'est bien la déclaration de la route qui filtre. Hors de
-la route, `SalleRead.model_validate(interne)` ne rend pas l'objet filtré : les
-deux classes n'ont aucun lien d'héritage, et Pydantic refuse l'instance avec le
-type `model_type`. La section V montrait le cas inverse, où la classe interne
-héritait de la classe de sortie : `model_validate` y rendait l'objet inchangé,
-champ supplémentaire compris. Ne tirez donc aucune conclusion d'un essai fait
-hors de la route.
-
-2. Le champ `batiment` étant obligatoire dans le modèle de sortie et absent de
-   l'objet retourné, la sérialisation échoue : Pydantic lève une
-   `ResponseValidationError` et le client reçoit un statut `500` avec un corps
-   `Internal Server Error`. Le journal du serveur porte le détail :
+2. Le client reçoit un statut `500` et le corps `Internal Server Error`. Le
+   serveur, lui, porte la cause dans son journal :
 
 ```text
-{'type': 'missing', 'loc': ('response', 'batiment'), 'msg': 'Field required', 'input': ...}
+{'type': 'missing', 'loc': ('response', 1, 'capacite'), 'msg': 'Field required', 'input': {'id': 2, 'nom': 'Salle 12'}}
 ```
 
-Le contrat a cédé du côté `response`, pas du côté `body`. Un `500` en dit long
-sur le sérieux du modèle de sortie, et c'est précisément pourquoi il ne faut
-jamais y déclarer un champ que la fonction ne fournit pas.
+Le `loc` se lit de gauche à droite : `response` dit que le contrat a cédé du côté
+de la réponse, `1` désigne le deuxième élément de la liste, et `capacite` le
+champ manquant. Une ligne incomplète n'est plus servie en silence : elle fait
+échouer la réponse.
+
+La correction ne consiste donc pas à rendre le modèle de sortie plus permissif,
+mais à réparer le stock : une salle sans capacité n'est pas une salle, et
+`capacite` est obligatoire dans les deux modèles comme dans le contrat.
 
 </details>
 

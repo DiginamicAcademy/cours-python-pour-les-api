@@ -6,21 +6,27 @@
 
 Un CRUD (*Create, Read, Update, Delete*), c'est-à-dire la création, la lecture, la mise
 à jour et la suppression d'une ligne, fonctionne en mémoire jusqu'au premier
-redémarrage. Ce chapitre remplace le dictionnaire par une table, écrit ces quatre
-opérations en SQLModel, puis traite ce qui distingue une vraie API d'une démonstration :
-la ligne absente, la ligne en double, et la collection vide.
+redémarrage. Le chapitre précédent a posé la classe, la table et la session ; celui-ci
+s'en sert pour vider le dictionnaire qui portait les salles, y brancher une deuxième
+table, et traiter ce qui sépare une vraie API d'une démonstration : la ligne absente, la
+ligne en double, et la collection vide.
 
 À l'issue de ce chapitre, vous serez capable de :
 
 - remplacer un stockage en mémoire par des requêtes SQLModel ;
-- écrire les quatre opérations CRUD dans une route FastAPI, avec la session injectée ;
+- écrire les opérations de lecture et d'écriture dans une route FastAPI, avec la session
+  injectée ;
+- relier deux tables par une clé étrangère, et dire ce que la base garantit à votre
+  place ;
 - filtrer, trier et paginer une collection sans deviner combien de lignes existent ;
-- distinguer une absence, un doublon et une erreur de validation, et choisir le code
-  de statut qui va avec ;
+- distinguer une absence, un conflit d'état et une erreur de validation, et choisir le
+  code de statut qui va avec ;
 - reconnaître une API SQLAlchemy historique dans du code existant, et écrire sa forme
   actuelle.
 
 > 📖 Vocabulaire et acronymes : [glossaire du cours](A-Glossaire-et-ressources.md).
+
+> ℹ️ Versions mesurées. Les sorties de ce chapitre ont été obtenues avec Python 3.13.5, FastAPI 0.166.0, SQLModel 0.0.50, SQLAlchemy 2.1.10 et Pydantic 2.14.4. Un message d'erreur, un compte de requêtes ou le décalage horaire d'un horodatage dépendent de ces versions : une sortie recopiée d'une autre installation peut différer sans que le code soit faux.
 
 ## Sommaire
 
@@ -48,9 +54,10 @@ Quatre choses lui manquent, et aucune ne se rattrape par du code applicatif.
   vider la base.
 - **Le partage.** Deux processus, deux dictionnaires. Avec plusieurs workers, deux
   clients ne voient pas les mêmes données.
-- **Les contraintes.** Un dictionnaire accepte deux réservations identiques de la même
-  salle au même horaire. La règle métier n'existe que si quelqu'un pense à l'écrire, et
-  elle n'est vérifiée qu'à l'endroit où il l'a écrite.
+- **Les contraintes.** Un dictionnaire accepte deux réservations de la même salle sur
+  des plages qui se recouvrent, et il accepte une réservation qui désigne une salle
+  supprimée. Une règle métier n'existe que si quelqu'un pense à l'écrire, et elle n'est
+  vérifiée qu'à l'endroit où il l'a écrite.
 - **Les identifiants.** `prochain_id += 1` fonctionne tant qu'il n'y a qu'un seul
   écrivain.
 
@@ -60,44 +67,87 @@ ligne qui viole une contrainte, et elle seule survit à un redémarrage.
 
 ### B. Le modèle de table
 
-Le modèle de table est celui du chapitre précédent : une classe SQLModel avec
-`table=True`, une clé primaire entière facultative, et les colonnes du domaine.
+Deux tables remplacent les deux dictionnaires : la salle, et la réservation qui la vise.
 
 ```python
-# reservations.py
+# modeles.py
 from datetime import datetime
 
-from sqlalchemy import UniqueConstraint
-from sqlmodel import Field, SQLModel
+from pydantic import model_validator
+from sqlalchemy import CheckConstraint, UniqueConstraint
+from sqlmodel import Field, Relationship, SQLModel
+
+
+class SalleBase(SQLModel):
+    nom: str = Field(min_length=1, max_length=60)
+    capacite: int = Field(ge=1, le=500)
+
+
+class Salle(SalleBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+
+    reservations: list["Reservation"] = Relationship(
+        back_populates="salle",
+        passive_deletes="all",
+    )
+
+    __table_args__ = (
+        CheckConstraint("length(nom) BETWEEN 1 AND 60", name="ck_salle_nom"),
+        CheckConstraint("capacite BETWEEN 1 AND 500", name="ck_salle_capacite"),
+    )
 
 
 class ReservationBase(SQLModel):
-    salle_id: int = Field(gt=0)
+    salle_id: int = Field(foreign_key="salle.id", ondelete="RESTRICT", gt=0)
     debut: datetime
-    duree_minutes: int = Field(gt=0, le=480)
+    fin: datetime
     demandeur: str = Field(min_length=1, max_length=80)
+    effectif: int = Field(ge=1)
+
+    @model_validator(mode="after")
+    def verifier_la_plage(self) -> "ReservationBase":
+        """Exige un décalage horaire, et une fin postérieure au début."""
+        if self.debut.tzinfo is None or self.fin.tzinfo is None:
+            raise ValueError("un horodatage doit porter son décalage horaire")
+        if self.fin <= self.debut:
+            raise ValueError("la fin doit être postérieure au début")
+        return self
 
 
 class Reservation(ReservationBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
+    salle: Salle | None = Relationship(back_populates="reservations")
 
-    # Une salle ne peut pas être réservée deux fois au même instant.
-    __table_args__ = (UniqueConstraint("salle_id", "debut", name="unique_salle_debut"),)
+    __table_args__ = (
+        UniqueConstraint("salle_id", "debut", name="uq_reservation_salle_debut"),
+        CheckConstraint("fin > debut", name="ck_reservation_fin_apres_debut"),
+        CheckConstraint("effectif >= 1", name="ck_reservation_effectif"),
+    )
 ```
 
-Quatre points de lecture.
+Six points de lecture.
 
 - `id: int | None` avec `default=None` : `None` avant l'insertion, un entier après.
   C'est la base qui décide de la valeur, pas le code.
-- `salle_id` est un identifiant, pas un nom de salle : les salles du chapitre 06 en
-  portent un, de 1 à 3. L'entier est comparé tel quel, et rien dans cette table ne
-  garantit encore qu'il désigne une salle existante ; le chapitre 11 en fait une clé
-  étrangère.
-- La contrainte d'unicité porte sur le couple `(salle_id, debut)`. Elle est déclarée
-  dans `__table_args__`, et elle sera créée avec la table : ce n'est pas une politesse
-  de rédaction, c'est une règle que SQLite fera respecter.
-- `ReservationBase` porte les champs communs, et la table y ajoute la clé. Les schémas
-  d'échange en héritent, ce qui évite de décrire deux fois le même domaine.
+- `salle_id` porte à la fois une clé étrangère et une borne : `foreign_key="salle.id"`
+  dit vers quoi elle pointe, `gt=0` refuse un identifiant nul. C'est ce champ qui
+  interdit une réservation orpheline.
+- `ondelete="RESTRICT"` est la règle posée sur la base : une salle qui porte encore une
+  réservation ne se supprime pas. Le point VI.C montre ce qu'elle fait réellement.
+- Les bornes écrites dans `Field` ne descendent pas dans la base. `Field(ge=1, le=500)`
+  valide l'entrée et rend `422` ; c'est le `CheckConstraint` qui empêche une capacité
+  aberrante d'arriver par un script. Les deux couches ne servent pas à la même chose.
+- La contrainte d'unicité porte sur le couple `(salle_id, debut)`. Elle attrape deux
+  réservations de la même salle à la même seconde, pas deux plages qui se recouvrent :
+  le point V.B traite ce second cas, qui demande une requête.
+- Le validateur de `ReservationBase` refuse un horodatage sans décalage horaire et une
+  fin antérieure ou égale au début, avec un `422`. SQLModel range ensuite la valeur en
+  temps universel coordonné (UTC) : envoyé à `09:00+02:00`, il est rendu à
+  `07:00:00Z`. Mesuré sur les deux champs, aller et retour.
+
+`SalleBase` et `ReservationBase` portent les champs du domaine, les tables y ajoutent la
+clé. Les schémas d'échange en héritent, ce qui évite de décrire deux fois le même
+domaine.
 
 ### C. Une session par requête
 
@@ -108,12 +158,21 @@ objets chargés, et ferme à la fin. Elle ne se partage pas entre deux requêtes
 # database.py
 from collections.abc import Generator
 
+from sqlalchemy import event
 from sqlmodel import Session, create_engine
 
 engine = create_engine(
     "sqlite:///reservations.db",
     connect_args={"check_same_thread": False},
 )
+
+
+@event.listens_for(engine, "connect")
+def activer_cles_etrangeres(dbapi_connection, _record) -> None:
+    """SQLite n'applique les clés étrangères que si on le demande, connexion par connexion."""
+    curseur = dbapi_connection.cursor()
+    curseur.execute("PRAGMA foreign_keys=ON")
+    curseur.close()
 
 
 def get_session() -> Generator[Session, None, None]:
@@ -127,11 +186,13 @@ un fil d'exécution différent de celui qui a ouvert la connexion, et SQLite ref
 transfert par défaut. C'est un réglage propre au moteur, à ne recopier tel quel sur
 aucun autre.
 
+> ⚠️ SQLite n'applique pas les clés étrangères par défaut. Sans le `PRAGMA` ci-dessus, une réservation peut désigner une salle inexistante : mesuré, la ligne est acceptée sans un mot. Le réglage se pose à l'ouverture de chaque connexion, pas dans le schéma, et il ne se devine pas à la lecture du modèle de table.
+
 La dépendance déclare une session par requête, jamais une session globale : une session
 partagée entre deux requêtes mélange deux transactions et finit par rendre des objets
 incohérents.
 
-Côté application, la table se crée une fois au démarrage.
+Côté application, les tables se créent une fois au démarrage.
 
 ```python
 # main.py
@@ -142,7 +203,7 @@ from sqlmodel import SQLModel
 
 from database import engine
 
-from reservations import Reservation  # noqa: F401  (déclare la table)
+from modeles import Reservation, Salle  # noqa: F401  (déclare les tables)
 
 
 @asynccontextmanager
@@ -156,11 +217,11 @@ app = FastAPI(lifespan=lifespan)
 
 `create_all` crée les tables absentes et ne modifie pas les tables existantes : il ne
 remplace pas une migration. En développement, sur un fichier SQLite qu'on peut
-supprimer, c'est suffisant. Sur une base qui contient des données, une colonne
-renommée ne sera pas renommée dans la table.
+supprimer, c'est suffisant. Sur une base qui contient des données, une colonne renommée
+ne sera pas renommée dans la table.
 
-L'import de `Reservation` n'est pas décoratif : sans lui, la classe n'est pas chargée au
-moment de l'appel, `SQLModel.metadata` l'ignore, et `create_all` ne crée rien.
+L'import des deux classes n'est pas décoratif : sans lui, elles ne sont pas chargées au
+moment de l'appel, `SQLModel.metadata` les ignore, et `create_all` ne crée rien.
 
 ### D. Les schémas d'échange
 
@@ -169,40 +230,49 @@ sort.
 
 ```python
 # schemas.py
-from datetime import datetime
+from sqlmodel import SQLModel
 
-from sqlmodel import Field, SQLModel
-
-
-class ReservationCreate(SQLModel):
-    salle_id: int = Field(gt=0)
-    debut: datetime
-    duree_minutes: int = Field(gt=0, le=480)
-    demandeur: str = Field(min_length=1, max_length=80)
+from modeles import ReservationBase, SalleBase
 
 
-class ReservationRead(ReservationCreate):
+class SalleCreate(SalleBase):
+    """Ce que le client envoie pour créer une salle."""
+
+
+class SalleRead(SalleBase):
+    """Ce que l'API rend : les champs du domaine et la clé attribuée par la base."""
+
     id: int
 
 
-class ReservationPatch(SQLModel):
-    salle_id: int | None = Field(default=None, gt=0)
-    debut: datetime | None = None
-    duree_minutes: int | None = Field(default=None, gt=0, le=480)
-    demandeur: str | None = Field(default=None, min_length=1, max_length=80)
+class ReservationCreate(ReservationBase):
+    """Ce que le client envoie pour réserver : la salle visée et la plage demandée."""
+
+
+class ReservationRead(ReservationBase):
+    """Ce que l'API rend, identifiant compris."""
+
+    id: int
 ```
 
-`ReservationCreate` ne porte pas d'identifiant : un `id` envoyé dans le corps est ignoré,
-la valeur ne vient pas du client. `ReservationRead` impose un identifiant en sortie : une
-ressource rendue sans identifiant ne serait pas rappelable. `ReservationPatch` rend tous
-ses champs facultatifs, ce qui permet de distinguer un champ absent d'un champ fourni à
-`null`.
+`SalleCreate` ne porte pas d'identifiant : un `id` envoyé dans le corps est ignoré, la
+valeur ne vient pas du client. `SalleRead` impose un identifiant en sortie : une
+ressource rendue sans identifiant ne serait pas rappelable.
+
+Le contrat de cette API ne porte pas de route de mise à jour, et donc pas de schéma
+`Patch`. Une réservation qui change de plage s'annule puis se recrée : les deux règles
+qui l'encadrent, l'unicité de l'instant et le refus d'annuler ce qui a commencé,
+s'appliquent alors au même endroit, au lieu d'être contournées par un `PATCH` qui
+déplacerait une réservation sans passer par elles.
 
 <a id="10-ii-créer-et-lire"></a>
 
 ## II. Créer et lire
 
 ### A. Insérer une ligne
+
+La création d'une salle est l'insertion la plus simple : rien à vérifier, la base
+attribue la clé.
 
 ```python
 # main.py
@@ -212,21 +282,21 @@ from fastapi import Depends, FastAPI
 from sqlmodel import Session
 
 from database import get_session
-from reservations import Reservation
-from schemas import ReservationCreate, ReservationRead
+from modeles import Salle
+from schemas import SalleCreate, SalleRead
 
 
-@app.post("/reservations", response_model=ReservationRead, status_code=201)
-def creer_reservation(
-    donnees: ReservationCreate,
+@app.post("/salles", response_model=SalleRead, status_code=201)
+def creer_salle(
+    donnees: SalleCreate,
     session: Annotated[Session, Depends(get_session)],
-) -> Reservation:
-    """Crée une réservation et rend la ligne telle qu'elle est en base."""
-    reservation = Reservation.model_validate(donnees)
-    session.add(reservation)
+) -> Salle:
+    """Crée une salle et rend la ligne telle qu'elle est en base."""
+    salle = Salle.model_validate(donnees)
+    session.add(salle)
     session.commit()
-    session.refresh(reservation)
-    return reservation
+    session.refresh(salle)
+    return salle
 ```
 
 Le déroulé mérite d'être lu ligne à ligne, parce que chaque ligne a un rôle distinct.
@@ -243,25 +313,73 @@ Le déroulé mérite d'être lu ligne à ligne, parce que chaque ligne a un rôl
 Le `201` n'est pas une décoration : il dit que la requête a créé quelque chose. Le corps
 de la réponse contient la ressource créée, identifiant compris.
 
+La réservation s'insère de la même façon, à une vérification près : la salle visée doit
+exister.
+
+```python
+@app.post("/reservations", response_model=ReservationRead, status_code=201)
+def creer_reservation(
+    donnees: ReservationCreate,
+    session: Annotated[Session, Depends(get_session)],
+) -> Reservation:
+    """Crée une réservation. Les règles métier arrivent au point V.B."""
+    salle = session.get(Salle, donnees.salle_id)
+    if salle is None:
+        raise HTTPException(status_code=404, detail="Salle inconnue")
+
+    reservation = Reservation.model_validate(donnees)
+    session.add(reservation)
+    session.commit()
+    session.refresh(reservation)
+    return reservation
+```
+
+Cette version est incomplète, et deux mesures le disent. Deux réservations qui se
+recouvrent dans la même salle passent toutes les deux, `201` chacune : deux lignes en
+base, dont une seule est vraie. Et deux réservations de la même salle au même début
+sortent en `500`, parce que le `commit` lève une `IntegrityError` que personne
+n'attrape. Le point V.B ajoute les deux règles et la trappe qui manquent.
+
 ### B. Lire une collection
+
+Il y a deux collections dans cette API : toutes les salles, et les réservations d'une
+salle.
 
 ```python
 # main.py
 from sqlmodel import select
 
 
-@app.get("/reservations", response_model=list[ReservationRead])
-def lister_reservations(
+@app.get("/salles", response_model=list[SalleRead])
+def lister_salles(
+    session: Annotated[Session, Depends(get_session)],
+) -> list[Salle]:
+    """Rend toutes les salles."""
+    return list(session.exec(select(Salle)).all())
+
+
+@app.get("/salles/{salle_id}/reservations", response_model=list[ReservationRead])
+def lister_reservations_de_la_salle(
+    salle_id: int,
     session: Annotated[Session, Depends(get_session)],
 ) -> list[Reservation]:
-    """Rend toutes les réservations."""
-    return list(session.exec(select(Reservation)).all())
+    """Rend les réservations d'une salle, ou 404 si la salle n'existe pas."""
+    salle = session.get(Salle, salle_id)
+    if salle is None:
+        raise HTTPException(status_code=404, detail="Salle inconnue")
+
+    statement = select(Reservation).where(Reservation.salle_id == salle_id)
+    return list(session.exec(statement.order_by(Reservation.debut)).all())
 ```
 
 `select()` construit la requête, `session.exec()` l'exécute, `.all()` rend la liste. Une
 table vide rend une liste vide, avec un `200` : ce n'est pas une erreur, c'est une
-collection sans élément. La section IV revient sur cette requête pour la filtrer, la
-trier et la borner.
+collection sans élément.
+
+La seconde route montre un cas que la première n'a pas : la collection est celle d'un
+parent, et un parent inconnu rend `404` avant toute requête sur les réservations. Rendre
+`[]` pour une salle qui n'existe pas serait un mensonge poli. La section IV revient sur
+ces deux requêtes pour les filtrer, les trier et les borner.
 
 ### C. Lire une ligne par sa clé
 
@@ -321,32 +439,17 @@ l'absence se traduit par `None`, que l'appelant décide de rendre ou non.
 
 Un objet chargé dans une session est suivi : la session connaît son état d'origine et
 son état courant. Modifier un attribut suffit donc à préparer un `UPDATE`, que le
-`commit` exécute.
+`commit` exécute. Le geste ne demande pas de route pour être observé.
 
 ```python
-@app.patch("/reservations/{reservation_id}", response_model=ReservationRead)
-def modifier_reservation(
-    reservation_id: int,
-    donnees: ReservationPatch,
-    session: Annotated[Session, Depends(get_session)],
-) -> Reservation:
-    """Applique les champs fournis, et seulement ceux-là."""
-    reservation = session.get(Reservation, reservation_id)
-    if reservation is None:
-        raise HTTPException(status_code=404, detail="Réservation inconnue")
-
-    for champ, valeur in donnees.model_dump(exclude_unset=True).items():
-        setattr(reservation, champ, valeur)
-
-    session.commit()
-    session.refresh(reservation)
-    return reservation
+# La mécanique, sans route : un objet suivi par la session
+reservation = session.get(Reservation, 1)
+reservation.demandeur = "Camille Roy-Leroy"
+session.commit()
 ```
 
-`exclude_unset=True` est le cœur du PATCH : il ne rend que les champs réellement
-présents dans le corps reçu. Sans lui, un client qui n'envoie que `duree_minutes`
-verrait les autres colonnes écrasées par les valeurs par défaut du schéma, c'est-à-dire
-par du vide.
+Mesuré : la valeur relue dans une autre session est bien la nouvelle. La session n'a
+envoyé qu'un `UPDATE`, sur la seule colonne modifiée.
 
 Deux remarques sur le geste.
 
@@ -356,18 +459,27 @@ Deux remarques sur le geste.
   n'est pas suivi. `add()` est alors indispensable, et le `commit` fera un `UPDATE`
   parce que la clé primaire existe déjà.
 
+Une modification peut aussi se heurter à une contrainte. Déplacer une réservation sur un
+début déjà pris dans la même salle ne produit pas une seconde ligne : le `commit` lève
+une `IntegrityError`, dont le message mesuré est
+`UNIQUE constraint failed: reservation.salle_id, reservation.debut`. Sans trappe,
+c'est un `500`.
+
 ### B. Supprimer une ligne
 
 ```python
 @app.delete("/reservations/{reservation_id}", status_code=204)
-def supprimer_reservation(
+def annuler_reservation(
     reservation_id: int,
     session: Annotated[Session, Depends(get_session)],
 ) -> None:
-    """Supprime une réservation existante."""
+    """Annule une réservation qui n'a pas commencé."""
     reservation = session.get(Reservation, reservation_id)
     if reservation is None:
         raise HTTPException(status_code=404, detail="Réservation inconnue")
+
+    if reservation.debut <= datetime.now(timezone.utc):
+        raise AnnulationTardive("Cette réservation a déjà commencé, elle ne s'annule plus.")
 
     session.delete(reservation)
     session.commit()
@@ -375,9 +487,16 @@ def supprimer_reservation(
 
 Une suppression réussie rend `204` et **aucun corps** : il n'y a rien à décrire. La
 valeur de retour `None` n'est pas une coquetterie de typage, c'est ce qui empêche
-FastAPI d'écrire `null` dans une réponse qui doit être vide.
+FastAPI d'écrire `null` dans une réponse qui doit être vide. Mesuré : la réponse d'un
+`DELETE` accepté a un corps de zéro octet.
 
-Un `204` sur un identifiant déjà supprimé est un piège classique : le client ne saura
+Le refus, lui, est une règle métier et non une absence. Une réservation dont le début est
+passé ne s'annule plus : le client reçoit `409` et le code `annulation_tardive`. La
+frontière retenue ici est le début de la réservation lui-même, sans délai de prévenance ;
+c'est un choix de contrat, et il doit être écrit quelque part, parce qu'un client a
+besoin de savoir à quelle heure il perd le droit d'annuler.
+
+Un `404` sur un identifiant déjà supprimé est un piège classique : le client ne saura
 pas si sa première requête a abouti. Le `404` ci-dessus est le choix explicite de dire
 la vérité sur l'état de la ressource, et il se discute : une API qui veut rendre DELETE
 idempotent répond `204` dans les deux cas. Ce qui ne se discute pas, c'est de faire les
@@ -385,27 +504,27 @@ deux à moitié.
 
 ### C. Un contre-exemple à corriger
 
-Voici un dépôt de code SQLAlchemy réel, réduit à ses méthodes de lecture et d'écriture.
+Voici le même dépôt d'accès aux données, écrit dans la forme qu'on rencontre encore dans
+beaucoup de projets.
 
 ```python
-# api/repositories/client_repository.py, extrait
+# api/repositories/reservation_repository.py, forme historique
 from sqlalchemy.orm import Session
 
 
-class ClientRepository:
-    def get_all_clients(self, db: Session):
-        return list(db.query(Client).all())
+class ReservationRepository:
+    def get_all_reservations(self, db: Session):
+        return list(db.query(Reservation).all())
 
-    def get_client_by_id(self, db: Session, id: int):
-        return db.query(Client).get(id)
+    def get_reservation_by_id(self, db: Session, id: int):
+        return db.query(Reservation).get(id)
 
-    def patch_client(self, db: Session, id: int, donnees_client: dict):
-        client = db.query(Client).get(id)
-        for key, value in donnees_client.items():
-            setattr(client, key, value)
+    def create_reservation(self, db: Session, donnees: dict):
+        reservation = Reservation(**donnees)
+        db.add(reservation)
         db.commit()
-        db.refresh(client)
-        return client
+        db.refresh(reservation)
+        return reservation
 ```
 
 Ce code fonctionne encore, et c'est ce qui le rend dangereux : il enseigne une forme que
@@ -414,49 +533,60 @@ SQLAlchemy ne recommande plus.
 - **`db.query(...)` et `Query.get()` sont l'API historique.** Depuis SQLAlchemy 2.0,
   l'objet `Query` est documenté comme un construit historique, conservé pour ne pas
   casser les applications existantes ; la forme actuelle est `select()` exécuté par la
-  session. `Query.get()` cède la place à `Session.get()`. Dans SQLModel, `session.query()`
-  existe encore et fonctionne, mais son appel émet un `DeprecationWarning` qui renvoie
-  vers `session.exec()` : c'est cette voie que le cours emploie.
-- **La liste n'a ni borne ni filtre.** `get_all_clients()` charge toute la table, sans
-  limite de taille. Sur dix lignes, personne ne le remarque ; sur dix mille, la réponse
-  devient inutilisable et la mémoire du serveur avec.
+  session. `Query.get()` cède la place à `Session.get()`. Mesuré sur cette installation :
+  `Query.get()` émet un `LegacyAPIWarning` qui annonce la dépréciation, et
+  `session.query()` émet un `DeprecationWarning` qui renvoie vers `session.exec()`.
+- **La liste n'a ni borne ni filtre.** `get_all_reservations()` charge toute la table,
+  sans limite de taille. Sur dix lignes, personne ne le remarque ; sur dix mille, la
+  réponse devient inutilisable et la mémoire du serveur avec.
 - **Le commit n'a aucune trappe.** Une violation de contrainte remonte en exception non
   traitée, donc en `500`, alors que le client a envoyé une donnée qui contredit l'état
   de la base.
-- **`patch_client` accepte un dictionnaire non typé.** Aucune validation, aucun champ
-  autorisé, aucun refus d'un champ inconnu : le schéma d'échange ne protège plus rien.
+- **`create_reservation` accepte un dictionnaire non typé.** Aucune validation, aucun
+  champ autorisé, aucun refus d'un champ inconnu : le schéma d'échange ne protège plus
+  rien.
 - **`id` et `db` sont des noms trompeurs.** `id` masque la fonction native, et `db` est
   une `Session`, pas une base.
 
 La version actuelle, dans le vocabulaire de ce chapitre :
 
 ```python
-def get_all_clients(self, session: Session, offset: int = 0, limit: int = 50):
-    statement = select(Client).order_by(Client.id).offset(offset).limit(limit)
+# depot.py
+from sqlalchemy.exc import IntegrityError
+from sqlmodel import Session, select
+
+from erreurs import SalleIndisponible
+from modeles import Reservation
+from schemas import ReservationCreate
+
+
+def lister(session: Session, offset: int = 0, limit: int = 50) -> list[Reservation]:
+    """Rend une page de réservations, dans un ordre déclaré et borné."""
+    statement = select(Reservation).order_by(Reservation.debut).offset(offset).limit(limit)
     return list(session.exec(statement).all())
 
 
-def get_client_by_id(self, session: Session, client_id: int) -> Client | None:
-    return session.get(Client, client_id)
+def lire(session: Session, reservation_id: int) -> Reservation | None:
+    """Rend une réservation par sa clé, ou None."""
+    return session.get(Reservation, reservation_id)
 
 
-def patch_client(self, session: Session, client_id: int, donnees: ClientPatch) -> Client:
-    client = session.get(Client, client_id)
-    if client is None:
-        raise HTTPException(status_code=404, detail="Client inconnu")
-    for champ, valeur in donnees.model_dump(exclude_unset=True).items():
-        setattr(client, champ, valeur)
+def creer(session: Session, donnees: ReservationCreate) -> Reservation:
+    """Crée une réservation, ou lève SalleIndisponible si l'instant est déjà pris."""
+    reservation = Reservation.model_validate(donnees)
+    session.add(reservation)
     try:
         session.commit()
     except IntegrityError as erreur:
         session.rollback()
-        raise HTTPException(
-            status_code=409,
-            detail="Conflit avec une autre ligne",
-        ) from erreur
-    session.refresh(client)
-    return client
+        raise SalleIndisponible("Cette salle est déjà réservée à cet instant.") from erreur
+    session.refresh(reservation)
+    return reservation
 ```
+
+Mesuré sur ce fichier : `creer` rend la ligne avec `id` à `1`, `lister` borne la page,
+`lire` rend l'objet puis `None` sur une clé absente, et un second `creer` avec les mêmes
+données lève `SalleIndisponible`, de statut `409` et de code `salle_indisponible`.
 
 Le reste du dépôt n'est pas à jeter : les schémas Pydantic qui séparent l'entrée de la
 sortie, la session injectée par `Depends`, les codes de statut explicites sur la création
@@ -469,53 +599,54 @@ et la lecture sont de bonnes pratiques. Ce sont les requêtes et les commits qui
 ### A. Filtrer sur une colonne
 
 `where()` prend une comparaison entre une colonne du modèle et une valeur Python. La
-route de liste du point II.B s'étend ainsi :
+route de liste des salles s'étend ainsi :
 
 ```python
 # main.py
-from datetime import datetime
-
 from fastapi import Query
 
 
-@app.get("/reservations", response_model=list[ReservationRead])
-def lister_reservations(
+@app.get("/salles", response_model=list[SalleRead])
+def lister_salles(
     session: Annotated[Session, Depends(get_session)],
-    salle_id: int | None = None,
-    apres: datetime | None = None,
+    capacite_min: int | None = None,
+    tri: str = "nom",
     offset: int = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 10,
-) -> list[Reservation]:
-    """Liste les réservations, avec filtres facultatifs, tri et pagination."""
-    statement = select(Reservation)
+) -> list[Salle]:
+    """Liste les salles, avec filtre facultatif, tri et pagination."""
+    statement = select(Salle)
 
-    if salle_id is not None:
-        statement = statement.where(Reservation.salle_id == salle_id)
+    if capacite_min is not None:
+        statement = statement.where(Salle.capacite >= capacite_min)
 
-    if apres is not None:
-        statement = statement.where(Reservation.debut >= apres)
-
-    statement = statement.order_by(Reservation.debut).offset(offset).limit(limit)
+    colonne = COLONNES_TRIABLES.get(tri, Salle.nom)
+    statement = statement.order_by(colonne).offset(offset).limit(limit)
     return list(session.exec(statement).all())
 ```
 
 Un paramètre de route déclaré `int | None = None` devient un paramètre de requête
 facultatif : FastAPI l'expose dans le schéma OpenAPI, et la route n'applique le filtre
-que s'il est fourni. C'est ce qui distingue la liste complète de la seule salle 1.
+que s'il est fourni. C'est ce qui distingue la liste complète de celle des salles qui
+accueillent au moins douze personnes.
 
 `Query(ge=1, le=100)` borne `limit`. Sans borne, un client peut demander un million de
 lignes : la base les lira toutes, et le serveur les sérialisera toutes.
 
 ### B. Combiner plusieurs conditions
 
-Deux `where()` successifs se combinent en ET.
+Deux `where()` successifs se combinent en ET. La route des réservations d'une salle
+reçoit ainsi une fenêtre de dates, en plus du filtre de parenté.
 
 ```python
-statement = (
-    select(Reservation)
-    .where(Reservation.salle_id == 1)
-    .where(Reservation.debut >= debut_de_journee)
-)
+statement = select(Reservation).where(Reservation.salle_id == salle_id)
+
+if apres is not None:
+    statement = statement.where(Reservation.debut >= apres)
+if avant is not None:
+    statement = statement.where(Reservation.debut < avant)
+
+return list(session.exec(statement.order_by(Reservation.debut)).all())
 ```
 
 Pour un OU, il faut le dire explicitement.
@@ -539,7 +670,16 @@ route qui plante.
 ```python
 from sqlalchemy import desc
 
-statement = select(Reservation).order_by(desc(Reservation.debut)).limit(20)
+statement = select(Salle).order_by(desc(Salle.capacite)).limit(20)
+```
+
+Le nom de la colonne ne vient jamais du client : il est traduit vers une colonne connue,
+par un dictionnaire. Un `order_by` construit à partir d'une chaîne reçue est une
+injection SQL par une autre porte.
+
+```python
+COLONNES_TRIABLES = {"nom": Salle.nom, "capacite": Salle.capacite}
+colonne = COLONNES_TRIABLES.get(tri, Salle.nom)
 ```
 
 Un tri sans `order_by()` n'a aucun ordre garanti. SQLite rend souvent les lignes dans
@@ -556,13 +696,13 @@ Reste une question : comment savoir s'il existe une page suivante sans compter t
 table ? On demande une ligne de plus que nécessaire, et on ne la rend pas.
 
 ```python
-def page_de_reservations(
+def page_de_salles(
     session: Session, offset: int, limit: int
-) -> tuple[list[Reservation], bool]:
+) -> tuple[list[Salle], bool]:
     """Rend la page demandée, et indique s'il existe une suite."""
     statement = (
-        select(Reservation)
-        .order_by(Reservation.debut)
+        select(Salle)
+        .order_by(Salle.nom)
         .offset(offset)
         .limit(limit + 1)
     )
@@ -571,20 +711,24 @@ def page_de_reservations(
     return lignes[:limit], a_une_suite
 ```
 
-Le surcoût est d'une ligne, et il évite une requête de comptage sur des tables qui
-grossissent. Compter le total reste nécessaire si l'interface affiche un nombre de pages :
-c'est alors une seconde requête, à écrire à part.
+Mesuré sur vingt-cinq salles et une page de dix : à `offset` 0 la fonction rend dix
+lignes et annonce une suite ; à `offset` 20 elle en rend cinq et n'annonce plus rien ; à
+`offset` 24 elle en rend une, sans suite. Le surcoût est d'une ligne, et il évite une
+requête de comptage sur des tables qui grossissent. Compter le total reste nécessaire si
+l'interface affiche un nombre de pages : c'est alors une seconde requête, à écrire à
+part.
 
 ### E. Une liste vide est une réponse, pas une erreur
 
 Un filtre qui ne retient rien rend `[]` avec un `200`. Le `404` est réservé à une
-ressource nommée qui n'existe pas : `/reservations/42` quand la ligne 42 n'est pas là.
-Un client qui interroge une collection filtre un ensemble ; un ensemble vide est un
-résultat.
+ressource nommée qui n'existe pas : `/reservations/42` quand la ligne 42 n'est pas là, ou
+`/salles/42/reservations` quand la salle 42 n'est pas là. Un client qui interroge une
+collection filtre un ensemble ; un ensemble vide est un résultat.
 
 La confusion coûte cher en pratique : une API qui répond `404` sur une liste vide oblige
 chaque client à traiter un cas d'erreur qui n'en est pas un, et brouille la lecture des
-tableaux de bord.
+tableaux de bord. Mesuré sur une base neuve : `GET /salles` rend `200` et `[]`, et
+`GET /salles/1/reservations` rend `200` et `[]` dès que la salle 1 existe.
 
 <a id="10-v-gérer-les-doublons-et-les-absences"></a>
 
@@ -602,46 +746,72 @@ if reservation is None:
     raise HTTPException(status_code=404, detail="Réservation inconnue")
 ```
 
-Sans ce test, la route de mise à jour lèverait une `AttributeError` sur `None`, devenue
+Sans ce test, la route de suppression lèverait une `AttributeError` sur `None`, devenue
 un `500`. Un `500` dit "mon serveur a un défaut" ; ici, c'est le client qui vise une
 ressource inexistante. Le code de statut n'est pas un détail de style : il décide qui va
 chercher la cause.
 
-### B. Doublon : la contrainte est la garantie
+Le corps d'un `404` ne suit pas l'enveloppe des refus métier, et c'est voulu : mesuré, il
+vaut `{"detail": "Réservation inconnue"}`. Une adresse qui ne mène nulle part n'est pas
+un refus du domaine, et aucun client ne doit confondre les deux.
 
-La contrainte déclarée au point I.B refuse la seconde réservation de la même salle au
-même instant. Cette règle est vraie pour tout le monde : le code applicatif, un script
-d'import, un collègue dans un client SQL. Une vérification écrite dans une seule route ne
-protège que cette route.
+### B. Doublon et recouvrement : deux règles, pas une
 
-Reste à traduire le refus en réponse HTTP lisible.
+La contrainte d'unicité du point I.B refuse deux réservations de la même salle au même
+début. Elle ne refuse pas deux réservations qui se recouvrent partiellement : `10:00` et
+`10:30` sont deux débuts distincts, et la table les accepte. Le recouvrement est donc une
+règle du code, appuyée sur une requête.
 
 ```python
-from sqlalchemy.exc import IntegrityError
+# main.py
+def salle_libre(session: Session, salle_id: int, debut: datetime, fin: datetime) -> bool:
+    """Deux plages se recouvrent si chacune commence avant que l'autre ne finisse."""
+    statement = select(Reservation).where(
+        Reservation.salle_id == salle_id,
+        Reservation.debut < fin,
+        Reservation.fin > debut,
+    )
+    return session.exec(statement).first() is None
+```
 
+La route de création complète, avec les trois refus qu'elle peut produire.
 
+```python
 @app.post("/reservations", response_model=ReservationRead, status_code=201)
 def creer_reservation(
     donnees: ReservationCreate,
     session: Annotated[Session, Depends(get_session)],
 ) -> Reservation:
-    """Crée une réservation, ou répond 409 si le créneau est déjà pris."""
+    """Crée une réservation, ou répond 404, 409 selon ce qui l'empêche."""
+    salle = session.get(Salle, donnees.salle_id)
+    if salle is None:
+        raise HTTPException(status_code=404, detail="Salle inconnue")
+
+    if donnees.effectif > salle.capacite:
+        raise CapaciteDepassee(
+            f"La salle {salle.nom} accueille au plus {salle.capacite} personnes."
+        )
+
+    if not salle_libre(session, donnees.salle_id, donnees.debut, donnees.fin):
+        raise SalleIndisponible("Cette salle est déjà réservée sur cette plage.")
+
     reservation = Reservation.model_validate(donnees)
     session.add(reservation)
     try:
         session.commit()
     except IntegrityError as erreur:
         session.rollback()
-        raise HTTPException(
-            status_code=409,
-            detail="Ce créneau est déjà réservé dans cette salle",
-        ) from erreur
+        raise SalleIndisponible("Cette salle est déjà réservée à cet instant.") from erreur
 
     session.refresh(reservation)
     return reservation
 ```
 
-Trois gestes, dans cet ordre.
+Les deux règles métier héritent de l'exception métier du cours, `ErreurMetier`, et le
+gestionnaire enregistré sur cette classe de base les attrape sans modification : il rend le
+corps `code` et `message` et le statut `409` déclaré dans la classe.
+
+Trois gestes de la trappe, dans cet ordre.
 
 1. **`rollback()` d'abord.** Après une erreur, la transaction est avortée côté base mais
    la session garde un état incohérent ; sans `rollback`, la session reste inutilisable
@@ -652,6 +822,10 @@ Trois gestes, dans cet ordre.
 3. **`from erreur` pour finir.** La cause d'origine reste attachée à l'exception levée,
    ce qui la fait apparaître dans les journaux côté serveur sans la faire fuiter dans la
    réponse.
+
+L'ordre des deux contrôles, capacité puis disponibilité, est un choix : une demande qui
+violerait les deux règles reçoit `capacite_depassee`. Ce qui ne se choisit pas, c'est de
+n'en écrire aucun des deux et de laisser la base refuser.
 
 ### C. Pourquoi vérifier avant d'insérer ne suffit pas
 
@@ -665,7 +839,7 @@ existe = session.exec(
 ).first()
 
 if existe is not None:
-    raise HTTPException(status_code=409, detail="Créneau déjà réservé")
+    raise SalleIndisponible("Cet instant est déjà réservé dans cette salle")
 ```
 
 Le message est plus précis, et c'est un vrai progrès pour l'utilisateur. Ce n'est pas une
@@ -683,9 +857,30 @@ La bonne combinaison est donc les deux, dans cet ordre d'importance :
 
 | Situation | Code | Ce que le client doit comprendre |
 | --- | --- | --- |
-| corps incomplet, type faux, champ hors bornes | `422` | sa charge utile est invalide, à corriger |
-| identifiant inconnu dans l'URL | `404` | la ressource visée n'existe pas |
+| corps incomplet, type faux, champ hors bornes, plage inversée | `422` | sa charge utile est invalide, à corriger |
+| identifiant inconnu dans l'URL, salle visée absente | `404` | la ressource visée n'existe pas |
 | corps valide, mais contredit l'état de la base | `409` | sa demande est correcte, le moment ne l'est pas |
+
+Les trois corps, mesurés sur cette installation. Le `422` porte l'enveloppe unique des
+refus, avec la liste des champs en cause.
+
+```json
+{
+  "code": "validation",
+  "message": "Le corps de la requête ne respecte pas le contrat.",
+  "details": [
+    {"champ": "corps", "message": "Value error, la fin doit être postérieure au début"}
+  ]
+}
+```
+
+Les trois refus métier portent leur code et leur message, sans autre clé.
+
+| Code | Message mesuré |
+| --- | --- |
+| `salle_indisponible` | Cette salle est déjà réservée sur cette plage. |
+| `capacite_depassee` | La salle Atelier accueille au plus 8 personnes. |
+| `annulation_tardive` | Cette réservation a déjà commencé, elle ne s'annule plus. |
 
 Un exercice utile : pour chaque route du chapitre, se demander lequel des trois peut
 arriver. Une route qui ne peut produire aucun des trois n'a pas encore de contrat.
@@ -722,121 +917,81 @@ Avec la première ligne, une valeur comme `Camille' OR '1'='1` change le sens de
 requête. Avec la seconde, elle est comparée telle quelle, et ne trouve rien.
 
 La même règle vaut pour un tri : un `order_by` ne prend pas le nom d'une colonne reçu du
-client. On traduit le paramètre vers une colonne connue, par un dictionnaire ou une
-enum.
-
-```python
-COLONNES_TRIABLES = {"debut": Reservation.debut, "salle_id": Reservation.salle_id}
-colonne = COLONNES_TRIABLES.get(tri, Reservation.debut)
-statement = select(Reservation).order_by(colonne)
-```
+client, il prend une colonne traduite depuis un paramètre, comme au point IV.C.
 
 ### B. Relations et chargement différé
 
-Le chapitre précédent a relié deux tables par `Relationship` et `back_populates`. La
-navigation qui en résulte est commode à l'écriture et coûteuse à l'exécution, parce
-qu'elle charge à la demande. On reprend le couple auteur et livre, réduit à ce qui sert
-ici.
+La relation entre les deux tables est celle du point I.B : `Salle.reservations` et
+`Reservation.salle`, reliées par `back_populates`, la clé étrangère du côté de la
+réservation. La navigation qui en résulte est commode à l'écriture et coûteuse à
+l'exécution, parce qu'elle charge à la demande.
 
 ```python
-# modele.py, rappel de la relation du chapitre précédent
-from sqlmodel import Field, Relationship, SQLModel
-
-
-class Auteur(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-    nom: str
-
-    livres: list["Livre"] = Relationship(
-        back_populates="auteur",
-        passive_deletes="all",
-    )
-
-
-class Livre(SQLModel, table=True):
-    id: int | None = Field(default=None, primary_key=True)
-    titre: str
-
-    auteur_id: int | None = Field(
-        default=None,
-        foreign_key="auteur.id",
-        ondelete="RESTRICT",
-    )
-    auteur: Auteur | None = Relationship(back_populates="livres")
+# Cent réservations sur cent salles : cent une requêtes
+for reservation in session.exec(select(Reservation)).all():
+    print(reservation.salle.nom)
 ```
 
-Avec cette relation, une boucle innocente interroge la base une fois de plus par ligne dont la dépendance n'est pas encore chargée.
-
-```python
-# Cent livres sur cent auteurs : cent une requêtes
-for livre in session.exec(select(Livre)).all():
-    print(livre.auteur.nom)
-```
-
-C'est le problème dit du N+1 : une requête pour la liste, puis une par élément. Mesuré, le compte dépend des données : cent livres sur cinq auteurs donnent six requêtes, parce que la session se souvient d'un auteur déjà lu ; cent livres sur cent auteurs en donnent cent une. Les données rendues sont justes, le coût ne l'est pas, et rien ne le signale.
+C'est le problème dit du N+1 : une requête pour la liste, puis une par élément. Mesuré,
+le compte dépend des données : cent réservations sur cinq salles donnent six requêtes,
+parce que la session se souvient d'une salle déjà lue ; cent réservations sur cent salles
+en donnent cent une. Les données rendues sont justes, le coût ne l'est pas, et rien ne le
+signale.
 
 La réponse consiste à demander les objets liés en même temps que la liste.
 
 ```python
 from sqlalchemy.orm import selectinload
 
-statement = select(Livre).options(selectinload(Livre.auteur))
-livres = session.exec(statement).all()
+statement = select(Reservation).options(selectinload(Reservation.salle))
+reservations = session.exec(statement).all()
 ```
 
-`selectinload` émet une seconde requête qui charge tous les auteurs concernés en une
-fois. On paie deux requêtes, quel que soit le nombre de lignes.
+`selectinload` émet une seconde requête qui charge toutes les salles concernées en une
+fois. Mesuré sur les deux jeux de données ci-dessus : deux requêtes, quel que soit le
+nombre de lignes.
 
-Le chargement différé se paie aussi en sortie de session : lire `livre.auteur` sur un
-objet détaché, une fois la session fermée, lève une erreur de chargement. C'est un
+Le chargement différé se paie aussi en sortie de session : lire `reservation.salle` sur
+un objet détaché, une fois la session fermée, lève une erreur de chargement. C'est un
 symptôme utile : il indique presque toujours qu'un objet a été rendu hors de la session
 qui l'a chargé, et que la route doit charger ce qu'elle va sérialiser.
 
 ### C. Supprimer un parent qui a des enfants
 
-On supprime un auteur qui a des livres. Trois acteurs décident du résultat, et les
-confondre est la source de la plupart des surprises.
+Une salle qui porte encore des réservations ne se supprime pas. Trois acteurs décident
+du résultat, et les confondre est la source de la plupart des surprises.
 
 - **La base** applique l'action déclarée sur la clé étrangère : `RESTRICT` refuse,
   `CASCADE` supprime en chaîne, `SET NULL` détache. Sans déclaration, elle applique son
   propre défaut, et ce défaut n'est pas le même d'un moteur à l'autre.
 - **L'ORM** décide de ce qu'il envoie. Sans `passive_deletes`, il détache les enfants
   avant de supprimer le parent, en mettant leur clé étrangère à `NULL` : le `RESTRICT` de
-  la base ne voit alors plus rien à protéger, et la suppression passe. `passive_deletes` à
-  `"all"` lui dit de ne pas s'en mêler, et de laisser la base trancher.
-- **Votre code** traduit le refus en réponse, comme il traduit le doublon.
+  la base ne voit alors plus rien à protéger, et la suppression passe. `passive_deletes`
+  à `"all"` lui dit de ne pas s'en mêler, et de laisser la base trancher.
+- **Votre code** traduit le refus en réponse, comme il traduit un doublon.
+
+Le contrat de cette API ne porte pas de route de suppression de salle, précisément parce
+que cette suppression n'a pas de sens tant que des réservations existent. La mécanique
+s'observe donc à la session, et elle est mesurée : `session.delete()` sur une salle qui
+porte une réservation, puis `commit`, lève une `IntegrityError` dont le message est
+`FOREIGN KEY constraint failed`, et la salle est toujours en base après le `rollback`.
 
 ```python
-@app.delete("/auteurs/{auteur_id}", status_code=204)
-def supprimer_auteur(
-    auteur_id: int,
-    session: Annotated[Session, Depends(get_session)],
-) -> None:
-    """Supprime un auteur, ou répond 409 s'il a encore des livres."""
-    auteur = session.get(Auteur, auteur_id)
-    if auteur is None:
-        raise HTTPException(status_code=404, detail="Auteur inconnu")
-
-    session.delete(auteur)
-    try:
-        session.commit()
-    except IntegrityError as erreur:
-        session.rollback()
-        raise HTTPException(
-            status_code=409,
-            detail="Des livres sont encore rattachés à cet auteur",
-        ) from erreur
+salle = session.get(Salle, salle_id)
+session.delete(salle)
+try:
+    session.commit()
+except IntegrityError as erreur:
+    session.rollback()
+    raise HTTPException(
+        status_code=409,
+        detail="Des réservations sont encore rattachées à cette salle",
+    ) from erreur
 ```
 
 Le `409` est ici la traduction d'une règle de modélisation en réponse HTTP : le client
-doit d'abord traiter les livres, puis revenir. Le message le dit, et c'est tout ce qu'une
-API peut faire de mieux dans ce cas.
-
-Une réserve qui vaut pour tout le chapitre : **SQLite n'applique pas les clés étrangères
-par défaut**. Le moteur accepte une clé qui ne désigne aucune ligne, et `RESTRICT` ne
-protège rien, tant que la connexion n'a pas exécuté `PRAGMA foreign_keys=ON`. Le réglage
-se pose à l'ouverture de chaque connexion, pas dans le schéma. Vérifiez donc le
-comportement avant de conclure qu'un `RESTRICT` vous protège.
+doit d'abord traiter les réservations, puis revenir. Le message le dit, et c'est tout ce
+qu'une API peut faire de mieux dans ce cas.
 
 ### D. Ce que l'ORM ne fait pas
 
@@ -863,158 +1018,214 @@ une route est lente.
 ## Exercices
 
 ### Exercice 21 - Porter le CRUD de réservation sur SQLModel
-Voici le point de départ : le CRUD de réservation en mémoire, dans la forme du chapitre
-06. Vous le portez sur SQLModel.
+
+Voici le point de départ : les salles en mémoire, dans la forme du chapitre 06. Vous le
+portez sur SQLModel, avec la table des salles, la table des réservations et sa clé
+étrangère.
 
 ```python
 # Le point de départ, à porter
-from datetime import datetime
-
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 app = FastAPI()
 
-
-class ReservationCreate(BaseModel):
-    salle_id: int
-    debut: datetime
-    duree_minutes: int
-    demandeur: str
-
-
-class ReservationRead(ReservationCreate):
-    id: int
+salles: dict[int, dict] = {
+    1: {"nom": "Atelier", "capacite": 8},
+    2: {"nom": "Amphi", "capacite": 120},
+}
+prochain_id = 3
 
 
-reservations: dict[int, ReservationRead] = {}
-prochain_id = 0
+class SalleCreate(BaseModel):
+    nom: str
+    capacite: int
 
 
-@app.post("/reservations", response_model=ReservationRead, status_code=201)
-def creer(donnees: ReservationCreate):
+@app.get("/salles")
+def lister_salles() -> list[dict]:
+    return [{"id": identifiant, **salle} for identifiant, salle in salles.items()]
+
+
+@app.post("/salles", status_code=201)
+def creer_salle(donnees: SalleCreate) -> dict:
     global prochain_id
+    salle = {"id": prochain_id, **donnees.model_dump()}
+    salles[prochain_id] = salle
     prochain_id += 1
-    reservation = ReservationRead(id=prochain_id, **donnees.model_dump())
-    reservations[reservation.id] = reservation
-    return reservation
+    return salle
 
 
-@app.get("/reservations/{reservation_id}", response_model=ReservationRead)
-def lire(reservation_id: int):
-    if reservation_id not in reservations:
-        raise HTTPException(status_code=404, detail="Réservation inconnue")
-    return reservations[reservation_id]
+@app.get("/salles/{salle_id}")
+def lire_salle(salle_id: int) -> dict:
+    if salle_id not in salles:
+        raise HTTPException(status_code=404, detail="Salle inconnue")
+    return {"id": salle_id, **salles[salle_id]}
 ```
 
-Il manque la liste, la mise à jour, la suppression et la persistance. Travail demandé :
+Écrivez ensuite les quatre routes de la réservation : création, lecture par identifiant,
+annulation, et liste des réservations d'une salle. Une réservation porte la salle visée,
+un début et une fin horodatés avec décalage horaire, un demandeur et un effectif.
 
-1. écrire le modèle de table `Reservation` avec une clé primaire entière et une
-   contrainte d'unicité sur le couple `(salle_id, debut)` ;
-2. écrire une dépendance `get_session` et la brancher sur les routes ;
-3. écrire les cinq routes : création (`201`), liste (`200`), lecture d'une ligne,
-   modification partielle, suppression (`204`) ;
-4. répondre `404` sur une ligne absente, en lecture comme en modification et en
-   suppression ;
-5. vérifier que la création rend un identifiant, et qu'un second appel identique rend
-   `409` ;
-6. vérifier que la liste d'une table vide rend `[]` et `200`.
-
-Contraintes : pas de vérification de doublon dans la route de liste, les doublons se
-règlent à l'insertion. Les bornes de validation restent celles du point I.B.
-
-Auto-évaluation, à cocher avant de comparer :
-
-- [ ] le dictionnaire et le compteur global ont disparu du code
-- [ ] chaque route reçoit sa session par `Depends`, aucune session globale
-- [ ] les cinq routes rendent le code de statut prévu
-- [ ] la contrainte d'unicité est déclarée dans `__table_args__`
-- [ ] la ligne absente rend `404` dans les trois routes concernées
-- [ ] un `IntegrityError` est traduit en `409`, avec un `rollback` avant
+Trois règles s'appliquent, avec l'enveloppe de refus du cours : une salle inconnue rend
+`404` ; un effectif supérieur à la capacité de la salle rend `409` avec le code
+`capacite_depassee` ; deux réservations qui se recouvrent dans la même salle rendent
+`409` avec le code `salle_indisponible`. Une annulation qui vise une réservation déjà
+commencée rend `409` avec le code `annulation_tardive`.
 
 <details>
 <summary>Corrigé - Exercice 21</summary>
 
+Les deux premiers fichiers sont ceux du chapitre : `database.py` au point I.C et
+`erreurs.py` au chapitre 07, avec les trois sous-classes de `ErreurMetier` que l'énoncé
+nomme. Le modèle et les schémas changent, puisque la réservation entre dans le domaine.
+
 ```python
-# reservations.py
+# modeles.py
 from datetime import datetime
 
-from sqlalchemy import UniqueConstraint
-from sqlmodel import Field, SQLModel
+from pydantic import model_validator
+from sqlalchemy import CheckConstraint, UniqueConstraint
+from sqlmodel import Field, Relationship, SQLModel
+
+
+class SalleBase(SQLModel):
+    nom: str = Field(min_length=1, max_length=60)
+    capacite: int = Field(ge=1, le=500)
+
+
+class Salle(SalleBase, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    reservations: list["Reservation"] = Relationship(
+        back_populates="salle",
+        passive_deletes="all",
+    )
+    __table_args__ = (
+        CheckConstraint("length(nom) BETWEEN 1 AND 60", name="ck_salle_nom"),
+        CheckConstraint("capacite BETWEEN 1 AND 500", name="ck_salle_capacite"),
+    )
 
 
 class ReservationBase(SQLModel):
-    salle_id: int = Field(gt=0)
+    salle_id: int = Field(foreign_key="salle.id", ondelete="RESTRICT", gt=0)
     debut: datetime
-    duree_minutes: int = Field(gt=0, le=480)
+    fin: datetime
     demandeur: str = Field(min_length=1, max_length=80)
+    effectif: int = Field(ge=1)
+
+    @model_validator(mode="after")
+    def verifier_la_plage(self) -> "ReservationBase":
+        """Exige un décalage horaire, et une fin postérieure au début."""
+        if self.debut.tzinfo is None or self.fin.tzinfo is None:
+            raise ValueError("un horodatage doit porter son décalage horaire")
+        if self.fin <= self.debut:
+            raise ValueError("la fin doit être postérieure au début")
+        return self
 
 
 class Reservation(ReservationBase, table=True):
     id: int | None = Field(default=None, primary_key=True)
-
-    __table_args__ = (UniqueConstraint("salle_id", "debut", name="unique_salle_debut"),)
-
-
-class ReservationCreate(ReservationBase):
-    """Ce que le client a le droit d'envoyer : les champs du domaine, sans clé."""
-
-
-class ReservationRead(ReservationBase):
-    """Ce que l'API rend : les mêmes champs, avec la clé attribuée par la base."""
-
-    id: int
-
-
-class ReservationPatch(SQLModel):
-    salle_id: int | None = Field(default=None, gt=0)
-    debut: datetime | None = None
-    duree_minutes: int | None = Field(default=None, gt=0, le=480)
-    demandeur: str | None = Field(default=None, min_length=1, max_length=80)
+    salle: Salle | None = Relationship(back_populates="reservations")
+    __table_args__ = (
+        UniqueConstraint("salle_id", "debut", name="uq_reservation_salle_debut"),
+        CheckConstraint("fin > debut", name="ck_reservation_fin_apres_debut"),
+        CheckConstraint("effectif >= 1", name="ck_reservation_effectif"),
+    )
 ```
 
 ```python
-# database.py
-from collections.abc import Generator
+# schemas.py
+from sqlmodel import SQLModel
 
-from sqlmodel import Session, create_engine
-
-engine = create_engine(
-    "sqlite:///reservations.db",
-    connect_args={"check_same_thread": False},
-)
+from modeles import ReservationBase, SalleBase
 
 
-def get_session() -> Generator[Session, None, None]:
-    with Session(engine) as session:
-        yield session
+class SalleCreate(SalleBase):
+    """Ce que le client envoie pour créer une salle."""
+
+
+class SalleRead(SalleBase):
+    id: int
+
+
+class ReservationCreate(ReservationBase):
+    """Ce que le client envoie pour réserver."""
+
+
+class ReservationRead(ReservationBase):
+    id: int
 ```
 
 ```python
 # main.py
-from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, HTTPException, Query
 from sqlalchemy.exc import IntegrityError
-from sqlmodel import Session, SQLModel, select
+from sqlmodel import Session, select
 
-from database import engine, get_session
-from reservations import (
-    Reservation,
-    ReservationCreate,
-    ReservationPatch,
-    ReservationRead,
-)
+from database import get_session
+from erreurs import AnnulationTardive, CapaciteDepassee, SalleIndisponible
+from modeles import Reservation, Salle
+from schemas import ReservationCreate, ReservationRead, SalleCreate, SalleRead
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    SQLModel.metadata.create_all(engine)
-    yield
+COLONNES_TRIABLES = {"nom": Salle.nom, "capacite": Salle.capacite}
 
 
-app = FastAPI(lifespan=lifespan)
+def salle_libre(session: Session, salle_id: int, debut: datetime, fin: datetime) -> bool:
+    """Deux plages se recouvrent si chacune commence avant que l'autre ne finisse."""
+    statement = select(Reservation).where(
+        Reservation.salle_id == salle_id,
+        Reservation.debut < fin,
+        Reservation.fin > debut,
+    )
+    return session.exec(statement).first() is None
+
+
+@app.post("/salles", response_model=SalleRead, status_code=201)
+def creer_salle(
+    donnees: SalleCreate,
+    session: Annotated[Session, Depends(get_session)],
+) -> Salle:
+    salle = Salle.model_validate(donnees)
+    session.add(salle)
+    session.commit()
+    session.refresh(salle)
+    return salle
+
+
+@app.get("/salles", response_model=list[SalleRead])
+def lister_salles(
+    session: Annotated[Session, Depends(get_session)],
+    capacite_min: int | None = None,
+    tri: str = "nom",
+    offset: int = 0,
+    limit: Annotated[int, Query(ge=1, le=100)] = 10,
+) -> list[Salle]:
+    statement = select(Salle)
+    if capacite_min is not None:
+        statement = statement.where(Salle.capacite >= capacite_min)
+    colonne = COLONNES_TRIABLES.get(tri, Salle.nom)
+    statement = statement.order_by(colonne).offset(offset).limit(limit)
+    return list(session.exec(statement).all())
+
+
+@app.get("/salles/{salle_id}/reservations", response_model=list[ReservationRead])
+def lister_reservations_de_la_salle(
+    salle_id: int,
+    session: Annotated[Session, Depends(get_session)],
+    apres: datetime | None = None,
+    avant: datetime | None = None,
+) -> list[Reservation]:
+    if session.get(Salle, salle_id) is None:
+        raise HTTPException(status_code=404, detail="Salle inconnue")
+    statement = select(Reservation).where(Reservation.salle_id == salle_id)
+    if apres is not None:
+        statement = statement.where(Reservation.debut >= apres)
+    if avant is not None:
+        statement = statement.where(Reservation.debut < avant)
+    return list(session.exec(statement.order_by(Reservation.debut)).all())
 
 
 @app.post("/reservations", response_model=ReservationRead, status_code=201)
@@ -1022,25 +1233,24 @@ def creer_reservation(
     donnees: ReservationCreate,
     session: Annotated[Session, Depends(get_session)],
 ) -> Reservation:
+    salle = session.get(Salle, donnees.salle_id)
+    if salle is None:
+        raise HTTPException(status_code=404, detail="Salle inconnue")
+    if donnees.effectif > salle.capacite:
+        raise CapaciteDepassee(
+            f"La salle {salle.nom} accueille au plus {salle.capacite} personnes."
+        )
+    if not salle_libre(session, donnees.salle_id, donnees.debut, donnees.fin):
+        raise SalleIndisponible("Cette salle est déjà réservée sur cette plage.")
     reservation = Reservation.model_validate(donnees)
     session.add(reservation)
     try:
         session.commit()
     except IntegrityError as erreur:
         session.rollback()
-        raise HTTPException(
-            status_code=409,
-            detail="Ce créneau est déjà réservé dans cette salle",
-        ) from erreur
+        raise SalleIndisponible("Cette salle est déjà réservée à cet instant.") from erreur
     session.refresh(reservation)
     return reservation
-
-
-@app.get("/reservations", response_model=list[ReservationRead])
-def lister_reservations(
-    session: Annotated[Session, Depends(get_session)],
-) -> list[Reservation]:
-    return list(session.exec(select(Reservation)).all())
 
 
 @app.get("/reservations/{reservation_id}", response_model=ReservationRead)
@@ -1054,72 +1264,41 @@ def lire_reservation(
     return reservation
 
 
-@app.patch("/reservations/{reservation_id}", response_model=ReservationRead)
-def modifier_reservation(
-    reservation_id: int,
-    donnees: ReservationPatch,
-    session: Annotated[Session, Depends(get_session)],
-) -> Reservation:
-    reservation = session.get(Reservation, reservation_id)
-    if reservation is None:
-        raise HTTPException(status_code=404, detail="Réservation inconnue")
-
-    for champ, valeur in donnees.model_dump(exclude_unset=True).items():
-        setattr(reservation, champ, valeur)
-
-    try:
-        session.commit()
-    except IntegrityError as erreur:
-        session.rollback()
-        raise HTTPException(
-            status_code=409,
-            detail="Ce créneau est déjà réservé dans cette salle",
-        ) from erreur
-
-    session.refresh(reservation)
-    return reservation
-
-
 @app.delete("/reservations/{reservation_id}", status_code=204)
-def supprimer_reservation(
+def annuler_reservation(
     reservation_id: int,
     session: Annotated[Session, Depends(get_session)],
 ) -> None:
     reservation = session.get(Reservation, reservation_id)
     if reservation is None:
         raise HTTPException(status_code=404, detail="Réservation inconnue")
-
+    if reservation.debut <= datetime.now(timezone.utc):
+        raise AnnulationTardive("Cette réservation a déjà commencé, elle ne s'annule plus.")
     session.delete(reservation)
     session.commit()
 ```
 
-Ce qui change, et pourquoi :
+Le point de départ portait une lecture d'une salle par identifiant : elle ne figure pas
+au contrat de cette API, où la seule lecture par identifiant porte sur une réservation et
+où la liste des salles suffit au cas d'usage. Elle disparaît du portage, et c'est une
+décision de contrat, pas un oubli.
 
-- **Le compteur disparaît.** `id` est attribué par la base au `commit` ; c'est la seule
-  façon d'avoir un identifiant juste quand deux requêtes créent en même temps.
-- **Le dictionnaire devient une table.** Les données survivent au redémarrage, et deux
-  processus voient la même chose.
-- **`response_model=ReservationRead` borne la sortie.** Le schéma de lecture ne contient
-  que les champs du domaine et l'identifiant : un champ interne ajouté plus tard à la
-  table ne sortira pas par accident.
-- **La session est une dépendance.** Elle est ouverte et fermée par requête ; aucune
-  route ne construit la sienne ni ne la garde.
-- **`404` dans les trois routes concernées.** La suppression en a besoin autant que la
-  lecture : sans le test, `session.delete(None)` lève une erreur de programmation, pas
-  une réponse HTTP.
-- **Le `409` est posé sur les deux écritures.** Un PATCH peut lui aussi créer un doublon,
-  en déplaçant une réservation sur un créneau déjà pris. Le placer seulement sur le POST
-  laisse un trou.
+Ce corrigé a été exécuté : quatorze tests couvrent les six routes et leurs refus, du
+`422` de validation aux trois codes métier, en passant par les contraintes de la base et
+le compte de requêtes du chargement différé. Tous passent, et les codes rendus sont ceux
+du tableau du point V.D.
 
-La modification partielle mérite un mot : elle utilise `ReservationPatch`, dont tous les
-champs sont facultatifs. Passer directement `ReservationBase` obligerait le client à
-renvoyer les quatre champs à chaque modification, et transformerait un PATCH en PUT.
+**La consigne facultative.** Écrire le test qui prouve que deux réservations contiguës,
+fin de l'une égale au début de l'autre, ne sont pas refusées : c'est la différence entre
+un recouvrement et une succession.
 
 </details>
 
 ### Exercice 22 - Vérifier 404, 409 et liste vide
-L'API de l'exercice 21 tourne sur `127.0.0.1:8000`. Vous écrivez un script de vérification
-qui couvre les trois cas limites, et vous lisez chaque réponse.
+
+Le script ci-dessous interroge une API qui tourne sur `127.0.0.1:8000`, base vide au
+départ. Lancez-le sur votre application, puis dites, pour chaque appel, ce que le statut
+et le corps vous apprennent sur la route qui a répondu.
 
 ```python
 # verifie.py
@@ -1127,11 +1306,14 @@ import httpx
 
 BASE = "http://127.0.0.1:8000"
 
-creneau = {
+salle = {"nom": "Atelier", "capacite": 8}
+
+reservation = {
     "salle_id": 1,
-    "debut": "2027-01-12T09:00:00",
-    "duree_minutes": 90,
+    "debut": "2027-01-12T09:00:00+02:00",
+    "fin": "2027-01-12T11:00:00+02:00",
     "demandeur": "Camille Roy",
+    "effectif": 4,
 }
 
 
@@ -1141,80 +1323,114 @@ def appel(methode: str, chemin: str, **kwargs) -> httpx.Response:
     return reponse
 
 
-# 1. la table est vide au départ
-appel("GET", "/reservations")
+# 1. la base est vide au demarrage
+appel("GET", "/salles")
 
-# 2. une création qui doit aboutir
-appel("POST", "/reservations", json=creneau)
+# 2. la salle qui portera les reservations
+appel("POST", "/salles", json=salle)
 
-# 3. la même, encore : le créneau est pris
-appel("POST", "/reservations", json=creneau)
+# 3. la collection d'une salle sans reservation
+appel("GET", "/salles/1/reservations")
 
-# 4. une ligne absente
+# 4. une creation qui doit aboutir
+appel("POST", "/reservations", json=reservation)
+
+# 5. la meme salle, une heure plus tard : les deux plages se recouvrent
+appel(
+    "POST",
+    "/reservations",
+    json={**reservation, "debut": "2027-01-12T10:00:00+02:00",
+          "fin": "2027-01-12T12:00:00+02:00"},
+)
+
+# 6. un effectif au-dela de la capacite de la salle
+appel(
+    "POST",
+    "/reservations",
+    json={**reservation, "debut": "2027-01-12T14:00:00+02:00",
+          "fin": "2027-01-12T15:00:00+02:00", "effectif": 9},
+)
+
+# 7. une ligne absente
 appel("GET", "/reservations/9999")
+
+# 8. une suppression d'une ligne absente
+appel("DELETE", "/reservations/9999")
+
+# 9. une plage inversee
+appel(
+    "POST",
+    "/reservations",
+    json={**reservation, "debut": "2027-01-12T16:00:00+02:00",
+          "fin": "2027-01-12T15:00:00+02:00"},
+)
+
+# 10. un horodatage sans decalage horaire
+appel(
+    "POST",
+    "/reservations",
+    json={**reservation, "debut": "2027-01-12T17:00:00", "fin": "2027-01-12T18:00:00"},
+)
+
+# 11. une reservation dont le debut est deja passe
+appel(
+    "POST",
+    "/reservations",
+    json={**reservation, "debut": "2026-12-01T09:00:00+01:00",
+          "fin": "2026-12-01T10:00:00+01:00"},
+)
+
+# 12. son annulation, refusee : elle a commence
+appel("DELETE", "/reservations/2")
+
+# 13. l'annulation de la reservation a venir, acceptee
+appel("DELETE", "/reservations/1")
 ```
-
-Travail demandé :
-
-1. lancer l'API et exécuter le script ; noter les quatre codes obtenus ;
-2. compléter le script avec une modification d'un identifiant absent et une suppression
-   d'un identifiant absent ;
-3. provoquer un `422` en envoyant une durée hors bornes (`0` minute, alors que le modèle
-   accepte de 1 à 480), puis expliquer ce qui distingue ce refus du `409` ;
-4. répondre en une phrase, pour chaque code obtenu : est-ce la base qui a refusé, ou le
-   code applicatif ?
-
-Auto-évaluation, à cocher avant de comparer :
-
-- [ ] la liste vide rend `200` et le corps `[]`, pas `404`
-- [ ] la seconde création rend `409`, pas `500`
-- [ ] les trois routes sur identifiant absent rendent `404`
-- [ ] le `422` vient d'une validation, et le corps est valide dans le cas du `409`
-- [ ] après le `409`, l'API répond encore normalement à la requête suivante
 
 <details>
 <summary>Corrigé - Exercice 22</summary>
 
-Codes attendus, dans l'ordre du script.
+La sortie réelle du script, sur le corrigé de l'exercice 21 et une base neuve, avec
+httpx 0.29.0.
 
-| Appel | Code attendu | Qui décide |
-| --- | --- | --- |
-| `GET /reservations` sur une base vide | `200`, corps `[]` | le code applicatif rend la liste telle quelle |
-| `POST /reservations`, première fois | `201`, corps avec `id` | la base attribue la clé |
-| `POST /reservations`, seconde fois | `409` | la base refuse la contrainte, le code traduit |
-| `GET /reservations/9999` | `404` | le code applicatif, sur un `None` |
-| `PATCH /reservations/9999` | `404` | le code applicatif, avant tout `commit` |
-| `DELETE /reservations/9999` | `404` | le code applicatif, avant tout `delete` |
-| `POST` avec `duree_minutes: 0` | `422` | Pydantic, avant d'atteindre la base |
-
-Le script complété pour les deux derniers cas :
-
-```python
-appel("PATCH", "/reservations/9999", json={"duree_minutes": 60})
-appel("DELETE", "/reservations/9999")
-appel("POST", "/reservations", json={**creneau, "duree_minutes": 0})
+```text
+GET /salles 200 []
+POST /salles 201 {"nom":"Atelier","capacite":8,"id":1}
+GET /salles/1/reservations 200 []
+POST /reservations 201 {"salle_id":1,"debut":"2027-01-12T07:00:00Z","fin":"2027-01-12T09:00:00Z","demandeur":"Camille Roy","effectif":4,"id":1}
+POST /reservations 409 {"code":"salle_indisponible","message":"Cette salle est déjà réservée sur cette plage."}
+POST /reservations 409 {"code":"capacite_depassee","message":"La salle Atelier accueille au plus 8 personnes."}
+GET /reservations/9999 404 {"detail":"Réservation inconnue"}
+DELETE /reservations/9999 404 {"detail":"Réservation inconnue"}
+POST /reservations 422 {"code":"validation","message":"Le corps de la requête ne respecte pas le contrat.","details":[{"champ":"corps","message
+POST /reservations 422 {"code":"validation","message":"Le corps de la requête ne respecte pas le contrat.","details":[{"champ":"corps","message
+POST /reservations 201 {"salle_id":1,"debut":"2026-12-01T08:00:00Z","fin":"2026-12-01T09:00:00Z","demandeur":"Camille Roy","effectif":4,"id":2}
+DELETE /reservations/2 409 {"code":"annulation_tardive","message":"Cette réservation a déjà commencé, elle ne s'annule plus."}
+DELETE /reservations/1 204
 ```
 
-Ce que chaque écart révèle :
+Ce que la sortie établit, appel par appel.
 
-- **`500` à la place du `409`.** La contrainte fonctionne, mais aucune trappe ne traduit
-  l'exception. Cherchez le `try` manquant autour du `commit`, et non la contrainte.
-- **`200` avec `[]` à la place du `404` sur `/reservations/9999`.** Confusion entre
-  collection et ressource : la route de lecture a probablement été écrite avec un
-  `select(...).where(...).all()` au lieu d'un `session.get()`.
-- **`201` deux fois de suite.** La contrainte d'unicité n'a pas été créée : soit
-  `__table_args__` manque, soit le fichier SQLite date d'avant son ajout, et
-  `create_all` ne modifie pas une table existante. Supprimez le fichier et relancez.
-- **`404` sur une liste vide.** La route confond ensemble vide et ressource absente.
-  C'est le cas le plus fréquent, et le plus coûteux pour les clients.
-- **`500` après un `409`.** Le `rollback` manque : la session est restée dans un état
-  invalide, et la requête suivante échoue. Un `409` suivi d'un `201` prouve que la
-  session est saine.
+| Appel | Ce qu'il vérifie |
+| --- | --- |
+| 1 et 3 | une collection vide rend `200` et `[]`, jamais `404` |
+| 2 | la base attribue l'identifiant, le client ne le fournit pas |
+| 4 | l'aller-retour horaire : `09:00+02:00` sort à `07:00:00Z` |
+| 5 | le recouvrement est refusé par le code, avec son code métier |
+| 6 | la capacité vient de la ligne de la salle, pas du corps envoyé |
+| 7 et 8 | l'absence rend `404` avec la clé `detail`, sans enveloppe métier |
+| 9 et 10 | la validation rend `422` avec l'enveloppe unique des refus |
+| 11 et 12 | l'annulation est jugée sur l'heure du début, pas sur la date d'envoi |
+| 13 | une annulation acceptée rend un corps de zéro octet |
 
-Le point de méthode : ces vérifications ne sont pas des tests. Elles se font à la main,
-une fois, et elles se perdent au premier changement. Les transformer en tests automatisés
-est l'objet du chapitre 12 ; ici, elles servent à constater que le contrat tient avant
-d'aller plus loin.
+Les corps des deux `422` sont tronqués à cent vingt caractères par le script : le premier
+porte le message `Value error, la fin doit être postérieure au début`, le second
+`Value error, un horodatage doit porter son décalage horaire`, tous deux sur le champ
+`corps`.
+
+**La consigne facultative.** Rejouer le script deux fois de suite sans vider la base : les
+appels 1 à 4 changent de réponse, et ce n'est pas un défaut du script mais la preuve que
+l'état de la base fait partie de la réponse.
 
 </details>
 

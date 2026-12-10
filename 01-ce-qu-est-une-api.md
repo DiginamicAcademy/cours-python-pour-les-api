@@ -165,7 +165,7 @@ demande sans modifier.
 ### B. Ressource et représentation
 
 Une **ressource** est une chose nommée par une adresse : un livre, un client,
-une facture, une liste de créneaux. Elle existe indépendamment de la façon dont
+une facture, une liste de réservations. Elle existe indépendamment de la façon dont
 on la demande.
 
 Une **représentation** est le document qui décrit cette ressource à un instant
