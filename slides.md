@@ -16,6 +16,7 @@ style: |
   strong { color: inherit; font-weight: 700; }
   table { font-size: 0.85em; }
   section img { max-height: 360px; }
+  section pre { font-size: 0.9em; }
   section tr, section td { background-color: transparent !important; }
   section th { background-color: #272133 !important; font-weight: bolder; }
   th { color: #8393f0; }
