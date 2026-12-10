@@ -169,7 +169,33 @@ version plus récente refuse les horodatages sans décalage, celle-ci les accept
 en silence ; le socle les porte avec décalage, et le code ne dépend donc plus
 de la version installée.
 
-### C. Ce qu'on ne crée pas
+Ce fichier s'engendre plutôt qu'il ne s'écrit de mémoire :
+
+```bash
+python -m pip freeze > requirements.txt
+```
+
+`freeze` liste tout ce que l'environnement contient, dépendances transitives
+comprises. La sortie se relit ensuite : on retire ce qui n'est pas un besoin de
+l'application, on épingle ce qui doit l'être. Recopié à la main, le fichier
+oublie une dépendance, et le projet ne s'installe plus sur une autre machine.
+
+### C. L'interpréteur et le dossier de travail
+
+Deux réglages décident si le projet démarre, et aucun ne se voit dans le code.
+
+L'interpréteur d'abord : l'éditeur doit pointer celui du `.venv`, pas celui du
+système. Sinon `from fastapi import FastAPI` échoue alors que l'installation a
+réussi, et le message d'erreur parle d'un module absent, pas d'un mauvais
+interpréteur.
+
+Le dossier de travail ensuite : il doit être la racine du projet, celle qui
+contient `app/`. C'est lui qui décide de la résolution des imports absolus. Un
+serveur lancé depuis `app/` au lieu de la racine rend
+`ModuleNotFoundError: No module named 'app'`, alors que la commande est
+correcte.
+
+### D. Ce qu'on ne crée pas
 
 Une arborescence grossit par imitation : un projet vu ailleurs a six dossiers,
 donc on en crée six. Le critère est ailleurs.
