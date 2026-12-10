@@ -47,23 +47,23 @@ from fastapi import FastAPI, HTTPException
 app = FastAPI()
 
 CATALOGUE = {
-    1: {"id": 1, "modele": "Route", "taille": "M", "prix_jour": 18.0},
-    2: {"id": 2, "modele": "VTT", "taille": "L", "prix_jour": 22.0},
-    12: {"id": 12, "modele": "Ville", "taille": "S", "prix_jour": 12.5},
+    1: {"id": 1, "nom": "Atlantique", "capacite": 12},
+    2: {"id": 2, "nom": "Boréale", "capacite": 6},
+    12: {"id": 12, "nom": "Cascade", "capacite": 30},
 }
 
 
-@app.get("/velos/{velo_id}")
-def lire_velo(velo_id: int) -> dict:
-    if velo_id not in CATALOGUE:
-        raise HTTPException(status_code=404, detail="Vélo inconnu")
-    return CATALOGUE[velo_id]
+@app.get("/salles/{salle_id}")
+def lire_salle(salle_id: int) -> dict:
+    if salle_id not in CATALOGUE:
+        raise HTTPException(status_code=404, detail="Salle inconnue")
+    return CATALOGUE[salle_id]
 ```
 
 Une adresse à variable se lit ainsi : le nom entre accolades devient un
 paramètre de la fonction, qui doit porter exactement le même nom, et l'annotation
 `int` se charge de la conversion. Mais tout ne se convertit pas : un appel à
-`/velos/abc` est refusé avant même d'atteindre la fonction, et le refus est
+`/salles/abc` est refusé avant même d'atteindre la fonction, et le refus est
 explicite :
 
 ```json
@@ -71,7 +71,7 @@ explicite :
   "detail": [
     {
       "type": "int_parsing",
-      "loc": ["path", "velo_id"],
+      "loc": ["path", "salle_id"],
       "msg": "Input should be a valid integer, unable to parse string as an integer",
       "input": "abc"
     }
@@ -95,19 +95,19 @@ pourraient répondre à la même adresse se départagent par l'ordre de déclara
 le premier motif inscrit gagnant.
 
 ```python
-@app.get("/velos/economiques")
-def velos_economiques() -> list[dict]:
-    return [velo for velo in CATALOGUE.values() if velo["prix_jour"] <= 20.0]
+@app.get("/salles/grandes")
+def salles_grandes() -> list[dict]:
+    return [salle for salle in CATALOGUE.values() if salle["capacite"] >= 12]
 
 
-@app.get("/velos/{velo_id}")
-def lire_velo(velo_id: int) -> dict:
+@app.get("/salles/{salle_id}")
+def lire_salle(salle_id: int) -> dict:
     ...
 ```
 
-Déclarée dans cet ordre, `/velos/economiques` répond par la première route.
-Inversez les deux blocs et l'adresse tombe dans `lire_velo` : le segment
-`economiques` est lu comme un identifiant, la conversion en entier échoue, et
+Déclarée dans cet ordre, `/salles/grandes` répond par la première route.
+Inversez les deux blocs et l'adresse tombe dans `lire_salle` : le segment
+`grandes` est lu comme un identifiant, la conversion en entier échoue, et
 l'appelant reçoit une 422. Le motif à variable ne "sait" pas qu'une adresse
 fixe existe plus bas.
 
@@ -132,16 +132,16 @@ paramètre de requête, sauf s'il s'agit d'un modèle Pydantic, qui vient du cor
 (section III).
 
 ```python
-@app.get("/velos")
-def lister_velos(taille: str | None = None, page: int = 1) -> dict:
-    return {"taille": taille, "page": page}
+@app.get("/salles")
+def lister_salles(capacite_min: int | None = None, page: int = 1) -> dict:
+    return {"capacite_min": capacite_min, "page": page}
 ```
 
 Trois appels, trois situations :
 
-- `/velos` : aucun paramètre fourni, `taille` vaut `None` et `page` vaut `1` ;
-- `/velos?taille=M` : `taille` vaut `"M"`, `page` garde sa valeur par défaut ;
-- `/velos?taille=M&page=3` : les deux sont fournis, séparés par `&`.
+- `/salles` : aucun paramètre fourni, `capacite_min` vaut `None` et `page` vaut `1` ;
+- `/salles?capacite_min=10` : `capacite_min` vaut `10`, `page` garde sa valeur par défaut ;
+- `/salles?capacite_min=10&page=3` : les deux sont fournis, séparés par `&`.
 
 Les valeurs arrivent sous forme de texte, parce qu'elles font partie de
 l'adresse. L'annotation s'occupe de la conversion, comme pour le chemin.
@@ -153,35 +153,35 @@ emplacement dans l'adresse qui décide, c'est sa valeur par défaut : sans défa
 il est obligatoire.
 
 ```python
-@app.get("/velos")
-def lister_velos(taille: str, page: int = 1) -> dict:
-    return {"taille": taille, "page": page}
+@app.get("/salles")
+def lister_salles(capacite_min: int, page: int = 1) -> dict:
+    return {"capacite_min": capacite_min, "page": page}
 ```
 
-Ici `taille` n'a pas de défaut : l'appeler sans elle rend une 422, et la
+Ici `capacite_min` n'a pas de défaut : l'appeler sans elle rend une 422, et la
 fonction n'est pas exécutée. Pour rendre un paramètre facultatif, écrivez
-`taille: str | None = None` : le type accepte l'absence et le défaut la produit.
+`capacite_min: int | None = None` : le type accepte l'absence et le défaut la produit.
 
 ### C. Les valeurs booléennes
 
 Un booléen dans une adresse n'a pas de forme unique, alors FastAPI en accepte
-plusieurs. `?disponible=1`, `true`, `True`, `on` et `yes` donnent `True` ;
+plusieurs. `?notifier=1`, `true`, `True`, `on` et `yes` donnent `True` ;
 `0`, `false`, `off` et `no` donnent `False`. Les majuscules et les minuscules
-sont acceptées indifféremment. Une valeur vide (`?disponible=`) ou non reconnue
-(`?disponible=peut-etre`) rend une 422.
+sont acceptées indifféremment. Une valeur vide (`?notifier=`) ou non reconnue
+(`?notifier=peut-etre`) rend une 422.
 
 ### D. Chemin ou requête : la question à se poser
 
 | Ce que l'information désigne | Où elle va | Exemple |
 | --- | --- | --- |
-| une chose unique, désignée par son identité | le chemin | `/velos/12` |
-| un critère de sélection sur une collection | la requête | `/velos?taille=M&page=3` |
-| une fiche à créer ou à remplacer | le corps | `POST /velos` |
+| une chose unique, désignée par son identité | le chemin | `/salles/12` |
+| un critère de sélection sur une collection | la requête | `/salles?capacite_min=10&page=3` |
+| une fiche à créer ou à remplacer | le corps | `POST /salles` |
 
 Le test qui tranche : si je retire ce segment de l'adresse, est-ce que je
-désigne encore la même chose ? Retirer `/12` de `/velos/12` ne désigne plus un
-vélo, c'est un identifiant. Retirer `?taille=M` laisse la collection des vélos
-intacte, seulement plus large, c'est un filtre.
+désigne encore la même chose ? Retirer `/12` de `/salles/12` ne désigne plus une
+salle, c'est un identifiant. Retirer `?capacite_min=10` laisse la collection des
+salles intacte, seulement plus large, c'est un filtre.
 
 <a id="04-iii-corps-de-requête"></a>
 
@@ -204,24 +204,23 @@ documente pas et les intermédiaires réseau peuvent le perdre. On ne le fait pa
 from pydantic import BaseModel
 
 
-class VeloCreate(BaseModel):
-    modele: str
-    taille: str
-    prix_jour: float
+class SalleCreate(BaseModel):
+    nom: str
+    capacite: int
 
 
-@app.post("/velos")
-def creer_velo(velo: VeloCreate) -> VeloCreate:
-    return velo
+@app.post("/salles")
+def creer_salle(salle: SalleCreate) -> SalleCreate:
+    return salle
 ```
 
-La fonction ne reçoit pas un dictionnaire, elle reçoit un objet `VeloCreate`
-déjà rempli et validé : `velo.modele` existe, c'est une chaîne, et votre éditeur
+La fonction ne reçoit pas un dictionnaire, elle reçoit un objet `SalleCreate`
+déjà rempli et validé : `salle.nom` existe, c'est une chaîne, et votre éditeur
 le sait.
 
 Une règle suffit pour lire le modèle : un attribut qui porte une valeur par
 défaut est facultatif, les autres sont obligatoires. Le corps reçu doit donc
-contenir `modele`, `taille` et `prix_jour`. S'il en manque un, ou si un type ne
+contenir `nom` et `capacite`. S'il en manque un, ou si un type ne
 convient pas, la réponse est une 422 qui indique précisément où et sur quoi la
 validation a échoué, et la fonction n'est pas appelée.
 
@@ -232,15 +231,15 @@ réponse ne sont pas traités ici.
 ### C. Les trois emplacements dans une même route
 
 ```python
-@app.put("/velos/{velo_id}")
-def remplacer_velo(velo_id: int, velo: VeloCreate, notifier: bool = False) -> dict:
-    return {"velo_id": velo_id, "velo": velo, "notifier": notifier}
+@app.put("/salles/{salle_id}")
+def remplacer_salle(salle_id: int, salle: SalleCreate, notifier: bool = False) -> dict:
+    return {"salle_id": salle_id, "salle": salle, "notifier": notifier}
 ```
 
-FastAPI répartit tout seul : `velo_id` porte le nom d'un paramètre du chemin, il
-vient de l'adresse ; `velo` est un modèle Pydantic, il vient du corps ;
+FastAPI répartit tout seul : `salle_id` porte le nom d'un paramètre du chemin, il
+vient de l'adresse ; `salle` est un modèle Pydantic, il vient du corps ;
 `notifier` n'est ni l'un ni l'autre, il devient un paramètre de requête. Un
-appel à `PUT /velos/12?notifier=true` avec un corps JSON renseigne les trois.
+appel à `PUT /salles/12?notifier=true` avec un corps JSON renseigne les trois.
 
 C'est la règle de lecture à garder : **le nom et le type de chaque paramètre
 décident de son origine**. Aucune déclaration supplémentaire n'est nécessaire,
@@ -262,16 +261,16 @@ from typing import Annotated
 from fastapi import Path, Query
 
 
-@app.get("/velos/{velo_id}")
-def lire_velo(
-    velo_id: Annotated[int, Path(ge=1, le=999, description="Identifiant du vélo")],
+@app.get("/salles/{salle_id}")
+def lire_salle(
+    salle_id: Annotated[int, Path(ge=1, le=999, description="Identifiant de la salle")],
 ) -> dict:
     ...
 
 
-@app.get("/velos")
-def lister_velos(
-    taille: str | None = None,
+@app.get("/salles")
+def lister_salles(
+    capacite_min: int | None = None,
     page: Annotated[int, Query(ge=1, le=100)] = 1,
 ) -> dict:
     ...
@@ -283,15 +282,15 @@ qui refuse, avant l'appel.
 
 Cette forme, dite `Annotated`, est celle que recommande la documentation actuelle
 de FastAPI. Les exemples plus anciens, y compris ceux qui circulent dans les
-supports, écrivent `velo_id: int = Path(ge=1)` : cela fonctionne encore, mais
+supports, écrivent `salle_id: int = Path(ge=1)` : cela fonctionne encore, mais
 `Annotated` est la forme à retenir pour du code neuf.
 
 ### B. Sur un texte
 
 ```python
-@app.get("/velos")
-def lister_velos(
-    taille: Annotated[str | None, Query(max_length=50)] = None,
+@app.get("/salles")
+def lister_salles(
+    nom: Annotated[str | None, Query(max_length=60)] = None,
 ) -> dict:
     ...
 ```
@@ -301,22 +300,21 @@ le paramètre demeure facultatif, mais s'il est fourni, il est borné.
 
 ### C. Un jeu fermé de valeurs
 
-Pour une taille de cadre, trois valeurs existent et aucune autre. Un type
-énuméré le dit mieux qu'une contrainte de longueur.
+Pour un tri de collection, deux critères existent et aucun autre : par le nom,
+ou par la capacité. Un type énuméré le dit mieux qu'une chaîne libre.
 
 ```python
 from enum import StrEnum
 
 
-class Taille(StrEnum):
-    S = "S"
-    M = "M"
-    L = "L"
+class Tri(StrEnum):
+    NOM = "nom"
+    CAPACITE = "capacite"
 
 
-@app.get("/velos")
-def lister_velos(taille: Taille | None = None, page: int = 1) -> dict:
-    return {"taille": taille, "page": page}
+@app.get("/salles")
+def lister_salles(tri: Tri | None = None, page: int = 1) -> dict:
+    return {"tri": tri, "page": page}
 ```
 
 Un membre de `StrEnum` est une chaîne : la documentation sait annoncer un type
@@ -330,7 +328,7 @@ valeur hors du jeu rend une 422.
 - Elle est **publiée dans le schéma** : la borne et la description se retrouvent
   dans `/docs` comme dans `/openapi.json`, donc chez le client.
 - Elle **ne remplace pas une règle métier**. `ge=1` accepte l'identifiant 999
-  même si aucun vélo 999 n'existe : la contrainte vérifie la forme, pas
+  même si aucune salle 999 n'existe : la contrainte vérifie la forme, pas
   l'existence. C'est toute la distance entre ce que l'interface garantit et ce
   que le service doit tenir.
 
@@ -394,22 +392,22 @@ Voici les annotations qui alimentent réellement le document.
 from fastapi import FastAPI
 
 app = FastAPI(
-    title="Catalogue de vélos",
+    title="Catalogue des salles",
     description="API de démonstration du parcours Python pour les API.",
     version="0.1.0",
 )
 
 
 @app.get(
-    "/velos/{velo_id}",
-    tags=["Vélos"],
-    summary="Lire la fiche d'un vélo",
-    responses={404: {"description": "Aucun vélo ne porte cet identifiant"}},
+    "/salles/{salle_id}",
+    tags=["Salles"],
+    summary="Lire la fiche d'une salle",
+    responses={404: {"description": "Aucune salle ne porte cet identifiant"}},
 )
-def lire_velo(velo_id: int) -> dict:
-    """Renvoie un vélo du catalogue.
+def lire_salle(salle_id: int) -> dict:
+    """Renvoie une salle du catalogue.
 
-    L'identifiant est celui attribué à la mise en service du vélo.
+    L'identifiant est celui attribué à l'ouverture de la salle.
     """
     ...
 ```
@@ -458,19 +456,19 @@ domaine, l'équivalent des plans d'une application web classique.
 ### B. Un routeur par domaine
 
 ```python
-# app/routers/velos.py
+# app/routers/salles.py
 from fastapi import APIRouter
 
-router = APIRouter(prefix="/velos", tags=["Vélos"])
+router = APIRouter(prefix="/salles", tags=["Salles"])
 
 
 @router.get("/")
-def lister_velos(taille: str | None = None, page: int = 1) -> dict:
-    return {"taille": taille, "page": page}
+def lister_salles(capacite_min: int | None = None, page: int = 1) -> dict:
+    return {"capacite_min": capacite_min, "page": page}
 
 
-@router.get("/{velo_id}")
-def lire_velo(velo_id: int) -> dict:
+@router.get("/{salle_id}")
+def lire_salle(salle_id: int) -> dict:
     ...
 ```
 
@@ -478,9 +476,9 @@ Un `APIRouter` s'utilise comme une application : mêmes décorateurs, mêmes
 paramètres. Il accepte en plus des réglages communs, appliqués à toutes ses
 routes : `prefix`, `tags`, `responses`, `dependencies`.
 
-- `prefix` s'ajoute devant chaque chemin : le préfixe `/velos` et le chemin
-  `/{velo_id}` donnent l'adresse `/velos/{velo_id}`. L'adresse finale garde la
-  barre finale du chemin déclaré : `/` sous le préfixe donne `/velos/`.
+- `prefix` s'ajoute devant chaque chemin : le préfixe `/salles` et le chemin
+  `/{salle_id}` donnent l'adresse `/salles/{salle_id}`. L'adresse finale garde la
+  barre finale du chemin déclaré : `/` sous le préfixe donne `/salles/`.
 - `tags` évite de répéter l'étiquette sur chaque route.
 - La règle d'ordre de la section I.B vaut **à l'intérieur du routeur** : les
   chemins fixes s'écrivent avant les chemins à variable.
@@ -491,10 +489,10 @@ routes : `prefix`, `tags`, `responses`, `dependencies`.
 # app/main.py
 from fastapi import FastAPI
 
-from app.routers import velos
+from app.routers import salles
 
-app = FastAPI(title="Catalogue de vélos", version="0.1.0")
-app.include_router(velos.router)
+app = FastAPI(title="Catalogue des salles", version="0.1.0")
+app.include_router(salles.router)
 ```
 
 ```text
@@ -503,14 +501,14 @@ app/
 ├── main.py
 └── routers/
     ├── __init__.py
-    └── velos.py
+    └── salles.py
 ```
 
 Les `__init__.py` marquent le paquet. Depuis Python 3.3 ils ne sont plus
 obligatoires : les imports, relatifs compris, fonctionnent sans eux. On les garde
-par convention, et pour que les outils trouvent le paquet. Le serveur de
-développement se lance en visant le module qui contient l'objet `app` : ici,
-`app.main:app`, depuis le dossier qui contient `app/`.
+par convention, et pour que les outils trouvent le paquet. Le serveur local se
+lance en visant le module qui contient l'objet `app` : ici, `app.main:app`,
+depuis le dossier qui contient `app/`.
 
 Cette arborescence est un point de départ, pas un modèle complet. La séparation
 des schémas, des services et de la configuration, l'injection de dépendances,
@@ -521,46 +519,45 @@ les variables d'environnement et la base de données viennent après.
 ## Exercices
 
 ### Exercice 8 - Placer chaque information au bon endroit
-Le catalogue de vélos contient les trois fiches suivantes :
+Le catalogue des salles contient les trois fiches suivantes :
 
-| Identifiant | Modèle | Taille | Prix par jour |
-| --- | --- | --- | --- |
-| 1 | Route | M | 18,00 |
-| 2 | VTT | L | 22,00 |
-| 12 | Ville | S | 12,50 |
+| Identifiant | Nom | Capacité |
+| --- | --- | --- |
+| 1 | Atlantique | 12 |
+| 2 | Boréale | 6 |
+| 12 | Cascade | 30 |
 
 Quatre besoins sont exprimés :
 
-1. lire la fiche du vélo 12 ;
-2. lister les vélos d'une taille donnée, page 2 ;
-3. enregistrer un nouveau vélo, décrit par son modèle, sa taille et son prix par
-   jour ;
-4. lire la fiche du vélo 12 en signalant, si on le demande, s'il est disponible.
+1. lire la fiche de la salle 12 ;
+2. lister les salles d'une capacité minimale donnée, page 2 ;
+3. enregistrer une nouvelle salle, décrite par son nom et sa capacité ;
+4. lire la fiche de la salle 12 en indiquant, si on le demande, si elle atteint
+   une capacité minimale.
 
 Pour chacun, donnez la méthode, l'adresse complète, l'emplacement de chaque
 information (chemin, requête ou corps) et la signature Python de la fonction.
-Ajoutez les contraintes qui vous paraissent utiles sur la taille et sur la page,
-puis répondez à deux questions :
+Ajoutez les contraintes qui vous paraissent utiles sur la capacité minimale et
+sur la page, puis répondez à deux questions :
 
-- que rend un appel à `/velos/abc`, et pourquoi la fonction n'est-elle pas
+- que rend un appel à `/salles/abc`, et pourquoi la fonction n'est-elle pas
   appelée ?
 - pourquoi le besoin 4 ne se règle-t-il pas avec une adresse
-  `/velos/12/disponible` ?
+  `/salles/12/capacite-min` ?
 
 <details>
 <summary>Corrigé - Exercice 8</summary>
 
 | Besoin | Méthode et adresse | Chemin | Requête | Corps |
 | --- | --- | --- | --- | --- |
-| 1 | `GET /velos/12` | `velo_id` | aucune | aucun |
-| 2 | `GET /velos?taille=M&page=2` | aucun | `taille`, `page` | aucun |
-| 3 | `POST /velos` | aucun | aucun | modèle, taille, prix par jour |
-| 4 | `GET /velos/12?disponible=true` | `velo_id` | `disponible` | aucun |
+| 1 | `GET /salles/12` | `salle_id` | aucune | aucun |
+| 2 | `GET /salles?capacite_min=10&page=2` | aucun | `capacite_min`, `page` | aucun |
+| 3 | `POST /salles` | aucun | aucun | `nom`, `capacite` |
+| 4 | `GET /salles/12?capacite_min=20` | `salle_id` | `capacite_min` | aucun |
 
 Les signatures correspondantes :
 
 ```python
-from enum import StrEnum
 from typing import Annotated
 
 from fastapi import FastAPI, Query
@@ -569,33 +566,26 @@ from pydantic import BaseModel
 app = FastAPI()
 
 
-class Taille(StrEnum):
-    S = "S"
-    M = "M"
-    L = "L"
+class SalleCreate(BaseModel):
+    nom: str
+    capacite: int
 
 
-class VeloCreate(BaseModel):
-    modele: str
-    taille: Taille
-    prix_jour: float
+@app.get("/salles/{salle_id}")
+def lire_salle(salle_id: int, capacite_min: int | None = None) -> dict:
+    ...  # besoin 1 quand capacite_min est omis, besoin 4 quand il est fourni
 
 
-@app.get("/velos/{velo_id}")
-def lire_velo(velo_id: int, disponible: bool = False) -> dict:
-    ...  # besoin 1 quand disponible est omis, besoin 4 quand il est fourni
-
-
-@app.get("/velos")
-def lister_velos(
-    taille: Taille | None = None,
+@app.get("/salles")
+def lister_salles(
+    capacite_min: Annotated[int | None, Query(ge=1)] = None,
     page: Annotated[int, Query(ge=1)] = 1,
 ) -> list[dict]:
     ...  # besoin 2
 
 
-@app.post("/velos")
-def creer_velo(velo: VeloCreate) -> VeloCreate:
+@app.post("/salles")
+def creer_salle(salle: SalleCreate) -> SalleCreate:
     ...  # besoin 3
 ```
 
@@ -603,15 +593,16 @@ Le besoin 1 et le besoin 4 tiennent dans la même route : un paramètre de requ�
 facultatif suffit à couvrir les deux, et l'adresse reste celle de la ressource.
 Un seul besoin, une seule route.
 
-**`/velos/abc`** rend une 422 avec un corps qui cite `path`, `velo_id` et la
+**`/salles/abc`** rend une 422 avec un corps qui cite `path`, `salle_id` et la
 valeur reçue. La conversion en entier échoue dans le cadre, avant l'appel : la
 fonction n'a jamais de valeur à recevoir, elle n'est donc pas exécutée.
 
-**`/velos/12/disponible`** serait une adresse qui désigne une autre chose, comme
-si la disponibilité était une ressource à part entière. Elle l'est parfois, mais
-pas ici : la disponibilité est un attribut de la fiche, pas une chose qu'on
-consulte séparément. Une adresse de plus, c'est un contrat de plus à maintenir
-et un appel de plus à faire côté client pour afficher une seule fiche.
+**`/salles/12/capacite-min`** serait une adresse qui désigne une autre chose,
+comme si le seuil de capacité était une ressource à part entière. Il l'est
+parfois, mais pas ici : le seuil porte sur un attribut de la fiche, la capacité,
+et la comparaison se fait à la lecture, pas dans l'adresse. Une adresse de plus,
+c'est un contrat de plus à maintenir et un appel de plus à faire côté client
+pour afficher une seule fiche.
 
 </details>
 
@@ -620,12 +611,12 @@ Voici le contrat attendu de l'API du catalogue, écrit avant tout code.
 
 | Méthode | Adresse | Entrées | Réponse attendue |
 | --- | --- | --- | --- |
-| `GET` | `/velos` | `taille` facultatif, parmi `S`, `M`, `L` ; `page` entier, au moins 1, défaut 1 | la liste des vélos |
-| `GET` | `/velos/{velo_id}` | `velo_id` entier, au moins 1 | un vélo, ou une 404 |
-| `POST` | `/velos` | corps portant `modele`, `taille`, `prix_jour` | le vélo enregistré |
-| `GET` | `/velos/economiques` | aucune | les vélos à 20,00 par jour au plus |
+| `GET` | `/salles` | `capacite_min` facultatif, entier, au moins 1 ; `page` entier, au moins 1, défaut 1 | la liste des salles |
+| `GET` | `/salles/{salle_id}` | `salle_id` entier, au moins 1 | une salle, ou une 404 |
+| `POST` | `/salles` | corps portant `nom`, `capacite` | la salle enregistrée |
+| `GET` | `/salles/grandes` | aucune | les salles de 12 places et plus |
 
-1. Écrivez les quatre routes correspondantes, dans un routeur `velos` monté par
+1. Écrivez les quatre routes correspondantes, dans un routeur `salles` monté par
    `app/main.py`. N'ajoutez aucune annotation de documentation pour l'instant.
 2. Lancez l'application et ouvrez `/openapi.json`.
 3. Pour chaque ligne du contrat, retrouvez l'information dans le schéma : la clé
@@ -641,7 +632,7 @@ Auto-évaluation, à cocher au fur et à mesure :
 - [ ] les quatre adresses du contrat figurent dans `paths`, à la barre finale près
 - [ ] chaque paramètre annonce son type et ses bornes dans le schéma
 - [ ] le corps attendu est décrit par un modèle nommé
-- [ ] `/velos/economiques` répond sans être capturée par `/velos/{velo_id}`
+- [ ] `/salles/grandes` répond sans être capturée par `/salles/{salle_id}`
 - [ ] chaque route porte un résumé écrit à la main et une étiquette
 - [ ] aucune adresse du contrat ne manque, aucune adresse en trop ne subsiste
 
@@ -651,54 +642,45 @@ Auto-évaluation, à cocher au fur et à mesure :
 **1. Le code, sans annotation de documentation.**
 
 ```python
-# app/routers/velos.py
-from enum import StrEnum
-
+# app/routers/salles.py
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-router = APIRouter(prefix="/velos")
+router = APIRouter(prefix="/salles")
 
 
-class Taille(StrEnum):
-    S = "S"
-    M = "M"
-    L = "L"
-
-
-class VeloCreate(BaseModel):
-    modele: str
-    taille: Taille
-    prix_jour: float
+class SalleCreate(BaseModel):
+    nom: str
+    capacite: int
 
 
 CATALOGUE = {
-    1: {"id": 1, "modele": "Route", "taille": "M", "prix_jour": 18.0},
-    2: {"id": 2, "modele": "VTT", "taille": "L", "prix_jour": 22.0},
-    12: {"id": 12, "modele": "Ville", "taille": "S", "prix_jour": 12.5},
+    1: {"id": 1, "nom": "Atlantique", "capacite": 12},
+    2: {"id": 2, "nom": "Boréale", "capacite": 6},
+    12: {"id": 12, "nom": "Cascade", "capacite": 30},
 }
 
 
-@router.get("/economiques")
-def velos_economiques() -> list[dict]:
-    return [velo for velo in CATALOGUE.values() if velo["prix_jour"] <= 20.0]
+@router.get("/grandes")
+def salles_grandes() -> list[dict]:
+    return [salle for salle in CATALOGUE.values() if salle["capacite"] >= 12]
 
 
 @router.get("/")
-def lister_velos(taille: Taille | None = None, page: int = 1) -> list[dict]:
+def lister_salles(capacite_min: int | None = None, page: int = 1) -> list[dict]:
     return list(CATALOGUE.values())
 
 
-@router.get("/{velo_id}")
-def lire_velo(velo_id: int) -> dict:
-    if velo_id not in CATALOGUE:
-        raise HTTPException(status_code=404, detail="Vélo inconnu")
-    return CATALOGUE[velo_id]
+@router.get("/{salle_id}")
+def lire_salle(salle_id: int) -> dict:
+    if salle_id not in CATALOGUE:
+        raise HTTPException(status_code=404, detail="Salle inconnue")
+    return CATALOGUE[salle_id]
 
 
 @router.post("/")
-def creer_velo(velo: VeloCreate) -> VeloCreate:
-    return velo
+def creer_salle(salle: SalleCreate) -> SalleCreate:
+    return salle
 ```
 
 **2 et 3. Ce que le schéma montre, et ce qu'il ne montre pas.**
@@ -709,7 +691,7 @@ les réponses. Le squelette est toujours celui-ci :
 
 ```text
 paths
-└── "/velos/{velo_id}"
+└── "/salles/{salle_id}"
     └── "get"
         ├── "parameters"   : nom, emplacement (path, query), type, bornes
         ├── "requestBody"  : le modèle attendu, par référence
@@ -720,94 +702,87 @@ Après l'étape 1, le schéma est complet mais muet. Les écarts à relever, dan
 l'ordre où on les rencontre :
 
 - **`summary`** automatique : chaque opération en porte un, fabriqué par FastAPI
-  à partir du nom de la fonction (`Lister Velos`, `Lire Velo`). Ce n'est pas un
+  à partir du nom de la fonction (`Lister Salles`, `Lire Salle`). Ce n'est pas un
   résumé, c'est le nom de votre fonction rendu au client. Le résumé qui sert se
   écrit à la main.
-- **`/velos` et `/velos/`** ne sont pas la même clé. Le contrat demande `/velos` ;
-  le routeur, avec un préfixe `/velos` et un chemin `/`, produit `/velos/`. Le
-  schéma affiche l'adresse réellement déclarée, pas celle qu'on croit avoir
-  écrite.
-- **les filtres ne sont pas appliqués.** `lister_velos` accepte `taille` et
-  `page`, et rend tout le catalogue. Le schéma décrit les paramètres, il ne dit
-  rien de leur usage : c'est l'écart qu'aucun schéma ne révèle.
-- **`taille`** est documenté comme une énumération de `S`, `M`, `L` grâce à
-  `Taille`, mais **`page` n'a aucune borne** : `page: int` sans contrainte est
-  documenté comme un simple entier, alors que le contrat demande au moins 1.
-- **`velo_id`** n'a pas de borne non plus : le contrat veut au moins 1.
-- **`/velos/economiques`** est correctement placé avant `/{velo_id}` ; le
-  déplacer après la route à variable la ferait disparaître du comportement, tout
-  en restant dans `paths`. Le schéma ne détecterait pas l'erreur.
+- **`/salles` et `/salles/`** ne sont pas la même clé. Le contrat demande
+  `/salles` ; le routeur, avec un préfixe `/salles` et un chemin `/`, produit
+  `/salles/`. Le schéma affiche l'adresse réellement déclarée, pas celle qu'on
+  croit avoir écrite.
+- **les filtres ne sont pas appliqués.** `lister_salles` accepte `capacite_min`
+  et `page`, et rend tout le catalogue. Le schéma décrit les paramètres, il ne
+  dit rien de leur usage : c'est l'écart qu'aucun schéma ne révèle.
+- **`capacite_min` n'a aucune borne** : `capacite_min: int | None` sans
+  contrainte est documenté comme un simple entier, alors que le contrat demande
+  au moins 1. **`page`** non plus : `page: int` sans contrainte, pour la même
+  exigence non tenue.
+- **`salle_id`** n'a pas de borne : le contrat veut au moins 1.
+- **`/salles/grandes`** est correctement placé avant `/{salle_id}` ; le déplacer
+  après la route à variable la ferait disparaître du comportement, tout en
+  restant dans `paths`. Le schéma ne détecterait pas l'erreur.
 - **la 404** n'apparaît pas dans `responses` : elle est rendue par le code, mais
   elle n'est pas annoncée au client.
 - **le corps** de `POST` est bien décrit, par référence à un modèle de
-  `components.schemas` construit à partir de `VeloCreate`.
+  `components.schemas` construit à partir de `SalleCreate`.
 
 **4. Le code corrigé.**
 
 ```python
-from enum import StrEnum
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Path, Query
 from pydantic import BaseModel
 
-router = APIRouter(prefix="/velos", tags=["Vélos"])
+router = APIRouter(prefix="/salles", tags=["Salles"])
 
 
-class Taille(StrEnum):
-    S = "S"
-    M = "M"
-    L = "L"
-
-
-class VeloCreate(BaseModel):
-    modele: str
-    taille: Taille
-    prix_jour: float
+class SalleCreate(BaseModel):
+    nom: str
+    capacite: int
 
 
 # CATALOGUE est inchangé, c'est celui de l'étape 1.
 
 
-@router.get("/economiques", summary="Lister les vélos économiques")
-def velos_economiques() -> list[dict]:
-    return [velo for velo in CATALOGUE.values() if velo["prix_jour"] <= 20.0]
+@router.get("/grandes", summary="Lister les salles de 12 places et plus")
+def salles_grandes() -> list[dict]:
+    return [salle for salle in CATALOGUE.values() if salle["capacite"] >= 12]
 
 
 @router.get("/", summary="Lister le catalogue")
-def lister_velos(
-    taille: Taille | None = None,
+def lister_salles(
+    capacite_min: Annotated[int | None, Query(ge=1, description="Capacité minimale")] = None,
     page: Annotated[int, Query(ge=1, description="Page demandée, au moins 1")] = 1,
 ) -> list[dict]:
-    velos = list(CATALOGUE.values())
-    if taille is not None:
-        velos = [velo for velo in velos if velo["taille"] == taille]
-    return velos
+    salles = list(CATALOGUE.values())
+    if capacite_min is not None:
+        salles = [salle for salle in salles if salle["capacite"] >= capacite_min]
+    return salles
 
 
 @router.get(
-    "/{velo_id}",
-    summary="Lire la fiche d'un vélo",
-    responses={404: {"description": "Aucun vélo ne porte cet identifiant"}},
+    "/{salle_id}",
+    summary="Lire la fiche d'une salle",
+    responses={404: {"description": "Aucune salle ne porte cet identifiant"}},
 )
-def lire_velo(
-    velo_id: Annotated[int, Path(ge=1, description="Identifiant du vélo")],
+def lire_salle(
+    salle_id: Annotated[int, Path(ge=1, description="Identifiant de la salle")],
 ) -> dict:
-    """Renvoie un vélo du catalogue."""
-    if velo_id not in CATALOGUE:
-        raise HTTPException(status_code=404, detail="Vélo inconnu")
-    return CATALOGUE[velo_id]
+    """Renvoie une salle du catalogue."""
+    if salle_id not in CATALOGUE:
+        raise HTTPException(status_code=404, detail="Salle inconnue")
+    return CATALOGUE[salle_id]
 
 
-@router.post("/", summary="Enregistrer un vélo")
-def creer_velo(velo: VeloCreate) -> VeloCreate:
-    return velo
+@router.post("/", summary="Enregistrer une salle")
+def creer_salle(salle: SalleCreate) -> SalleCreate:
+    return salle
 ```
 
 `page` reste déclarée et non utilisée : la pagination n'est pas au programme de
 cet exercice. L'écart est assumé, et le schéma ne le montre toujours pas.
 
-Reste la barre finale. La route de collection rend `/velos/`, parce que le
+Reste la barre finale. La route de collection rend `/salles/`, parce que le
 préfixe est commun aux quatre routes. Ici, c'est **le contrat qui s'amende** :
 un préfixe partagé vaut mieux qu'une adresse exacte au caractère près. L'arbitrage
 inverse se défend aussi, à condition d'être pris une fois. Ce qui ne se négocie
