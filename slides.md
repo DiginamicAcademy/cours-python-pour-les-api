@@ -17,7 +17,8 @@ style: |
   table { font-size: 0.85em; }
   section img { max-height: 360px; }
   section pre { font-size: 0.9em; }
-  section footer { font-size: 0.68em; color: #c8c4d0; left: 70px; right: 70px; bottom: 32px; border-top: 1px solid #3a3542; padding-top: 6px; }
+  section footer { font-size: 0.68em; color: #c8c4d0; left: 200px; right: 70px; bottom: 26px; border-top: 1px solid #3a3542; padding-top: 6px; }
+  section::before { content: ""; position: absolute; left: 26px; bottom: 14px; width: 150px; height: 26px; background: url(assets/Logo-diginamic-color-blk.png) no-repeat left center / contain; }
   section tr, section td { background-color: transparent !important; }
   section th { background-color: #272133 !important; font-weight: bolder; }
   th { color: #8393f0; }
@@ -51,14 +52,12 @@ footer: "![height:20px](assets/Logo-diginamic-color-blk.png)"
 <!-- _header: "" -->
 <!-- _paginate: false -->
 
-<!-- _footer: "**API** : interface de programmation : ce qu'un programme expose a un autre, sous contrat." -->
 # Python pour les API
 
 ## Du contrat d'interface à l'API qui tourne en local
 
 ---
 
-<!-- _footer: "**API** : interface de programmation : ce qu'un programme expose a un autre, sous contrat." -->
 ## Une API, un fil conducteur
 
 Le module travaille sur **une seule API**, celle de la réservation de salles, et ne la remplace jamais.
@@ -70,7 +69,6 @@ Le module travaille sur **une seule API**, celle de la réservation de salles, e
 
 ---
 
-<!-- _footer: "**HTTP** : protocole requete et reponse sans etat, ou une methode dit l'intention." -->
 ## Ce que couvre ce module
 
 - **Lire un échange HTTP** : méthode, adresse, statut, corps, et ce que chacun engage.
@@ -80,7 +78,6 @@ Le module travaille sur **une seule API**, celle de la réservation de salles, e
 
 ---
 
-<!-- _footer: "**REST** : style d'architecture : ressources nommees, methodes, aucun etat garde cote serveur." -->
 ## Le programme du module
 
 | # | Chapitre |
@@ -140,6 +137,7 @@ Ces quatre contraintes expliquent la suite : codes de statut, contrat documenté
 
 ---
 
+<!-- _footer: "**API** : interface de programmation : ce qu'un programme expose à un autre, sous contrat." -->
 ## IV. Trois niveaux sous le même mot
 
 | Niveau | Qui appelle qui | Ce qui circule | Ce qui peut échouer |
@@ -165,7 +163,7 @@ Un site se juge à l'oeil, une API se juge à son contrat.
 
 ---
 
-<!-- _footer: "**JSON** : format texte a six types de valeur, celui que l'API echange." -->
+<!-- _footer: "**JSON** : format texte à six types de valeur, celui que l'API échange." -->
 ## VI. Quatre mots, et ce que le client ignore
 
 ![Le client sait ce qu'il demande et ce qu'il reçoit ; le serveur seul sait comment il a trouvé la ressource](assets/deck/ch01-quatre-mots.svg)
@@ -188,7 +186,7 @@ Un site se juge à l'oeil, une API se juge à son contrat.
 
 ---
 
-<!-- _footer: "**HTTP** : protocole requete et reponse sans etat, ou une methode dit l'intention." -->
+<!-- _footer: "**HTTP** : protocole requête et réponse sans état, où une méthode dit l'intention." -->
 ## VIII. Trois familles d'API web
 
 | Famille | Principe | Où on la rencontre |
@@ -228,7 +226,6 @@ Ce qui n'est pas vérifié est supposé, et une supposition ne se transmet pas �
 <!-- header: "02 - HTTP et REST pour les API" -->
 <!-- _header: "" -->
 
-<!-- _footer: "**REST** : style d'architecture : ressources nommees, methodes, aucun etat garde cote serveur." -->
 # 02 - HTTP et REST pour les API
 
 ## I. Ce qu'une requête demande, ce qu'une réponse engage
@@ -267,7 +264,6 @@ Accept: application/json
 
 ---
 
-<!-- _footer: "**JSON** : format texte a six types de valeur, celui que l'API echange." -->
 ## IV. La réponse
 
 ```http
@@ -476,6 +472,7 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 
 ---
 
+<!-- _footer: "**REST** : style d'architecture : ressources nommées, méthodes, aucun état gardé côté serveur." -->
 ## XXI. REST est un style, pas un protocole
 
 - Un style d'architecture décrit par Roy Fielding, ni norme ni certification.
@@ -594,7 +591,6 @@ C'est cette propriété qui rend l'idempotence exploitable.
 <!-- header: "03 - JSON et première API avec FastAPI" -->
 <!-- _header: "" -->
 
-<!-- _footer: "**FastAPI** : cadre d'API web pour Python, bati sur Starlette et Pydantic." -->
 # 03 - JSON et première API avec FastAPI
 
 ## I. Un format strict, un cadre qui documente
@@ -705,7 +701,7 @@ json.dumps({"quand": datetime.now()})
 
 ---
 
-<!-- _footer: "**Pydantic** : bibliotheque qui valide et serialise a partir des annotations de type." -->
+<!-- _footer: "**Pydantic** : bibliothèque qui valide et sérialise à partir des annotations de type." -->
 ## X. Deux bibliothèques, un cadre
 
 ![Starlette traite les requêtes, Pydantic valide les données, FastAPI câble les deux et produit le schéma](assets/deck/ch03-anatomie.svg)
@@ -716,7 +712,7 @@ json.dumps({"quand": datetime.now()})
 
 ---
 
-<!-- _footer: "**FastAPI** : cadre d'API web pour Python, bati sur Starlette et Pydantic." -->
+<!-- _footer: "**FastAPI** : cadre d'API web pour Python, bâti sur Starlette et Pydantic." -->
 ## XI. Trois lignes, et une application existe
 
 `main.py`
@@ -808,7 +804,7 @@ L'annotation `int` convertit `"42"` en `42`, et refuse le reste sans appeler la 
 
 ---
 
-<!-- _footer: "**Swagger** : nom courant de la page de documentation interactive publiee par FastAPI." -->
+<!-- _footer: "**Swagger** : nom courant de la page de documentation interactive publiée par FastAPI." -->
 ## XVII. Pourquoi ces trois adresses existent
 
 ![Les décorateurs et les annotations engendrent openapi.json, que deux pages lisent](assets/deck/ch03-doc.svg)
@@ -954,7 +950,6 @@ Le chemin désigne, la requête raffine, le corps transporte.
 
 ---
 
-<!-- _footer: "**Pydantic** : bibliotheque qui valide et serialise a partir des annotations de type." -->
 ## IV. Une route qui reçoit les trois
 
 ```python
@@ -1923,7 +1918,6 @@ $ python essai_phrases.py
 <!-- header: "06 - Construire un CRUD et choisir les codes HTTP" -->
 <!-- _header: "" -->
 
-<!-- _footer: "**CRUD** : les quatre operations de base : creer, lire, modifier, supprimer." -->
 # 06 - Construire un CRUD et choisir les codes HTTP
 
 ## I. Qui écrit quel code
@@ -1937,7 +1931,7 @@ Exercices 12 à 14.
 
 ---
 
-<!-- _footer: "**CRUD** : les quatre operations de base : creer, lire, modifier, supprimer." -->
+<!-- _footer: "**CRUD** : les quatre opérations de base : créer, lire, modifier, supprimer." -->
 ## II. Quatre intentions, et parfois moins
 
 | Intention | Route | Succès |
@@ -2522,7 +2516,7 @@ Exercices 17 et 18.
 
 ---
 
-<!-- _footer: "**SQLModel** : bibliotheque qui reunit modele Pydantic et table SQLAlchemy." -->
+<!-- _footer: "**SQLModel** : bibliothèque qui réunit modèle Pydantic et table SQLAlchemy." -->
 ## II. Pourquoi un schéma
 
 - Une API garde ses données : elle décide ce qu'elle range avant d'écrire du code.
@@ -2532,7 +2526,6 @@ Exercices 17 et 18.
 
 ---
 
-<!-- _footer: "**SQLModel** : bibliotheque qui reunit modele Pydantic et table SQLAlchemy." -->
 ## III. Le schéma d'une médiathèque
 
 ```text
@@ -2633,7 +2626,7 @@ Une contrainte posée trop tôt coûte une migration ; posée trop tard, elle co
 
 ---
 
-<!-- _footer: "**PRAGMA** : instruction SQLite qui regle un comportement du moteur pour la connexion." -->
+<!-- _footer: "**PRAGMA** : instruction SQLite qui règle un comportement du moteur pour la connexion." -->
 ## X. La clé étrangère n'est tenue qu'après un réglage
 
 ![Le sort d'une insertion fautive selon que le PRAGMA a été posé ou non sur la connexion](assets/deck/ch08-fk-connexion.svg)
@@ -2777,7 +2770,6 @@ WHERE date_retour IS NULL OR date_retour != '2026-11-18';
 
 ---
 
-<!-- _footer: "**PRAGMA** : instruction SQLite qui regle un comportement du moteur pour la connexion." -->
 ## XXII. Un schéma déclaré n'est pas un schéma garanti
 
 - Le type n'est tenu qu'en table `STRICT`.
@@ -2836,7 +2828,6 @@ class Salle(SQLModel, table=True):
 
 ---
 
-<!-- _footer: "**SQLite** : moteur SQL sans serveur : la base est un fichier." -->
 ## III. Les deux rôles, en regard
 
 | | Modèle de données | Modèle de table |
@@ -2850,7 +2841,7 @@ class Salle(SQLModel, table=True):
 
 ---
 
-<!-- _footer: "**URL** : adresse d'une ressource : schema, hote, chemin, parametres." -->
+<!-- _footer: "**URL** : adresse d'une ressource : schéma, hôte, chemin, paramètres." -->
 ## IV. Pourquoi un moteur, et une session
 
 Le moteur dit où est la base et fabrique les connexions ; la session organise un travail sur cette base. On crée le premier une fois, on ouvre la seconde à chaque travail.
@@ -2866,7 +2857,6 @@ engine = create_engine("sqlite:///./mediatheque.db")
 
 ---
 
-<!-- _footer: "**URL** : adresse d'une ressource : schema, hote, chemin, parametres." -->
 ## V. Trois formes d'URL, trois cibles
 
 | URL | Ce que désigne |
@@ -3198,7 +3188,6 @@ Aucun des quatre ne se rattrape par du code applicatif : la base les tient à la
 
 ---
 
-<!-- _footer: "**ORM** : couche qui traduit les objets du code en lignes de table, et l'inverse." -->
 ## III. Le trajet d'une requête jusqu'à la base
 
 ![La dépendance ouvre la session, la route construit la requête, l'ORM et le moteur la traduisent en SQL, la base rend les lignes, la réponse est sérialisée et la session se referme](assets/deck/ch10-trajet-requete.svg)
@@ -3238,7 +3227,7 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 ---
 
-<!-- _footer: "**injection** : defaut ou une valeur fournie par l'appelant devient du code execute." -->
+<!-- _footer: "**injection** : défaut où une valeur fournie par l'appelant devient du code exécuté." -->
 ## V. L'intégration : la route reçoit une session
 
 ```python
@@ -3587,7 +3576,7 @@ Un fichier unique reste la bonne forme pour une API de trois routes : le seuil n
 
 ---
 
-<!-- _footer: "**pytest** : outil de test Python : il decouvre les fichiers test_*.py et execute leurs fonctions." -->
+<!-- _footer: "**pytest** : outil de test Python : il découvre les fichiers test_*.py et exécute leurs fonctions." -->
 ## IV. Le fichier qui décrit les dépendances
 
 ```text
