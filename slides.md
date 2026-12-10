@@ -61,19 +61,19 @@ footer: "![height:20px](assets/Logo-diginamic-color-blk.png)"
 
 Le module travaille sur **une seule API**, celle de la réservation de salles, et ne la remplace jamais.
 
-- **Deux ressources** : `salle` (nom de 1 à 60 caractères, capacité de 1 à 500) et `reservation` (salle, début, fin, demandeur, effectif, unicité du couple salle et début).
-- **Six routes**, sans préfixe : deux sur les salles, trois sur les réservations, une sur la relation.
-- **Quatre refus métier**, une enveloppe `code` et `message` : `salle_deja_connue`, `salle_indisponible`, `capacite_depassee`, `annulation_tardive`.
-- Chaque chapitre ajoute **une couche**, et le suivant suppose la précédente en place.
+- Deux ressources : `salle` (nom de 1 à 60 caractères, capacité de 1 à 500) et `reservation` (salle, début, fin, demandeur, effectif, unicité du couple salle et début).
+- Six routes, sans préfixe : deux sur les salles, trois sur les réservations, une sur la relation.
+- Quatre refus métier, une enveloppe `code` et `message` : `salle_deja_connue`, `salle_indisponible`, `capacite_depassee`, `annulation_tardive`.
+- Chaque chapitre ajoute une couche, et le suivant suppose la précédente en place.
 
 ---
 
 ## Ce que couvre ce module
 
-- **Lire un échange HTTP** : méthode, adresse, statut, corps, et ce que chacun engage.
-- **Écrire des routes FastAPI**, de la première route en mémoire au routeur assemblé.
-- **Déclarer un contrat avec Pydantic** : ce qui entre est validé, ce qui sort est filtré.
-- **Persister avec SQLModel** : modèle, session, requête, base SQLite, conteneur.
+- Lire un échange HTTP : méthode, adresse, statut, corps, et ce que chacun engage.
+- Écrire des routes FastAPI, de la première route en mémoire au routeur assemblé.
+- Déclarer un contrat avec Pydantic : ce qui entre est validé, ce qui sort est filtré.
+- Persister avec SQLModel : modèle, session, requête, base SQLite, conteneur.
 
 ---
 
@@ -107,7 +107,7 @@ Le module travaille sur **une seule API**, celle de la réservation de salles, e
 
 ## I. Une interface qui publie ce qu'elle cache
 
-Une **API** est la partie d'un logiciel qu'un autre logiciel a le droit d'utiliser.
+Une API est la partie d'un logiciel qu'un autre logiciel a le droit d'utiliser.
 
 | Ce qu'elle dit | Ce qu'elle cache |
 | --- | --- |
@@ -115,7 +115,7 @@ Une **API** est la partie d'un logiciel qu'un autre logiciel a le droit d'utilis
 | les paramètres qu'elles acceptent | comment elles sont traitées |
 | ce qu'elles rendent, et leurs échecs | ce qui se passe derrière |
 
-`sorted(notes)` : un itérable en entrée, une **nouvelle** liste en sortie, `TypeError` si les éléments ne se comparent pas.
+`sorted(notes)` : un itérable en entrée, une nouvelle liste en sortie, `TypeError` si les éléments ne se comparent pas.
 
 ---
 
@@ -127,7 +127,7 @@ Une **API** est la partie d'un logiciel qu'un autre logiciel a le droit d'utilis
 | --- | --- | --- |
 | `{"nom": "Atlantique", "capacite": 12}` | `{"id": 1, "nom": "Atlantique", "capacite": 12}` | `422` champ manquant, `409` nom déjà pris |
 
-- Le code appelant ne voit qu'une **signature** : derrière, tout peut changer.
+- Le code appelant ne voit qu'une signature : derrière, tout peut changer.
 - Ce qui n'est pas dans la signature peut changer ; le reste est un **engagement**.
 
 ---
@@ -262,13 +262,13 @@ Content-Type: application/json
 - `200` est le code de statut, `OK` sa phrase de raison.
 - `Content-Type` annonce le format du corps : ici du JSON.
 - Le corps porte la représentation de la ressource.
-- La phrase de raison est décorative : les clients lisent le code.
+- La phrase de raison est **décorative** : les clients lisent le code.
 
 ---
 
 ## IV. Ce que la réponse ne dit pas
 
-- Un `200` dit que la demande a été traitée ; pas que l'écriture est durable.
+- Un `200` dit que la demande a été traitée ; pas que l'écriture est **durable**.
 - Sans réponse, le client ignore si l'opération a eu lieu.
 - Rien dans le protocole ne répare une réponse perdue.
 - Le seul juge : l'état du serveur relu, pas l'absence d'erreur.
@@ -279,7 +279,7 @@ Content-Type: application/json
 
 ![Une adresse se lit de gauche à droite : protocole, hôte, chemin, paramètres, et une ancre qui ne part jamais](assets/deck/ch02-uri.svg)
 
-- Les paramètres après `?` ne sont pas hiérarchiques : leur ordre n'a pas de sens.
+- Les paramètres après `?` ne sont pas **hiérarchiques** : leur ordre n'a pas de sens.
 - Le fragment ne quitte pas le navigateur : ce qui le suit n'est jamais transmis.
 
 ---
@@ -339,7 +339,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 | un formulaire | `application/x-www-form-urlencoded` |
 | un fichier | `multipart/form-data` |
 
-- Sans `Content-Type`, le corps n'est qu'un tas d'octets.
+- Sans `Content-Type`, le corps n'est qu'un **tas d'octets**.
 
 ---
 
@@ -347,7 +347,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 - Un `GET` n'a pas de corps : les filtres vont dans la chaîne de requête.
 - Un `204` n'a pas de corps : y écrire un document est une contradiction.
-- Un corps absent et un corps vide ne se lisent pas de la même façon.
+- Un corps absent et un corps **vide** ne se lisent pas de la même façon.
 - Le corps se lit après le statut : un `422` en a un, un `204` non.
 
 ---
@@ -372,7 +372,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ![Sur un POST le serveur attribue l'identifiant et le rend dans Location ; sur un PUT le client impose l'adresse](assets/deck/ch02-post-put.svg)
 
-- Un `PUT` n'est pas une fusion : les champs absents du corps ne sont pas conservés.
+- Un `PUT` n'est pas une **fusion** : les champs absents du corps ne sont pas conservés.
 - Pour ne changer qu'un champ, c'est `PATCH`.
 
 ---
@@ -383,7 +383,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 - Rejouables sans vérification : `GET`, `PUT`, `DELETE`.
 - Un `POST` rejoué peut créer deux fois la même chose.
-- L'idempotence porte sur l'effet, pas sur la réponse : un second `DELETE` rend `404`.
+- L'idempotence porte sur l'**effet**, pas sur la réponse : un second `DELETE` rend `404`.
 
 ---
 
@@ -406,7 +406,7 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 ![Tout code se lit en deux temps : la classe dit qui doit agir, les deux chiffres suivants disent ce qui s'est passé](assets/deck/ch02-classes.svg)
 
 - `417` se traite sans connaître son nom : la classe suffit.
-- La frontière `4xx`/`5xx` dit qui doit agir, pas à quel point c'est grave.
+- La frontière `4xx`/`5xx` dit **qui doit agir**, pas à quel point c'est grave.
 - Un `500` pour un identifiant mal formé envoie l'exploitant chercher une panne absente.
 
 ---
@@ -420,7 +420,7 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 | `202` | accepté, traitement non terminé |
 | `204` | succès sans corps, après un `DELETE` |
 
-- Le code de succès accompagne l'intention de la route : il ne se choisit pas après coup.
+- Le code de succès accompagne l'intention de la route : il ne se choisit pas **après coup**.
 
 ---
 
@@ -451,7 +451,7 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 
 ## XIX. Ce qui vient du cadre, et ce qui vient de vous
 
-- `422` vient du cadre sur un corps invalide, `400` jamais : votre code le lève.
+- `422` vient du cadre sur un corps invalide, `400` **jamais** : votre code le lève.
 - Rendre `200` avec un échec dans le corps : le statut est l'information de la machine.
 - `404` pour une adresse inconnue et pour un identifiant absent ne dit pas la même chose.
 
@@ -528,7 +528,7 @@ Cette table se lit comme un contrat : connue pour une ressource, elle se devine 
 | Ce qu'il porte | ce que le service sait | qui appelle, et ce qu'il a déjà fait |
 | Qui le détient | tous les serveurs | un seul client, qui le renvoie |
 
-- Un protocole sans état simule une conversation : le client rappelle son identité.
+- Un protocole sans état **simule** une conversation : le client rappelle son identité.
 
 ---
 
@@ -546,7 +546,7 @@ def prochain_numero() -> int:
 
 - Un processus, un compteur : sur un poste, ce code marche.
 - Deux processus, deux compteurs ; après un redémarrage, il repart de zéro.
-- Ce qui doit survivre à une requête appartient à la base, ou au client.
+- Ce qui doit survivre à une requête appartient à **la base**, ou au client.
 
 ---
 
@@ -611,7 +611,7 @@ Une salle, une réservation, un document entier : toujours une composition de ce
 ![json.loads défait le texte, json.dumps le refait, et un tuple, un set ou un datetime ne revient pas intact](assets/deck/ch03-aller-retour.svg)
 
 - `json.loads` défait le texte, `json.dumps` le refait.
-- Ce qui sort de Python n'y revient pas forcément identique.
+- Ce qui sort de Python n'y revient **pas forcément identique**.
 
 ---
 
@@ -642,7 +642,7 @@ Python tolère ces trois écritures dans son propre code, JSON n'en tolère aucu
 - La RFC 8259 n'en définit que la syntaxe, pas la représentation mémoire.
 - Python choisit `int` ou `float` à la lecture, selon l'écriture.
 - En JavaScript, `0.1 + 0.2` vaut `0.30000000000000004`.
-- Pour de l'argent, on transporte des centimes entiers.
+- Pour de l'argent, on transporte des **centimes entiers**.
 
 ---
 
@@ -656,7 +656,7 @@ print(json.dumps({1: "x"}))                       # {"1": "x"}
 print(json.dumps({"titre": "Café"}))              # {"titre": "Caf\u00e9"}
 ```
 
-- Un `tuple` devient un tableau : la distinction ne survit pas au format.
+- Un `tuple` devient un tableau : la distinction **ne survit pas au format**.
 - Une clé qui n'est pas une chaîne est convertie en chaîne, sans avertissement.
 - Les accents sont échappés par défaut ; `ensure_ascii=False` les garde lisibles.
 
@@ -676,7 +676,7 @@ json.dumps({"quand": datetime.now()})
 - Un `set` et un `Decimal` n'ont pas davantage de représentation.
 - `default=str` évite l'exception : acceptable pour un journal, dangereux pour un contrat.
 
-> Ce qui n'est pas sérialisable se décide, il ne se contourne pas.
+> Ce qui n'est pas sérialisable **se décide**, il ne se contourne pas.
 
 ---
 
@@ -726,7 +726,7 @@ def lister_salles() -> list[dict]:
 ```
 
 - Le décorateur inscrit la fonction dans la table de routage, sur `GET` et `/salles`.
-- Le nom de la fonction ne sert pas au routage : il apparaît dans la documentation.
+- Le nom de la fonction **ne sert pas au routage** : il apparaît dans la documentation.
 - La valeur de retour est le corps de la réponse, sérialisée en JSON, statut 200.
 
 ---
@@ -771,7 +771,7 @@ def lire_salle(salle_id: int) -> dict[str, int]:
 
 ![Deux adresses, deux destins : la valeur convertible atteint la fonction, l'autre est refusée avant](assets/deck/ch03-parametre.svg)
 
-L'annotation `int` convertit `"42"` en `42`, et refuse le reste sans appeler la fonction.
+L'annotation `int` convertit `"42"` en `42`, et refuse le reste **sans appeler la fonction**.
 
 ---
 
@@ -779,7 +779,7 @@ L'annotation `int` convertit `"42"` en `42`, et refuse le reste sans appeler la 
 
 - Elle rend ce qu'elle a reçu : elle ne cherche encore rien dans `SALLES`.
 - C'est volontaire : cela prouve que le paramètre arrive, converti.
-- Le type `int` ne dit pas que l'identifiant existe : c'est le rôle du `404`.
+- Le type `int` ne dit pas que l'identifiant **existe** : c'est le rôle du `404`.
 
 ---
 
@@ -811,7 +811,7 @@ Un schéma faux ne casse pas l'application : il casse le client qui s'y fie.
 ![Enregistrer main.py suffit : uvicorn redémarre l'application, le serveur répond, la documentation se met à jour](assets/deck/ch03-cycle-dev.svg)
 
 - `--reload` redémarre l'application à chaque enregistrement, sans rien relancer.
-- Un seul processus, sur `127.0.0.1:8000` : de quoi voir répondre, pas de quoi servir.
+- Un seul processus, sur `127.0.0.1:8000` : de quoi voir répondre, **pas de quoi servir**.
 
 ---
 
@@ -827,7 +827,7 @@ python -m pip install "fastapi[standard]"
 
 - L'environnement virtuel isole les dépendances du projet de celles du système.
 - L'extra `standard` apporte Uvicorn et la commande `fastapi`.
-- Les guillemets autour de `"fastapi[standard]"` ne sont pas décoratifs.
+- Les guillemets autour de `"fastapi[standard]"` **ne sont pas décoratifs**.
 
 ---
 
@@ -945,7 +945,7 @@ def remplacer_salle(salle_id: int, salle: SalleCreate, notifier: bool = False) -
 
 - `salle_id` porte le nom du paramètre d'adresse : il vient du chemin.
 - `salle` est un modèle Pydantic : il vient du corps.
-- `notifier` n'est ni l'un ni l'autre : il devient paramètre de requête.
+- `notifier` n'est **ni l'un ni l'autre** : il devient paramètre de requête.
 
 ---
 
@@ -998,7 +998,7 @@ def lire_salle(salle_id: int) -> dict:
 | `false`, `0`, `no`, `off` | `False` |
 | une valeur vide ou inconnue | `422` |
 
-Une adresse n'a pas de type : la chaîne est convertie, ou refusée.
+Une adresse **n'a pas de type** : la chaîne est convertie, ou refusée.
 
 ---
 
@@ -1029,7 +1029,7 @@ def lister_salles(
     return {"capacite_min": capacite_min, "page": page}
 ```
 
-- `ge`, `gt`, `le`, `lt`, `max_length` sont vérifiés avant votre fonction.
+- `ge`, `gt`, `le`, `lt`, `max_length` sont vérifiés **avant votre fonction**.
 - Le refus sort en `422`, avec le chemin du champ fautif.
 
 ---
@@ -1042,7 +1042,7 @@ def lister_salles(
 - `capacite_min` sans valeur ne filtre pas.
 - Une valeur hors bornes rend `422` et non `400` : la forme est bonne, la valeur non.
 
-> Une borne écrite dans la déclaration est une ligne de contrat ; une borne vérifiée dans le corps est une ligne de code que quelqu'un oubliera.
+> Une borne écrite dans la déclaration est une **ligne de contrat** ; une borne vérifiée dans le corps est une ligne de code que quelqu'un oubliera.
 
 ---
 
@@ -1089,7 +1089,7 @@ def lister_salles(tri: Literal["nom", "capacite"] = "nom") -> dict:
 ![Le code produit un document unique que lisent /docs, /redoc et les générateurs de client](assets/deck/ch04-openapi.svg)
 
 - Le schéma est produit à partir des annotations : un type absent du code en est absent.
-- Un schéma juste se relit dans un diff ; une interface graphique ne se relit pas.
+- Un schéma juste **se relit dans un diff** ; une interface graphique ne se relit pas.
 
 ---
 
@@ -1142,7 +1142,7 @@ def lire_salle(salle_id: int) -> dict:
 | `responses={404: …}` | un refus que le cadre ne peut pas deviner |
 | `summary=`, `description=` | le nom et l'explication de la route |
 
-La documentation ne prouve pas le comportement : elle décrit ce que le cadre a compris de vos déclarations.
+La documentation **ne prouve pas le comportement** : elle décrit ce que le cadre a compris de vos déclarations.
 
 ---
 
@@ -1187,7 +1187,7 @@ app = FastAPI(title="Catalogue des salles", version="0.1.0")
 app.include_router(salles.router)
 ```
 
-- Un routeur déclaré et jamais monté n'existe pas, et aucune erreur ne le signale.
+- Un routeur déclaré et jamais monté n'existe pas, et **aucune erreur ne le signale**.
 - Les étiquettes ne changent rien à la réponse, seulement le classement.
 - `from app.routers import salles` est un import absolu, compté depuis la racine.
 
@@ -1504,7 +1504,7 @@ $ python essai_multiples.py
 | `langue: str = "fr"` | `"fr"` | la clé peut manquer |
 | `second_courriel: str \| None` | rien | la clé doit être là, `null` accepté |
 
-Un `| None` seul décrit la nullabilité, pas l'absence.
+Un `| None` seul décrit la nullabilité, **pas l'absence**.
 
 ---
 
@@ -1544,14 +1544,14 @@ $ python essai_defauts.py
 courriel='a@example.org' langue='fr' telephone=None second_courriel=None
 ```
 
-- Sans défaut, un champ reste obligatoire, même pour y mettre `null`.
+- Sans défaut, un champ **reste obligatoire**, même pour y mettre `null`.
 
 ---
 
 ## XVII. Un défaut est une décision de contrat
 
 - `int | None = None` accepte `null` ; `int = 0` le refuse et rend `422`.
-- Un défaut dit ce que vaut l'absence, pas ce que vaut zéro.
+- Un défaut dit ce que vaut l'absence, **pas ce que vaut zéro**.
 - Changer un défaut change le sens des requêtes écrites, sans changer leur forme.
 
 ---
@@ -1583,7 +1583,7 @@ $ python essai_absent.py
 ['courriel', 'telephone']
 ```
 
-- Écrire `None` sur un champ que personne n'a envoyé écrase une valeur.
+- Écrire `None` sur un champ que personne n'a envoyé **écrase une valeur**.
 
 ---
 
@@ -1611,7 +1611,7 @@ $ python essai_factory.py
 []
 ```
 
-- Une liste écrite en défaut est recopiée : deux objets ne la partagent jamais.
+- Une liste écrite en défaut est **recopiée** : deux objets ne la partagent jamais.
 - `default_factory` dit l'intention ; `= []` se réserve aux défauts constants.
 
 ---
@@ -1710,7 +1710,7 @@ $ python essai_identifiant.py
 
 ![Trois effets de la déclaration sur la réponse : documenter le schéma, valider ce qui est rendu, filtrer les champs non déclarés](assets/deck/ch05-response-model.svg)
 
-- Le filtre agit à la sérialisation, pas à la construction de l'objet.
+- Le filtre agit à la sérialisation, **pas à la construction de l'objet**.
 
 ---
 
@@ -1903,7 +1903,7 @@ $ python essai_phrases.py
 | modifier | `PATCH /salles/12` | `200` |
 | supprimer | `DELETE /salles/12` | `204` |
 
-- Le CRUD est quatre intentions, pas quatre routes obligatoires.
+- Le CRUD est quatre intentions, **pas quatre routes obligatoires**.
 - Une réservation ne se modifie pas : elle s'annule et se refait.
 <div class="glossaire"><strong>CRUD</strong> : Create, Read, Update, Delete : créer, lire, modifier, supprimer.</div>
 
@@ -1913,7 +1913,7 @@ $ python essai_phrases.py
 
 ![Un corps partiel en PUT est refusé en 422, le même corps en PATCH ne touche qu'un champ](assets/deck/ch06-put-patch.svg)
 
-- `PUT` remplace la ressource entière : un champ absent du corps est effacé.
+- `PUT` remplace la ressource entière : un champ absent du corps est **effacé**.
 - `PATCH` n'applique que les champs présents, et laisse les autres.
 - Les deux sont utiles : le choix se documente, il ne s'improvise pas.
 
@@ -1935,7 +1935,7 @@ $ python essai_phrases.py
 
 - `GET /salles` sur un stockage vide rend `200` et `[]`.
 - Rien n'a échoué : l'ensemble demandé existe, et il est vide.
-- Rendre `404` confond une collection et un membre de cette collection.
+- Rendre `404` **confond** une collection et un membre de cette collection.
 - Le client qui reçoit `[]` sait qu'il doit créer.
 
 ---
@@ -1983,7 +1983,7 @@ def supprimer_salle(salle_id: int) -> Response:
 
 - Une suppression en `200` n'est pas fausse, mais oblige à lire un corps inutile.
 - Annoter la fonction `-> None` laisse un `content-type: application/json` sans corps.
-- Déclarer un modèle de retour empêche le démarrage : `204 must not have a response body`.
+- Déclarer un modèle de retour **empêche le démarrage** : `204 must not have a response body`.
 
 ---
 
@@ -2019,7 +2019,7 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
     return salle
 ```
 
-- L'identifiant vient de `next(COMPTEUR)`, jamais du client.
+- L'identifiant vient de `next(COMPTEUR)`, **jamais du client**.
 - `Location` porte l'adresse de la ressource : le client enchaîne sans deviner.
 - Une fois créée, la ressource ne circule plus que par son adresse : `/salles/2`.
 
@@ -2033,7 +2033,7 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 | `409` | vous, par exception | l'état du serveur s'oppose | changer les données |
 
 - L'identifiant est valide, il ne correspond simplement à aucune salle.
-- Un `404` non levé ne sortira jamais : le cadre rend `200` et un corps vide.
+- Un `404` non levé **ne sortira jamais** : le cadre rend `200` et un corps vide.
 
 ---
 
@@ -2044,7 +2044,7 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 | `422` | le cadre, automatiquement | corps ou paramètre non conforme | corriger ce qu'il envoie |
 | `400` | vous, à la main | aucun déclencheur dans ce module | corriger la demande |
 
-- `GET /salles/abc` rend `422`, pas `404` : la forme est refusée, pas l'existence.
+- `GET /salles/abc` rend `422`, pas `404` : la forme est refusée, **pas l'existence**.
 - FastAPI ne produit jamais `400` : tout écart de schéma sort en `422`.
 
 ---
@@ -2069,14 +2069,14 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 | `422` | FastAPI, automatiquement | corps ou paramètre non conforme |
 | `500` | FastAPI, automatiquement | exception non prévue |
 
-- `500` n'est pas un refus, c'est un refus oublié quelque part.
+- `500` n'est pas un refus, c'est **un refus oublié** quelque part.
 
 ---
 
 ## XIII. Ce que la déclaration ne montre pas
 
 - Un `404` levé sans être déclaré reste documenté comme une route qui rend `200`.
-- `/docs` annonce `200`, `201`, `204` et `422`, jamais `404`.
+- `/docs` annonce `200`, `201`, `204` et `422`, **jamais `404`**.
 - Un `422` que vous lèveriez vous-même ne se déclencherait pas : la validation passe avant.
 
 ---
@@ -2214,7 +2214,7 @@ La famille se lit dans le code, avant tout message.
 - Le modèle d'entrée voit le corps reçu, jamais les salles enregistrées.
 - A101 passe dans une API vide, et se refuse dès qu'une A101 existe.
 - Une règle qui lit un état ne peut pas vivre dans le modèle.
-- Un refus métier rendu en `422` fait corriger ce qui n'était pas faux.
+- Un refus métier rendu en `422` fait corriger **ce qui n'était pas faux**.
 
 ---
 
@@ -2308,7 +2308,7 @@ async def erreur_metier_handler(
 
 ![L'exception porte son statut et son code, le gestionnaire la traduit en enveloppe code et message ; sans gestionnaire, le client reçoit un 500 muet](assets/deck/ch07-chemin-du-refus.svg)
 
-- Le gestionnaire ne contrôle rien : il traduit une décision déjà prise.
+- Le gestionnaire **ne contrôle rien** : il traduit une décision déjà prise.
 - Sur une règle qu'aucune route n'appelle, il ne refuse rien.
 
 ---
@@ -2323,7 +2323,7 @@ async def erreur_metier_handler(
 ```
 
 - Sans gestionnaire : `500` et `Internal Server Error`, ni code ni message.
-- Une panne et un refus deviennent alors indiscernables.
+- Une panne et un refus deviennent alors **indiscernables**.
 
 ---
 
@@ -2352,7 +2352,7 @@ async def erreur_metier_handler(
 
 - Une trace d'exécution, un message du moteur de base de données.
 - Un nom de table, un nom de champ interne, un jeton.
-- Ces éléments renseignent un attaquant et n'aident pas un client.
+- Ces éléments renseignent **un attaquant** et n'aident pas un client.
 
 ---
 
@@ -2409,7 +2409,7 @@ WARNING:reservation:POST /salles -> 409 salle_deja_connue
 
 ## XVII. Le try qui attrape ce qu'il ne comprend pas
 
-- Un `except Exception` attrape le refus légitime et le rend en `500`.
+- Un `except Exception` attrape **le refus légitime** et le rend en `500`.
 - Le code et le message de la règle sont perdus.
 - Les vraies pannes deviennent indiscernables des refus.
 - Rendre `200` avec un refus ne déclenche aucun traitement d'erreur.
@@ -2469,7 +2469,7 @@ Le `500` de la dernière ligne est correct : ce qui ne l'est pas, c'est de l'obt
 
 - Une API garde ses données : elle décide ce qu'elle range avant d'écrire du code.
 - Le schéma fixe ce que la base garantit, quel que soit le programme qui écrit.
-- Un schéma se juge aux questions qu'il permet de poser, pas à son élégance.
+- Un schéma se juge aux questions qu'il permet de poser, **pas à son élégance**.
 - Le code SQLModel vient ensuite, au chapitre 09.
 <div class="glossaire"><strong>SQLModel</strong> : bibliothèque qui réunit modèle Pydantic et table SQLAlchemy.</div>
 
@@ -2505,7 +2505,7 @@ Chaque ligne est une décision : `NOT NULL` oblige, `PRIMARY KEY` identifie, `RE
 | `NOT NULL` | une présence, toujours | que la valeur est juste |
 | `CHECK` | une plage : `capacite` de 1 à 500, `nom` de 1 à 60 | ce qui change avec la politique |
 
-Une base qui accepte tout ce que l'API refuse fait de l'API sa seule gardienne. Une colonne ajoutée après coup n'est pas gratuite : ses lignes ont une valeur, ou n'en ont pas.
+Une base qui accepte tout ce que l'API refuse fait de l'API **sa seule gardienne**. Une colonne ajoutée après coup n'est pas gratuite : ses lignes ont une valeur, ou n'en ont pas.
 
 ---
 
@@ -2586,7 +2586,7 @@ VALUES ('Les Villes invisibles', 1972, 99);
 -- Erreur : FOREIGN KEY constraint failed
 ```
 
-- Le réglage vaut pour la connexion, pas pour le fichier : une seconde connexion repart à zéro.
+- Le réglage vaut pour **la connexion, pas pour le fichier** : une seconde connexion repart à zéro.
 - Il se repose donc à chaque ouverture, là où le programme branche sa session (chapitre 09).
 <div class="glossaire"><strong>PRAGMA</strong> : instruction SQLite qui règle un comportement du moteur pour la connexion.</div>
 
@@ -2603,7 +2603,7 @@ VALUES ('Les Villes invisibles', 1972, 99);
 ## XI. Le choix se raisonne par le coût de l'erreur
 
 - `RESTRICT` oblige à traiter le cas : réaffecter les lignes, ou refuser avec un message.
-- `CASCADE` se réserve aux dépendances réelles, où l'enfant n'existe pas sans son parent.
+- `CASCADE` se réserve aux dépendances réelles, où l'enfant **n'existe pas sans son parent**.
 - `SET NULL` suppose une colonne nullable, donc une relation devenue facultative.
 
 ---
@@ -2612,7 +2612,7 @@ VALUES ('Les Villes invisibles', 1972, 99);
 
 ![Un livre peut avoir plusieurs auteurs et un auteur plusieurs livres : les deux côtés portent la patte multiple](assets/deck/ch08-relations.svg)
 
-- Une colonne contient une valeur, donc un seul auteur : le second écrase le premier.
+- Une colonne contient une valeur, donc un seul auteur : **le second écrase le premier**.
 - La question qui tranche : peut-on avoir plusieurs parents à la fois ?
 
 ---
@@ -2644,7 +2644,7 @@ INSERT INTO livre_auteur VALUES (3, 2);
 -- Erreur : UNIQUE constraint failed: livre_auteur.livre_id, livre_auteur.auteur_id
 ```
 
-- L'unicité est tenue par la base, pas par la bonne volonté de l'appelant.
+- L'unicité est tenue **par la base**, pas par la bonne volonté de l'appelant.
 
 ---
 
@@ -2653,7 +2653,7 @@ INSERT INTO livre_auteur VALUES (3, 2);
 ![Un emprunt porte son identifiant, ses deux dates et son emprunteur ; le livre le rejoint par livre_id](assets/deck/ch08-entite.svg)
 
 - Dès qu'une liaison porte une date, un rôle ou un état, elle devient une entité avec son `id`.
-- Sur un emprunt, la paire n'est plus unique : la même personne peut emprunter le même livre deux fois.
+- Sur un emprunt, la paire **n'est plus unique** : la même personne peut emprunter le même livre deux fois.
 
 ---
 
@@ -2692,7 +2692,7 @@ WHERE date_retour IS NULL OR date_retour != '2026-11-18';
 ```
 
 - L'emprunt non rendu n'est ni retenu ni signalé : la comparaison rend inconnu.
-- `NOT (date_retour = '2026-11-18')` ne corrige rien : l'inconnu reste inconnu.
+- `NOT (date_retour = '2026-11-18')` ne corrige rien : l'inconnu **reste inconnu**.
 
 ---
 
@@ -2764,7 +2764,7 @@ class Salle(SQLModel, table=True):
     reservations: list["Reservation"] = Relationship(back_populates="salle")
 ```
 
-- Sans `table=True`, le modèle valide et ne crée aucune table.
+- Sans `table=True`, le modèle valide et ne crée **aucune table**.
 - `id: int | None` accepte l'absence : c'est la base qui attribue la valeur.
 - `Field()` porte ce que l'annotation ne dit pas : clé, index, longueur.
 - Les guillemets de `list["Reservation"]` annoncent une classe définie plus bas.
@@ -2808,7 +2808,7 @@ engine = create_engine("sqlite:///./mediatheque.db")
 | `sqlite:////chemin/absolu.db` | un chemin absolu, quatre barres obliques |
 | `sqlite://` | une base en mémoire, le temps du processus |
 
-Le chemin relatif se résout depuis le dossier de lancement du processus, pas depuis le fichier qui contient l'appel. Une base jetable s'ouvre sur `sqlite://`, ou sur un fichier supprimé avant l'essai.
+Le chemin relatif se résout depuis le **dossier de lancement du processus**, pas depuis le fichier qui contient l'appel. Une base jetable s'ouvre sur `sqlite://`, ou sur un fichier supprimé avant l'essai.
 
 ---
 
@@ -2877,7 +2877,7 @@ with Session(engine) as session:
 | `session.exec(...).first()` | `None` |
 | `session.exec(...).one()` | `NoResultFound` |
 
-`get` et `first` rendent une absence, `one` la refuse : le choix suit le contrat de la route, et c'est l'objet du chapitre 10.
+`get` et `first` rendent une absence, `one` **la refuse** : le choix suit le contrat de la route, et c'est l'objet du chapitre 10.
 
 ---
 
@@ -2892,7 +2892,7 @@ with Session(engine) as session:
 ```
 
 - Le `with` ferme la session ; la validation est le `commit` écrit dans le bloc.
-- Sortir du bloc sans `commit` équivaut à un abandon, sans message.
+- Sortir du bloc sans `commit` **équivaut à un abandon**, sans message.
 
 ---
 
@@ -2901,7 +2901,7 @@ with Session(engine) as session:
 ![Un objet passe de construit à ajouté, puis persistant ; le commit l'expire, la fermeture le détache, le rollback le ramène à construit](assets/deck/ch09-etats-objet.svg)
 
 - Le statut décide de ce qu'on peut lire sans requête : expiré, il faut un `SELECT`.
-- Détaché, il n'y a plus de session pour le faire : l'accès lève.
+- Détaché, il n'y a plus de session pour le faire : **l'accès lève**.
 
 ---
 
@@ -2926,7 +2926,7 @@ id en mémoire après rollback : 1
 lignes en base      : 0
 ```
 
-- `rollback` défait le travail de la base, pas celui de la mémoire.
+- `rollback` défait le travail de la base, **pas celui de la mémoire**.
 - Un identifiant lu sur un objet après un échec ne prouve rien.
 - Après une `IntegrityError`, `rollback` est obligatoire : la session reste invalide.
 
@@ -2941,7 +2941,7 @@ __dict__ de l'objet       : ['_sa_instance_state']
 lecture du titre ensuite  : la valeur revient, par un SELECT
 ```
 
-- Par défaut `expire_on_commit=True` : les valeurs lues quittent l'objet.
+- Par défaut `expire_on_commit=True` : les valeurs lues **quittent l'objet**.
 - Relire un attribut déclenche alors un `SELECT`, si la session est ouverte.
 - Session fermée entre-temps : l'accès lève `DetachedInstanceError`.
 - Une relation se charge à la demande ; le message parle de `lazy load`.
@@ -2962,7 +2962,7 @@ lecture du titre ensuite  : la valeur revient, par un SELECT
 
 - `Relationship` ajoute un attribut Python ; la clé étrangère crée la colonne.
 - `back_populates` relie les deux sens : `Auteur.livres` et `Livre.auteur`.
-- Une relation sans clé étrangère : du code lisible, aucune contrainte en base.
+- Une relation sans clé étrangère : du code lisible, **aucune contrainte en base**.
 
 ---
 
@@ -3002,7 +3002,7 @@ class Livre(SQLModel, table=True):
 
 ## XIX. Le piège des guillemets
 
-Mettre l'union entière entre guillemets échoue au premier objet construit :
+Mettre **l'union entière** entre guillemets échoue au premier objet construit :
 
 ```text
 InvalidRequestError: ... expression 'Auteur | None' failed to locate a name
@@ -3041,7 +3041,7 @@ SQLModel.metadata.create_all(engine)
 ```
 
 - `SQLModel.metadata` ne contient que les classes chargées, d'où l'import.
-- Sans cet import, aucune table n'est créée, sans exception ni message.
+- Sans cet import, aucune table n'est créée, **sans exception ni message**.
 
 ---
 
@@ -3054,7 +3054,7 @@ OperationalError: no such column: livre.annee
 ```
 
 - Une colonne ajoutée au modèle n'apparaît pas dans une table existante.
-- Le second `create_all` passe sans erreur ; la première lecture échoue.
+- Le second `create_all` passe **sans erreur** ; la première lecture échoue.
 - En développement, on supprime le fichier ; sur une base peuplée, il faut une migration.
 
 ---
@@ -3075,7 +3075,7 @@ def active_les_cles_etrangeres(dbapi_connection, _record):
     curseur.close()
 ```
 
-- La fonction est appelée à chaque connexion ouverte, pas une fois pour toutes.
+- La fonction est appelée à chaque connexion ouverte, **pas une fois pour toutes**.
 
 ---
 
@@ -3086,7 +3086,7 @@ def active_les_cles_etrangeres(dbapi_connection, _record):
 | insérer un livre avec `auteur_id = 99` | accepté | `FOREIGN KEY constraint failed` |
 | supprimer un auteur qui a encore des livres | accepté, `auteur_id` orphelin | `FOREIGN KEY constraint failed` |
 
-`PRAGMA foreign_keys` rend `0` sans ce branchement et `1` avec. Le second cas laisse des lignes qui ne désignent plus rien, silencieusement.
+`PRAGMA foreign_keys` rend `0` sans ce branchement et `1` avec. Le second cas laisse des lignes qui ne désignent plus rien, **silencieusement**.
 
 ---
 
@@ -3195,7 +3195,7 @@ def lister_salles(session: SessionDep) -> list[Salle]:
 
 ![add place l'objet sans rien écrire, commit écrit et attribue l'identifiant, refresh relit la ligne, une contrainte refusée lève et impose un rollback](assets/deck/ch10-commit.svg)
 
-- Avant `commit`, rien n'est écrit : l'`id` n'existe pas encore.
+- Avant `commit`, **rien n'est écrit** : l'`id` n'existe pas encore.
 - Après `commit`, les attributs sont expirés : `refresh` relit la ligne.
 
 ---
@@ -3209,7 +3209,7 @@ def lister_salles(session: SessionDep) -> list[Salle]:
 | `.one_or_none()` | `None` | l'objet | lève `MultipleResultsFound` |
 | `.all()` | `[]` | une liste d'un élément | tous |
 
-- `.first()` ne signale jamais que plusieurs lignes correspondaient.
+- `.first()` ne signale **jamais** que plusieurs lignes correspondaient.
 - `.all()` rend une liste vide : une réponse valide, pas une erreur.
 - Deux lignes pour un identifiant signalent un schéma faux.
 
@@ -3253,7 +3253,7 @@ def lister_salles(
 ```
 
 - Un paramètre laissé à `None` n'ajoute aucune condition.
-- Sans borne, un client demande un million de lignes et la base les lit.
+- **Sans borne**, un client demande un million de lignes et la base les lit.
 
 ---
 
@@ -3266,7 +3266,7 @@ def lister_salles(
 | toute autre valeur | `Salle.nom`, la valeur par défaut |
 
 - Un nom de colonne reçu du client est une requête à composer.
-- Le laisser passer, c'est une injection par une autre porte.
+- Le laisser passer, c'est **une injection par une autre porte**.
 
 ---
 
@@ -3283,7 +3283,7 @@ def lister_salles(
 
 - `GET /salles` sur une base neuve rend `200` et `[]`.
 - `GET /salles/1/reservations` rend `[]` si la salle 1 existe.
-- `404` dit que l'adresse ne désigne rien, pas que le résultat est vide.
+- `404` dit que l'adresse ne désigne rien, **pas que le résultat est vide**.
 - Un `404` sur une liste vide fait traiter une erreur qui n'existe pas.
 
 ---
@@ -3298,7 +3298,7 @@ def lister_salles(
 | l'annulation vise une réservation dont le début est passé | `409` | `annulation_tardive` |
 | le corps de la requête est invalide | `422` | `validation` |
 
-- Le refus métier et l'erreur de validation n'ont pas le même statut.
+- Le refus métier et l'erreur de validation n'ont **pas le même statut**.
 - Ils partagent la même enveloppe, et le client la lit de même.
 - Message mesuré d'un recouvrement : "Cette salle est déjà réservée sur cette plage."
 
@@ -3313,7 +3313,7 @@ def lister_salles(
 | corps valide, contredit l'état de la base | `409` | sa demande est correcte, le moment ne l'est pas |
 
 - Une route qui ne peut produire aucun des trois n'a pas de contrat.
-- Un `404` ne suit pas cette enveloppe : il porte `detail`, et c'est voulu.
+- Un `404` ne suit pas cette enveloppe : il porte `detail`, **et c'est voulu**.
 
 ---
 
@@ -3364,7 +3364,7 @@ except IntegrityError as erreur:
 session.refresh(reservation)
 ```
 
-- `rollback` d'abord : sans lui, la session reste inutilisable ensuite.
+- `rollback` **d'abord** : sans lui, la session reste inutilisable ensuite.
 - `409` ensuite : le corps est valide, c'est l'état de la base qui refuse.
 - `from erreur` pour finir : la cause reste aux journaux, pas dans la réponse.
 
@@ -3406,7 +3406,7 @@ session.exec(select(Reservation).where(Reservation.demandeur == demandeur))
 
 - `reservation.salle.nom` dans une boucle charge une salle par élément.
 - Cent réservations sur cinq salles : six requêtes, la session se souvient.
-- Les données sont justes, le coût ne l'est pas, rien ne le signale.
+- Les données sont justes, **le coût ne l'est pas**, rien ne le signale.
 
 ---
 
@@ -3437,7 +3437,7 @@ reservations = session.exec(statement).all()
 | l'ORM | sans `passive_deletes`, il détache les enfants en `NULL` |
 | votre code | traduit `IntegrityError` en réponse |
 
-- Sans `passive_deletes`, le `RESTRICT` ne protège plus rien.
+- Sans `passive_deletes`, le `RESTRICT` **ne protège plus rien**.
 - `passive_deletes="all"` laisse la base trancher.
 - Le refus mesuré : `FOREIGN KEY constraint failed`, après un `rollback`.
 - Pas de route de suppression de salle : sans sens avec des réservations.
@@ -3449,7 +3449,7 @@ reservations = session.exec(statement).all()
 - Il ne décide pas de l'ordre des lignes : sans `order_by`, aucun ordre.
 - Il n'applique pas les contraintes qu'il n'a pas déclarées.
 - Il ne traduit pas ses erreurs : `IntegrityError` remonte en `500`.
-- Il n'isole pas deux transactions concurrentes : c'est la base.
+- Il n'isole pas deux transactions concurrentes : **c'est la base**.
 
 ---
 
@@ -3469,7 +3469,7 @@ reservations = session.exec(statement).all()
 - Une session par requête, ouverte par une dépendance et refermée.
 - Le `commit` écrit, le `rollback` abandonne : seul un `commit` fait exister.
 - Quatre refus métier, une enveloppe, un doublon que la base détecte.
-- Une requête paramétrée ne laisse aucune valeur devenir de la syntaxe.
+- Une requête paramétrée ne laisse aucune valeur **devenir de la syntaxe**.
 
 ---
 
@@ -3513,7 +3513,7 @@ Un fichier unique reste la bonne forme pour une API de trois routes : le seuil n
 # requirements.txt
 fastapi
 uvicorn[standard]
-sqlmodel==0.0.24
+sqlmodel==0.0.50
 python-dotenv
 ```
 
@@ -3532,14 +3532,14 @@ python -m pip freeze > requirements.txt
 
 - `freeze` liste tout ce que l'environnement contient, dépendances transitives comprises.
 - La sortie se relit : on retire ce qui n'est pas un besoin de l'application, on épingle ce qui doit l'être.
-- Un fichier écrit de mémoire oublie une dépendance, et le projet ne s'installe plus ailleurs.
+- Un fichier **écrit de mémoire** oublie une dépendance, et le projet ne s'installe plus ailleurs.
 
 ---
 
 ## V. L'interpréteur et le dossier de travail
 
 - L'IDE doit pointer l'interpréteur du `.venv`, sinon l'import échoue alors que l'installation a réussi.
-- Le dossier de travail doit être la racine du projet : c'est lui qui décide de la résolution des imports.
+- Le dossier de travail doit être **la racine du projet** : c'est lui qui décide de la résolution des imports.
 - Lancé depuis `app/` au lieu de la racine, `uvicorn app.main:app` rend `ModuleNotFoundError: No module named 'app'`.
 
 ---
@@ -3584,7 +3584,7 @@ app.include_router(reservations.router, prefix=API_PREFIX)
 - Un routeur déclaré et jamais monté n'existe pas, et rien ne le signale.
 - Le préfixe se pose à un seul endroit : posé deux fois, il décale l'adresse publiée.
 - Le chemin vide `""` donne `/reservations` ; `"/"` donnerait une redirection `307`.
-- Deux routes sur la même adresse : la première déclarée gagne, l'ordre tranche.
+- Deux routes sur la même adresse : la première déclarée gagne, **l'ordre tranche**.
 
 ---
 
@@ -3622,7 +3622,7 @@ ImportError: attempted relative import with no known parent package
 
 - La même application, une autre base : le code ne change pas.
 - Une valeur écrite dans le code se change par un commit.
-- Un secret écrit dans le code finit dans l'historique, qui ne s'efface pas.
+- Un secret écrit dans le code finit dans l'historique, **qui ne s'efface pas**.
 - Une valeur d'environnement se change sans reconstruire l'image.
 
 ---
@@ -3651,7 +3651,7 @@ SQL_ECHO = os.environ.get("SQL_ECHO", "false").lower() == "true"
 
 ![Deux sources, un seul environnement de processus, puis une seule porte de lecture dans le code](assets/deck/ch11-config.svg)
 
-- `load_dotenv()` n'écrase pas une variable déjà définie dans l'environnement.
+- `load_dotenv()` **n'écrase pas** une variable déjà définie dans l'environnement.
 
 ---
 
@@ -3662,7 +3662,7 @@ SQL_ECHO = os.environ.get("SQL_ECHO", "false").lower() == "true"
 | `os.environ.get("DATABASE_URL")` | rend `None` | plus loin, dans un message qui ne la nomme pas |
 | `os.environ["DATABASE_URL"]` | lève `KeyError` | au démarrage, avec le nom de la variable |
 
-Un repli quand la valeur par défaut est sans danger, une erreur franche quand aucune ne l'est.
+Un repli quand la valeur par défaut est sans danger, **une erreur franche** quand aucune ne l'est.
 
 ---
 
@@ -3675,7 +3675,7 @@ Un repli quand la valeur par défaut est sans danger, une erreur franche quand a
 | `.gitignore` | oui | exclut `.env`, `__pycache__/`, `*.pyc` et `data/` |
 
 - Sans ce modèle, le nouveau venu lit le code pour deviner les variables, et en oublie une.
-- Un secret écrit dans un fichier versionné est perdu, même retiré au commit suivant.
+- Un secret écrit dans un fichier versionné est perdu, **même retiré au commit suivant**.
 
 ---
 
@@ -3710,7 +3710,7 @@ def get_session() -> Iterator[Session]:
 - `create_engine` prépare un pool : aucune connexion avant le premier ordre SQL.
 - `SessionDep` remplace la signature `session: Session = Depends(get_session)`.
 - Une session par requête, fermée en sortie, même si la route lève une exception.
-- Elle ne gère pas la transaction : `commit()` reste à votre charge.
+- Elle ne gère pas la transaction : `commit()` **reste à votre charge**.
 
 ---
 
@@ -3754,7 +3754,7 @@ def get_session() -> Iterator[Session]:
 - Une route répond avec le statut annoncé par son contrat.
 - Le corps de la réponse a la forme attendue, avec les champs attendus.
 
-Un test de fumée ne mesure pas la qualité : il constate que le service tient debout.
+Un test de fumée **ne mesure pas la qualité** : il constate que le service tient debout.
 
 ---
 
@@ -3788,7 +3788,7 @@ Un test de fumée ne mesure pas la qualité : il constate que le service tient d
 
 ![Préparer un état connu, appeler une fois, vérifier le code puis le corps](assets/deck/ch12-trois-temps.svg)
 
-- Faites-le échouer d'abord : un test écrit après coup passe souvent du premier coup.
+- Faites-le **échouer d'abord** : un test écrit après coup passe souvent du premier coup.
 - Chaque temps tient en quelques lignes : un état, un appel, des assertions.
 - Une assertion par propriété, avec un nom de test qui dit laquelle.
 
@@ -3800,7 +3800,7 @@ Un test de fumée ne mesure pas la qualité : il constate que le service tient d
 
 - À la racine du projet, il prend les fichiers `test_*.py` et `*_test.py`.
 - Dans chacun, les fonctions dont le nom commence par `test`, et rien d'autre.
-- Une fonction mal nommée est ignorée : `no tests ran` ressemble à une réussite.
+- Une fonction mal nommée est ignorée : `no tests ran` **ressemble à une réussite**.
 
 ---
 
@@ -3824,7 +3824,7 @@ python -m pytest -q
 ```
 
 - Le `-m` passe par l'interpréteur, qui ajoute la racine du projet au chemin d'import.
-- `pytest` seul n'ajoute que le dossier du test : `No module named 'app'`, code 2.
+- `pytest` seul **n'ajoute que le dossier du test** : `No module named 'app'`, code 2.
 - Mesuré sans `tests/__init__.py` : `pytest` rend 2, `python -m pytest` rend `2 passed`.
 - `-q` raccourcit le résumé ; le nom du test qui échoue reste affiché.
 
@@ -3862,7 +3862,7 @@ def test_lister_salles_vide() -> None:
 ```
 
 - `TestClient(app)` prend l'application en argument, jamais une adresse.
-- Sans override, ce client lit la base de développement : le `[]` dépend de son contenu.
+- Sans override, ce client lit **la base de développement** : le `[]` dépend de son contenu.
 - La réponse rend `status_code`, `json()` et `text`, comme une vraie réponse.
 
 ---
@@ -3872,7 +3872,7 @@ def test_lister_salles_vide() -> None:
 ![En production le transport est traversé, en test il est court-circuité](assets/deck/ch12-client-test.svg)
 
 - Le chemin reste complet : routage, dépendances, validation, sérialisation, erreurs.
-- Seul le transport est court-circuité : ni port, ni uvicorn, ni paquet réseau.
+- **Seul le transport** est court-circuité : ni port, ni uvicorn, ni paquet réseau.
 - Un test vert prouve que l'application répond, pas qu'elle démarre.
 - `client.post(url, json={...})` pose `Content-Type: application/json`.
 
@@ -3903,7 +3903,7 @@ assert detail[0]["loc"] == ["body", "salle_id"]
 ```
 
 - Le schéma a refusé le corps avant l'appel de la route, pas une règle métier.
-- On affirme `loc`, jamais `msg`, dont la formulation change avec Pydantic.
+- On affirme `loc`, **jamais `msg`**, dont la formulation change avec Pydantic.
 - `detail[0]` suppose un champ fautif : trois erreurs arrivent dans un ordre non garanti.
 
 ---
@@ -3956,7 +3956,7 @@ MOTEUR_TEST = create_engine(
 ```
 
 - `"sqlite://"` désigne une base en mémoire : aucun fichier à nettoyer après coup.
-- `StaticPool` garde une seule connexion ; sinon, chaque accès ouvrirait une base vide.
+- `StaticPool` garde une seule connexion ; sinon, chaque accès **ouvrirait une base vide**.
 
 ---
 
@@ -3979,7 +3979,7 @@ def client_de_test() -> TestClient:
 
 - `client_de_test()` rend un client neuf, sur une base vidée puis recréée.
 - Le remplacement est consulté à chaque requête, pas à la construction du client.
-- Un client créé au niveau du module ne déclenche jamais la remise à zéro.
+- Un client créé au niveau du module ne déclenche **jamais** la remise à zéro.
 
 ---
 
@@ -3988,7 +3988,7 @@ def client_de_test() -> TestClient:
 ![Le test passe par le client, l'application, puis la session substituée jusqu'à la base en mémoire](assets/deck/ch12-base-test.svg)
 
 - Le test n'ouvre aucun port : la requête entre directement dans l'application.
-- `dependency_overrides` substitue la session à chaque requête, sans toucher au code.
+- `dependency_overrides` substitue la session à chaque requête, **sans toucher au code**.
 - Les routes lisent et écrivent dans la base en mémoire, vidée à chaque test.
 
 ---
@@ -4051,7 +4051,7 @@ python -m app.db.init
 uvicorn app.main:app --port 8000
 ```
 
-- Le chemin est relatif au répertoire de travail, pas au fichier `database.py`.
+- Le chemin est relatif **au répertoire de travail**, pas au fichier `database.py`.
 - Sans dossier `data/`, l'échec est net : `unable to open database file`.
 - La base ne se versionne pas : `.gitignore` porte `data/*.db`, `.env`, `.venv/`.
 
@@ -4076,7 +4076,7 @@ uvicorn app.main:app --port 8000
 
 ## V. Le piège de l'atelier
 
-- Sans montage, la base disparaît avec le conteneur qui l'a écrite.
+- Sans montage, la base **disparaît avec le conteneur** qui l'a écrite.
 - Le dossier monté survit à tout et se sauvegarde depuis l'hôte.
 - Deux conteneurs sur le même dossier écrivent le même fichier : SQLite le supporte mal.
 
@@ -4129,7 +4129,7 @@ docker run --rm -p 8000:8000 reservation-api:0.1
 ```
 
 - `RUN mkdir -p /app/data` : SQLite ne crée pas les dossiers, et `data` est exclu.
-- `PYTHONUNBUFFERED=1` : sans elle, les journaux arrivent en retard, ou jamais.
+- `PYTHONUNBUFFERED=1` : sans elle, les journaux arrivent **en retard, ou jamais**.
 
 ---
 
@@ -4153,7 +4153,7 @@ data
 
 ![Le port publié relie le poste au conteneur ; c'est l'adresse d'écoute du serveur qui décide si la requête arrive](assets/deck/ch13-publication.svg)
 
-- Un oubli de publication ne produit aucune erreur : la requête n'arrive jamais.
+- Un oubli de publication ne produit aucune erreur : **la requête n'arrive jamais**.
 - Publier sur un autre port change l'adresse d'entrée, pas les routes du contrat.
 
 ---
@@ -4167,7 +4167,7 @@ docker run --rm -p 8000:8000 --env-file .env reservation-api:0.1
 
 - La même image sert au poste et ailleurs : seule la configuration change.
 - Le `.env` local ne se versionne pas ; le modèle `.env.example`, si.
-- Un secret écrit dans un Dockerfile reste dans la couche, définitivement.
+- Un secret écrit dans un Dockerfile reste dans la couche, **définitivement**.
 
 ---
 
@@ -4200,7 +4200,7 @@ docker compose up --build
 
 - `build: .` construit depuis le Dockerfile du dossier courant.
 - `ports` publie `8000` du poste vers `8000` du conteneur.
-- `environment` fixe la configuration, `volumes` monte `data/` : la base survit au `down`.
+- `environment` fixe la configuration, `volumes` monte `data/` : la base **survit au `down`**.
 - La clé `version:` est obsolète : Compose l'ignore et affiche un avertissement.
 
 ---
@@ -4214,7 +4214,7 @@ docker compose logs -f api
 ```
 
 - `logs` rend l'historique, `--tail 50` le limite, `-f` le suit en continu.
-- On y lit la ligne de démarrage : si elle affiche `127.0.0.1`, rien n'arrivera.
+- On y lit la ligne de démarrage : si elle affiche `127.0.0.1`, **rien n'arrivera**.
 - Puis les erreurs de la base, et les traces d'exception au démarrage.
 
 ---
@@ -4228,7 +4228,7 @@ docker compose logs -f api
 | `down -v` | supprime en plus les volumes nommés, pas un dossier monté |
 
 - Docker envoie `SIGTERM`, laisse dix secondes, puis tue : uvicorn ferme ses connexions.
-- La sortie qui s'arrête ne prouve pas que le serveur s'est arrêté proprement.
+- La sortie qui s'arrête **ne prouve pas** que le serveur s'est arrêté proprement.
 
 ---
 
@@ -4280,7 +4280,7 @@ docker compose run --rm api python -m pytest
 ![Les couches du projet : uvicorn, les routeurs, les modèles, la base, et ce que la configuration et les tests atteignent](assets/deck/tp01-architecture.svg)
 
 - `models/` sépare la table, le modèle d'entrée et le modèle de sortie.
-- Les bornes se déclarent dans le modèle d'entrée, jamais dans la route.
+- Les bornes se déclarent dans le modèle d'entrée, **jamais dans la route**.
 - `conf/` porte `DATABASE_URL` : le chemin de la base se règle sans toucher au code.
 
 ---
@@ -4329,7 +4329,7 @@ La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas un
 | l'effectif dépasse la capacité de la salle | `capacite_depassee` |
 | une réservation commencée ne s'annule plus | `annulation_tardive` |
 
-- La base n'arrête que deux départs identiques ; le recouvrement décalé, c'est votre code.
+- La base n'arrête **que deux départs identiques** ; le recouvrement décalé, c'est votre code.
 - Annuler libère la plage : elle se réserve à nouveau.
 
 ---
@@ -4368,7 +4368,7 @@ python -m pytest
 
 ![De la requête à la réponse : routeur, dépendances, modèles, et les deux sorties d'erreur](assets/deck/tp01-flux.svg)
 
-- Le `422` ne s'écrit pas à la main : il sort du modèle d'entrée.
+- Le `422` **ne s'écrit pas à la main** : il sort du modèle d'entrée.
 - Un refus métier lève ; un gestionnaire unique le rend en enveloppe.
 
 ---

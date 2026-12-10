@@ -16,7 +16,7 @@ Le chapitre précédent a écrit un schéma sur le papier : des tables, des colo
 
 > 📖 Vocabulaire et acronymes : [glossaire du cours](A-Glossaire-et-ressources.md).
 
-Les sorties citées dans ce chapitre viennent d'exécutions réelles, sur la pile fixée par le `requirements.txt` du chapitre 11 : SQLModel 0.0.24, SQLAlchemy 2.0, Pydantic 2. Les messages d'erreur appartiennent à ces bibliothèques : une version différente peut les formuler autrement.
+Les sorties citées dans ce chapitre viennent d'exécutions réelles, sur la pile fixée par le `requirements.txt` du chapitre 11 : SQLModel 0.0.50, SQLAlchemy 2.1, Pydantic 2. Les messages d'erreur appartiennent à ces bibliothèques : une version différente peut les formuler autrement.
 
 ## Sommaire
 

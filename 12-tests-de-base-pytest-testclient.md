@@ -500,9 +500,10 @@ Ce que chaque ligne défend :
 - le corps envoyé est celui de l'énoncé, recopié sans transformation. Les dates sont des
   chaînes au format ISO 8601, la norme d'écriture des dates ; c'est Pydantic qui les
   convertit en `datetime` côté serveur. Elles portent un décalage horaire, comme tous les
-  horodatages du socle : une date sans décalage est acceptée par l'épingle
-  `sqlmodel==0.0.24` du chapitre 11 et refusée en `StatementError` par les versions
-  suivantes, où le test échoue sur cette erreur au lieu de lire le `201` attendu.
+  horodatages du socle : une date sans décalage est refusée en `422` par le validateur du
+  chapitre 10, et, si le corps passait outre, en `StatementError` par l'épingle
+  `sqlmodel==0.0.50` du chapitre 11 ; le test échoue alors sur cette erreur au lieu de
+  lire le `201` attendu.
 - `corps["salle_id"] == 1` attrape une route qui aurait cessé de lire le corps ;
   `"id" in corps` attrape une réponse qui ne rendrait plus la ressource créée.
 

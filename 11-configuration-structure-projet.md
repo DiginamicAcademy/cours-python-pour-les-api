@@ -147,7 +147,7 @@ fois pour tout le parcours : les chapitres suivants y renvoient sans le réécri
 # requirements.txt
 fastapi
 uvicorn[standard]
-sqlmodel==0.0.24
+sqlmodel==0.0.50
 python-dotenv
 ```
 
@@ -163,11 +163,13 @@ qui ne sert qu'à développer : `pytest`, et `httpx`, dont le client de test de
 FastAPI a besoin (chapitre 12). Une installation de travail tient donc en une
 commande, `pip install -r requirements-dev.txt`, qui couvre les deux fichiers.
 
-L'épingle `sqlmodel==0.0.24` n'est pas décorative : c'est la pile du banc
+L'épingle `sqlmodel==0.0.50` n'est pas décorative : c'est la pile du banc
 d'exécution du cours, et toutes les sorties citées viennent de ce banc. Une
-version plus récente refuse les horodatages sans décalage, celle-ci les accepte
-en silence ; le socle les porte avec décalage, et le code ne dépend donc plus
-de la version installée.
+version antérieure range l'horodatage tel qu'il arrive, décalage perdu, et le
+rend sans fuseau : une réservation envoyée à `09:00+01:00` se relit `09:00`,
+que le validateur du socle refuse ensuite. Celle-ci convertit le décalage en
+temps universel coordonné et le restitue, et c'est ce qui rend reproductibles
+les sorties des chapitres 10 et 12.
 
 Ce fichier s'engendre plutôt qu'il ne s'écrit de mémoire :
 
