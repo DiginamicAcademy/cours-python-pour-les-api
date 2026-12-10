@@ -350,7 +350,7 @@ Un objet `datetime` n'a aucune représentation JSON : `json.dumps` lève une `Ty
 Un service de réservation de salles veut sa première API. Le contrat tient en deux routes.
 
 - `GET /salles` rend le tableau JSON des salles.
-- `GET /salles/{id_salle}` rend `{"id_salle": <nombre>}`.
+- `GET /salles/{salle_id}` rend `{"salle_id": <nombre>}`.
 
 Les données disponibles :
 
@@ -363,7 +363,7 @@ SALLES = [
 
 1. Écrivez `main.py`, avec les annotations de type sur les paramètres et sur les valeurs de retour.
 2. Installez FastAPI dans un environnement isolé, lancez le serveur, puis ouvrez la page de documentation interactive. Les deux routes y figurent-elles ?
-3. Ouvrez `/openapi.json`. Quels chemins le document déclare-t-il, et que déclare-t-il pour le paramètre de `GET /salles/{id_salle}` ?
+3. Ouvrez `/openapi.json`. Quels chemins le document déclare-t-il, et que déclare-t-il pour le paramètre de `GET /salles/{salle_id}` ?
 4. Obtenez la réponse de `/salles` avec un client HTTP en ligne de commande. Que renvoie le serveur pour `/salles/2`, et pour `/salles/deux` ?
 5. Le serveur refuse de démarrer sur une erreur d'import. Citez deux causes possibles, autres qu'une faute de syntaxe dans le code Python.
 
@@ -395,9 +395,9 @@ def lister_salles() -> list[dict[str, object]]:
     return SALLES
 
 
-@app.get("/salles/{id_salle}")
-def lire_salle(id_salle: int) -> dict[str, int]:
-    return {"id_salle": id_salle}
+@app.get("/salles/{salle_id}")
+def lire_salle(salle_id: int) -> dict[str, int]:
+    return {"salle_id": salle_id}
 ```
 
 `object` est nécessaire dans `list[dict[str, object]]` : les valeurs d'une salle ne sont pas toutes des chaînes, un nom et une capacité n'ont pas le même type. Le second retour est `dict[str, int]` parce qu'il ne contient qu'une clé et un entier.
@@ -411,9 +411,9 @@ python -m pip install "fastapi[standard]"
 fastapi dev main.py
 ```
 
-Puis `http://127.0.0.1:8000/docs`. Les deux routes y figurent, toutes deux en `GET`, avec le paramètre `id_salle` visible sur la seconde. Un serveur qui ne les affiche pas n'a pas chargé le fichier attendu : le nom du fichier et le nom de l'objet sont les deux premières choses à vérifier.
+Puis `http://127.0.0.1:8000/docs`. Les deux routes y figurent, toutes deux en `GET`, avec le paramètre `salle_id` visible sur la seconde. Un serveur qui ne les affiche pas n'a pas chargé le fichier attendu : le nom du fichier et le nom de l'objet sont les deux premières choses à vérifier.
 
-3. Le bloc `paths` du document déclare deux chemins, `/salles` et `/salles/{id_salle}`, chacun avec la méthode `get`. Pour le paramètre, le document déclare un paramètre de chemin nommé `id_salle`, de type entier et obligatoire : un paramètre de chemin ne peut pas être omis, l'adresse ne serait plus la même.
+3. Le bloc `paths` du document déclare deux chemins, `/salles` et `/salles/{salle_id}`, chacun avec la méthode `get`. Pour le paramètre, le document déclare un paramètre de chemin nommé `salle_id`, de type entier et obligatoire : un paramètre de chemin ne peut pas être omis, l'adresse ne serait plus la même.
 
 4. La commande et les deux réponses attendues.
 
@@ -421,7 +421,7 @@ Puis `http://127.0.0.1:8000/docs`. Les deux routes y figurent, toutes deux en `G
 curl http://127.0.0.1:8000/salles
 ```
 
-Le corps est le tableau JSON des deux salles. `/salles/2` rend `{"id_salle": 2}` avec le code 200 : la route rend le paramètre reçu, elle ne cherche pas encore dans `SALLES`. `/salles/deux` rend une réponse de validation de code 422 : la conversion en entier échoue, la fonction n'est pas appelée, et le corps de l'erreur désigne le paramètre fautif.
+Le corps est le tableau JSON des deux salles. `/salles/2` rend `{"salle_id": 2}` avec le code 200 : la route rend le paramètre reçu, elle ne cherche pas encore dans `SALLES`. `/salles/deux` rend une réponse de validation de code 422 : la conversion en entier échoue, la fonction n'est pas appelée, et le corps de l'erreur désigne le paramètre fautif.
 
 Le second cas mérite qu'on s'y arrête : le refus se produit avant votre code. C'est la première différence concrète entre valider soi-même et déclarer un type.
 
