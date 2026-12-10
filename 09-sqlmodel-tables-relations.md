@@ -907,6 +907,10 @@ Le refus vient de la clé primaire composée, pas d'une vérification dans le co
 
 </details>
 
+La médiathèque a servi de support aux chapitres 08 et 09, et c'est un choix. Un livre, un emprunt et une étiquette portent à eux trois tout ce que ces deux chapitres doivent montrer : une relation un-à-plusieurs avec sa clé étrangère, une relation plusieurs-à-plusieurs avec sa table d'association, et cette table qui devient ensuite une entité à part entière. Un cas plus pauvre aurait obligé à inventer ce qui manque, ou à laisser la difficulté de côté.
+
+Le projet du parcours, lui, est une API de réservation de salles : une salle, une réservation, une relation entre les deux. Le chapitre suivant y revient et ne la quitte plus. Le domaine change ; la mécanique que vous venez d'acquérir, la classe de table, la session, la clé étrangère, la contrainte, ne change pas d'une ligne. C'est le point de ce passage : les relations ont été apprises sur un cas qui les porte toutes, pour être appliquées sur un cas qui n'en porte qu'une.
+
 ---
 
 [← Chapitre précédent](08-modelisation-relationnelle.md) · [Sommaire](Readme.md) · [Chapitre suivant →](10-crud-persistant-requetes.md)

@@ -11,6 +11,13 @@ s'en sert pour vider le dictionnaire qui portait les salles, y brancher une deux
 table, et traiter ce qui sépare une vraie API d'une démonstration : la ligne absente, la
 ligne en double, et la collection vide.
 
+Le domaine change au seuil de ce chapitre, la mécanique non. La médiathèque des
+chapitres 08 et 09 a servi à apprendre les relations sur un cas qui les porte toutes ;
+ce chapitre construit le projet du parcours, une API de réservation de salles. Les deux
+tables du projet, `salle` et `reservation`, sont décrites à la section I.B, avec la clé
+étrangère qui les relie et la contrainte d'unicité qui interdit deux réservations de la
+même salle au même instant.
+
 À l'issue de ce chapitre, vous serez capable de :
 
 - remplacer un stockage en mémoire par des requêtes SQLModel ;
