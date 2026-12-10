@@ -266,10 +266,12 @@ app.include_router(salles.router, prefix=API_PREFIX)
 app.include_router(reservations.router, prefix=API_PREFIX)
 ```
 
-FastAPI concatène les préfixes dans l'ordre du montage : `API_PREFIX`
-(`/api/v1`) puis le préfixe du routeur (`/reservations`) donnent
-`/api/v1/reservations`. Deux étages, deux raisons : le premier situe la version de
-l'API, le second nomme la ressource.
+FastAPI concatène les préfixes dans l'ordre du montage : `API_PREFIX` puis le
+préfixe du routeur (`/reservations`). Les deux ensemble donnent l'adresse finale,
+et c'est le second qui la nomme aujourd'hui : `API_PREFIX` vaut la chaîne vide par
+défaut, donc l'adresse est `/reservations`. Le préfixe de version est une décision
+d'exploitation, prise le jour où l'API a des clients à ne pas casser, et ce
+parcours ne la prend pas.
 
 Les étiquettes (`tags`) regroupent les routes dans la documentation interactive,
 une section par routeur. La liste des routes reste disponible sur `/docs`, et le
@@ -418,7 +420,9 @@ bibliothèque `python-dotenv` :
 # .env - jamais commité
 DATABASE_URL=sqlite:///./data/app.db
 SQL_ECHO=true
-API_PREFIX=/api/v1
+# Vide : les routes sont nues. Un préfixe de version s'ajoute le jour où l'API a
+# des clients à ne pas casser.
+API_PREFIX=
 ```
 
 Le chemin `./data/app.db` remplace le `reservations.db` que le chapitre 10 écrivait à la
@@ -464,8 +468,8 @@ def _drapeau(nom: str, defaut: bool = False) -> bool:
 # Base SQLite locale : aucune valeur sensible, un repli est acceptable.
 DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///./data/app.db")
 
-# Préfixe commun à toutes les routes.
-API_PREFIX = os.environ.get("API_PREFIX", "/api/v1")
+# Préfixe commun à toutes les routes. Vide : les routes sont nues.
+API_PREFIX = os.environ.get("API_PREFIX", "")
 
 # Trace des requêtes SQL : confort de développement, jamais en production.
 SQL_ECHO = _drapeau("SQL_ECHO")
@@ -490,8 +494,9 @@ DATABASE_URL=sqlite:///./data/app.db
 # Trace des requêtes SQL dans la console : true en développement.
 SQL_ECHO=true
 
-# Préfixe commun à toutes les routes.
-API_PREFIX=/api/v1
+# Préfixe commun à toutes les routes. Vide : les routes sont nues, un préfixe de
+# version s'ajoutant le jour où l'API a des clients à ne pas casser.
+API_PREFIX=
 ```
 
 Le `.gitignore` du projet doit contenir au minimum :
@@ -535,7 +540,7 @@ Toutes les valeurs de configuration ne se traitent pas de la même façon.
 
 | Famille | Exemple | Où elle vit | Versionnée |
 | --- | --- | --- | --- |
-| constante partagée | nom de l'API, préfixe `/api/v1` | un module, ou une valeur par défaut | oui |
+| constante partagée | nom de l'API, préfixe d'URL | un module, ou une valeur par défaut | oui |
 | variable par machine | chemin de la base, port, niveau de trace | `.env`, avec un exemple versionné | la forme, pas la valeur |
 | secret | identifiant de base, jeton, clé | coffre ou environnement du serveur | jamais |
 
@@ -544,8 +549,8 @@ change, c'est une variable. Si elle doit rester inconnue de toute personne qui l
 le dépôt, c'est un secret. Entre les deux, elle est une constante.
 
 Une valeur de développement non sensible est une valeur que l'on peut lire sans
-risque : `sqlite:///./data/app.db`, `/api/v1`, `8080`. La base SQLite du module
-en est l'exemple parfait, puisqu'elle n'a aucun identifiant.
+risque : `sqlite:///./data/app.db`, `8080`, la chaîne vide d'`API_PREFIX`. La base
+SQLite du module en est l'exemple parfait, puisqu'elle n'a aucun identifiant.
 
 ### B. Trois défauts à ne pas recopier
 
@@ -788,7 +793,7 @@ chapitre :
   la cause est dans le journal du serveur, `no such table: reservation` pour les
   réservations et `no such table: salle` pour les salles.
 
-Après les deux, les mêmes routes répondent : `GET /api/v1/reservations` rend une
+Après les deux, les mêmes routes répondent : `GET /reservations` rend une
 liste vide, et `POST` rend `201`.
 
 L'alternative est un `lifespan` passé à `FastAPI(...)`, exécuté au démarrage du
@@ -907,10 +912,9 @@ def creer_reservation(reservation: Reservation):
    en une phrase.
 2. Créez deux routeurs : `salles` en lecture seule, `reservations` avec les trois
    routes existantes.
-3. Montez-les dans `app/main.py` sous le préfixe `/api/v1`, avec une étiquette par
-   routeur.
+3. Montez-les dans `app/main.py`, avec une étiquette par routeur.
 4. Vérifiez dans `/docs` que les routes apparaissent en deux groupes et que
-   `/api/v1/reservations` répond.
+   `/reservations` répond.
 5. Corrigez la création, qui rend `500` : la route doit recevoir un modèle d'entrée
    et non la table, et le client ne doit pas pouvoir proposer un `id`. Dites
    pourquoi la table, en entrée, laisse passer une date sous forme de chaîne.
@@ -959,9 +963,9 @@ def lister(session: SessionDep) -> list[Salle]:
     return list(session.exec(select(Salle)).all())
 ```
 
-`app/main.py` monte les deux sous `API_PREFIX` (§ II.B). Les adresses finales sont
-`/api/v1/salles`, `/api/v1/reservations` et
-`/api/v1/reservations/{reservation_id}`.
+`app/main.py` monte les deux routeurs, sans préfixe d'application (§ II.B). Les
+adresses finales sont `/salles`, `/reservations` et
+`/reservations/{reservation_id}`.
 
 **4. Les deux groupes.** `/docs` affiche une section par étiquette : `salles` et
 `réservations`. Si une route apparaît dans le mauvais groupe, c'est l'étiquette du
@@ -1015,7 +1019,7 @@ règle métier est appelée par deux routes, la question se reposera.
 
 **1. Le module de configuration** est celui du § III.C : `load_dotenv()`, un
 utilitaire `_drapeau` pour les booléens, `DATABASE_URL` avec un repli SQLite,
-`API_PREFIX` avec `/api/v1` par défaut, `SQL_ECHO` à faux.
+`API_PREFIX` vide par défaut, `SQL_ECHO` à faux.
 
 **2. Le `.env.example` et le `.gitignore`** sont ceux du § III.D. Le point à ne pas
 manquer : `.env` figure dans le `.gitignore`, `.env.example` non. Un `git status`
@@ -1047,7 +1051,7 @@ Le contre-contrôle, dans l'ordre :
 python -m app.db.init   # data/app.db doit maintenant exister
 ```
 
-Puis, avec `uvicorn app.main:app --reload`, un `GET /api/v1/reservations` suffit à
+Puis, avec `uvicorn app.main:app --reload`, un `GET /reservations` suffit à
 montrer que la base est utilisée : c'est le premier ordre SQL qui ouvre la
 connexion, pas l'import.
 

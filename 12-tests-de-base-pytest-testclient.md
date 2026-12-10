@@ -186,7 +186,7 @@ from fastapi.testclient import TestClient
 
 from app.main import app
 
-ENDPOINT_RESERVATIONS = "/api/v1/reservations"
+ENDPOINT_RESERVATIONS = "/reservations"
 
 client = TestClient(app)
 
@@ -197,9 +197,10 @@ def test_liste_des_reservations():
     assert isinstance(reponse.json(), list)
 ```
 
-Le préfixe `/api/v1` vient de `API_PREFIX`, lu dans l'environnement au chapitre 11. Une
-adresse recopiée dans dix tests transforme un changement de préfixe en dix corrections,
-dont une oubliée : d'où la constante en haut du module.
+L'adresse vient de `API_PREFIX`, lu dans l'environnement au chapitre 11, et vide par
+défaut : le chemin se réduit donc au préfixe du routeur. Une adresse recopiée dans dix
+tests transforme un changement d'adresse en dix corrections, dont une oubliée : d'où la
+constante en haut du module.
 
 Ce test lit la base de développement, à condition qu'elle ait été initialisée par
 `python -m app.db.init` (chapitre 11). Mesuré sans cette étape : la table n'existe pas, la
@@ -414,7 +415,7 @@ se font à la suite, dans un projet dont l'arborescence est celle du chapitre 11
 Contraintes :
 
 1. le test ne doit rien écrire dans la base de développement ;
-2. il envoie sur `POST /api/v1/reservations` le corps
+2. il envoie sur `POST /reservations` le corps
    `{"salle_id": 1, "debut": "2027-01-11T09:00:00", "fin": "2027-01-11T12:00:00"}` ;
 3. il vérifie le code de statut, la valeur de `salle_id` dans la réponse et la présence
    d'un `id` ;
@@ -443,7 +444,7 @@ from sqlmodel import Session, SQLModel, create_engine
 from app.db.session import get_session
 from app.main import app
 
-ENDPOINT_RESERVATIONS = "/api/v1/reservations"
+ENDPOINT_RESERVATIONS = "/reservations"
 
 MOTEUR_TEST = create_engine(
     "sqlite://",
@@ -518,7 +519,7 @@ Le test vérifie trois choses :
 2. l'erreur est signalée à l'emplacement `["body", "salle_id"]` ;
 3. aucune réservation n'a été créée.
 
-Pour la troisième, relisez la collection avec `GET /api/v1/reservations` après le refus.
+Pour la troisième, relisez la collection avec `GET /reservations` après le refus.
 Une entrée invalide ne doit rien écrire.
 
 <details>
