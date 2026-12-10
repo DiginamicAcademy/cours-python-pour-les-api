@@ -222,7 +222,7 @@ refusée sur cette ressource.
 Deux propriétés, souvent confondues, portent des noms précis.
 
 - Une méthode est **sûre** (safe) quand elle ne demande aucune modification de
-  l'état du serveur : `GET`, `HEAD`, `OPTIONS` et `TRACE`.
+  l'état du serveur : parmi les cinq, seul `GET`.
 - Une méthode est **idempotente** quand rejouer la même requête plusieurs fois
   produit le même effet sur le serveur qu'un seul appel : toutes les méthodes sûres,
   plus `PUT` et `DELETE`.
@@ -230,8 +230,6 @@ Deux propriétés, souvent confondues, portent des noms précis.
 | Méthode | Sûre | Idempotente |
 | --- | --- | --- |
 | `GET` | oui | oui |
-| `HEAD` | oui | oui |
-| `OPTIONS` | oui | oui |
 | `PUT` | non | oui |
 | `DELETE` | non | oui |
 | `POST` | non | non |

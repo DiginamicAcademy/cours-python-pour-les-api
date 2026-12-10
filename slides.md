@@ -220,18 +220,12 @@ Ce qui n'est pas vérifié est supposé, et une supposition ne se transmet pas �
 
 # 02 - HTTP et REST pour les API
 
-## I. Ce qu'une requête demande, ce qu'une réponse engage
 
-- Requête et réponse
-- Méthodes et idempotence
-- Familles de codes de statut
-- Ressources, collections et conventions REST
 
-Exercices 3 à 5.
 
 ---
 
-## II. Un message, trois parties
+## I. Un message, trois parties
 
 ![La même charpente des deux côtés : une ligne de départ, des en-têtes, une ligne vide, un corps qui peut manquer](assets/deck/ch02-message.svg)
 
@@ -241,7 +235,7 @@ Exercices 3 à 5.
 
 ---
 
-## III. La requête
+## II. La requête
 
 ```http
 GET /livres/42 HTTP/1.1
@@ -256,7 +250,7 @@ Accept: application/json
 
 ---
 
-## IV. La réponse
+## III. La réponse
 
 ```http
 HTTP/1.1 200 OK
@@ -272,7 +266,7 @@ Content-Type: application/json
 
 ---
 
-## V. Ce que la réponse ne dit pas
+## IV. Ce que la réponse ne dit pas
 
 - Un `200` dit que la demande a été traitée ; pas que l'écriture est durable.
 - Sans réponse, le client ignore si l'opération a eu lieu.
@@ -281,7 +275,7 @@ Content-Type: application/json
 
 ---
 
-## VI. L'anatomie d'une adresse
+## V. L'anatomie d'une adresse
 
 ![Une adresse se lit de gauche à droite : protocole, hôte, chemin, paramètres, et une ancre qui ne part jamais](assets/deck/ch02-uri.svg)
 
@@ -290,7 +284,7 @@ Content-Type: application/json
 
 ---
 
-## VII. Découper une adresse
+## VI. Découper une adresse
 
 ```python
 from urllib.parse import parse_qs, urlsplit
@@ -309,7 +303,7 @@ print(parse_qs(parties.query))  # {'disponible': ['false'], 'tri': ['titre']}
 
 ---
 
-## VIII. Les en-têtes de la requête
+## VII. Les en-têtes de la requête
 
 | En-tête | Ce qu'il dit |
 | --- | --- |
@@ -324,7 +318,7 @@ Ces trois-là sont écrits par le client : ils décrivent sa demande.
 
 ---
 
-## IX. Les en-têtes de la réponse
+## VIII. Les en-têtes de la réponse
 
 | En-tête | Ce qu'il dit |
 | --- | --- |
@@ -337,7 +331,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ---
 
-## X. Ce que le corps peut contenir
+## IX. Ce que le corps peut contenir
 
 | Ce qu'on envoie | `Content-Type` |
 | --- | --- |
@@ -349,7 +343,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ---
 
-## XI. Quand il n'y a pas de corps
+## X. Quand il n'y a pas de corps
 
 - Un `GET` n'a pas de corps : les filtres vont dans la chaîne de requête.
 - Un `204` n'a pas de corps : y écrire un document est une contradiction.
@@ -358,7 +352,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ---
 
-## XII. Cinq méthodes, deux adjectifs
+## XI. Cinq méthodes, deux adjectifs
 
 | Méthode | Intention | Sûre | Idempotente |
 | --- | --- | --- | --- |
@@ -374,7 +368,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ---
 
-## XIII. Qui choisit l'adresse
+## XII. Qui choisit l'adresse
 
 ![Sur un POST le serveur attribue l'identifiant et le rend dans Location ; sur un PUT le client impose l'adresse](assets/deck/ch02-post-put.svg)
 
@@ -383,7 +377,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ---
 
-## XIV. Rejouer après une coupure
+## XIII. Rejouer après une coupure
 
 ![Après une coupure la réponse manque : une méthode idempotente se rejoue, un POST se vérifie d'abord](assets/deck/ch02-rejeu.svg)
 
@@ -393,7 +387,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ---
 
-## XV. Cinq classes, et qui doit agir
+## XIV. Cinq classes, et qui doit agir
 
 | Classe | Sens | Qui agit |
 | --- | --- | --- |
@@ -407,7 +401,7 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 
 ---
 
-## XVI. Ce que le premier chiffre dit
+## XV. Ce que le premier chiffre dit
 
 ![Tout code se lit en deux temps : la classe dit qui doit agir, les deux chiffres suivants disent ce qui s'est passé](assets/deck/ch02-classes.svg)
 
@@ -417,7 +411,7 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 
 ---
 
-## XVII. Les codes de succès
+## XVI. Les codes de succès
 
 | Code | Quand l'employer |
 | --- | --- |
@@ -430,7 +424,7 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 
 ---
 
-## XVIII. Les codes de refus
+## XVII. Les codes de refus
 
 | Code | Quand l'employer |
 | --- | --- |
@@ -445,7 +439,7 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 
 ---
 
-## XIX. Trois couples à ne pas confondre
+## XVIII. Trois couples à ne pas confondre
 
 | Couple | Ce que chacun veut dire |
 | --- | --- |
@@ -455,7 +449,7 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 
 ---
 
-## XX. Ce qui vient du cadre, et ce qui vient de vous
+## XIX. Ce qui vient du cadre, et ce qui vient de vous
 
 - `422` vient du cadre sur un corps invalide, `400` jamais : votre code le lève.
 - Rendre `200` avec un échec dans le corps : le statut est l'information de la machine.
@@ -463,7 +457,7 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 
 ---
 
-## XXI. REST est un style, pas un protocole
+## XX. REST est un style, pas un protocole
 
 - Un style d'architecture décrit par Roy Fielding, ni norme ni certification.
 - Il repose sur HTTP sans l'inventer : méthodes, codes et en-têtes existaient avant.
@@ -473,7 +467,7 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 
 ---
 
-## XXII. Une ressource est un nom, pas un verbe
+## XXI. Une ressource est un nom, pas un verbe
 
 | Adresse | Verdict | Pourquoi |
 | --- | --- | --- |
@@ -487,7 +481,7 @@ La convention se choisit une fois et se relit dix fois : c'est le client qui gag
 
 ---
 
-## XXIII. La table des routes d'une ressource
+## XXII. La table des routes d'une ressource
 
 | Intention | Méthode | Chemin | Succès | Échec courant |
 | --- | --- | --- | --- | --- |
@@ -502,7 +496,7 @@ Cette table se lit comme un contrat : connue pour une ressource, elle se devine 
 
 ---
 
-## XXIV. Relations, filtres, actions
+## XXIII. Relations, filtres, actions
 
 | Ce qu'on veut | Où le mettre | Exemple |
 | --- | --- | --- |
@@ -515,7 +509,7 @@ Cette table se lit comme un contrat : connue pour une ressource, elle se devine 
 
 ---
 
-## XXV. Sans état : le serveur ne garde rien
+## XXIV. Sans état : le serveur ne garde rien
 
 ![Deux instances servent la même requête sans se souvenir de rien, seul l'état des données vit dans la base](assets/deck/ch02-sans-etat.svg)
 
@@ -526,7 +520,7 @@ Cette table se lit comme un contrat : connue pour une ressource, elle se devine 
 
 ---
 
-## XXVI. Deux états à ne pas confondre
+## XXV. Deux états à ne pas confondre
 
 | | État des données | État de session |
 | --- | --- | --- |
@@ -538,7 +532,7 @@ Cette table se lit comme un contrat : connue pour une ressource, elle se devine 
 
 ---
 
-## XXVII. Le piège du cache en mémoire
+## XXVI. Le piège du cache en mémoire
 
 ```python
 compteur = 0  # une variable de module, recréée à chaque démarrage
@@ -556,7 +550,7 @@ def prochain_numero() -> int:
 
 ---
 
-## XXVIII. Ce que le sans état impose
+## XXVII. Ce que le sans état impose
 
 - Une requête se comprend seule, sans consulter l'historique.
 - Tout ce qui identifie l'appelant voyage dans la requête.
@@ -568,7 +562,7 @@ C'est cette propriété qui rend l'idempotence exploitable.
 
 <!-- _class: exercise -->
 
-## XXIX. Exercices du chapitre 02
+## XXVIII. Exercices du chapitre 02
 
 Énoncés et corrigés : [exercices 3 à 5](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/02-http-et-rest.md#02-exercices).
 
@@ -584,18 +578,12 @@ C'est cette propriété qui rend l'idempotence exploitable.
 
 # 03 - JSON et première API avec FastAPI
 
-## I. Un format strict, un cadre qui documente
 
-- Types JSON et correspondance avec Python
-- Créer une application et déclarer une route
-- Lire la documentation automatique
-- Lancer le serveur de développement
 
-Exercices 6 et 7.
 
 ---
 
-## II. Pourquoi un format, et pourquoi celui-là
+## I. Pourquoi un format, et pourquoi celui-là
 
 - Ce qui circule sur le réseau est du texte : sans convention, aucune structure.
 - JSON est compact, se lit sans outil, et Python le traite sans dépendance.
@@ -603,7 +591,7 @@ Exercices 6 et 7.
 
 ---
 
-## III. Six types de valeur, et rien d'autre
+## II. Six types de valeur, et rien d'autre
 
 | Type JSON | Exemple | Type Python après `json.loads()` |
 | --- | --- | --- |
@@ -618,7 +606,7 @@ Une salle, une réservation, un document entier : toujours une composition de ce
 
 ---
 
-## IV. Un aller-retour, deux structures
+## III. Un aller-retour, deux structures
 
 ![json.loads défait le texte, json.dumps le refait, et un tuple, un set ou un datetime ne revient pas intact](assets/deck/ch03-aller-retour.svg)
 
@@ -627,7 +615,7 @@ Une salle, une réservation, un document entier : toujours une composition de ce
 
 ---
 
-## V. Trois écritures que JSON refuse
+## IV. Trois écritures que JSON refuse
 
 ```python
 import json
@@ -641,7 +629,7 @@ Python tolère ces trois écritures dans son propre code, JSON n'en tolère aucu
 
 ---
 
-## VI. Deux choses que JSON ne sait pas écrire
+## V. Deux choses que JSON ne sait pas écrire
 
 - Pas de type date : une date voyage en chaîne, au format ISO 8601.
 - Pas de type binaire : aucun octet brut dans un document JSON.
@@ -649,7 +637,7 @@ Python tolère ces trois écritures dans son propre code, JSON n'en tolère aucu
 
 ---
 
-## VII. Un nombre n'a ni entier ni flottant
+## VI. Un nombre n'a ni entier ni flottant
 
 - La RFC 8259 n'en définit que la syntaxe, pas la représentation mémoire.
 - Python choisit `int` ou `float` à la lecture, selon l'écriture.
@@ -658,7 +646,7 @@ Python tolère ces trois écritures dans son propre code, JSON n'en tolère aucu
 
 ---
 
-## VIII. Ce que `json.dumps` convertit en silence
+## VII. Ce que `json.dumps` convertit en silence
 
 ```python
 import json
@@ -674,7 +662,7 @@ print(json.dumps({"titre": "Café"}))              # {"titre": "Caf\u00e9"}
 
 ---
 
-## IX. Ce que `json.dumps` refuse
+## VIII. Ce que `json.dumps` refuse
 
 ```python
 import json
@@ -692,7 +680,7 @@ json.dumps({"quand": datetime.now()})
 
 ---
 
-## X. Deux bibliothèques, un cadre
+## IX. Deux bibliothèques, un cadre
 
 ![Starlette traite les requêtes, Pydantic valide les données, FastAPI câble les deux et produit le schéma](assets/deck/ch03-anatomie.svg)
 
@@ -703,7 +691,7 @@ json.dumps({"quand": datetime.now()})
 
 ---
 
-## XI. Trois lignes, et une application existe
+## X. Trois lignes, et une application existe
 
 `main.py`
 
@@ -720,7 +708,7 @@ app = FastAPI()
 
 ---
 
-## XII. Une route, et ce qu'elle enregistre
+## XI. Une route, et ce qu'elle enregistre
 
 `main.py`
 
@@ -743,7 +731,7 @@ def lister_salles() -> list[dict]:
 
 ---
 
-## XIII. Ce que le serveur fait d'une requête
+## XII. Ce que le serveur fait d'une requête
 
 ![La requête entre par Uvicorn, la table de routage choisit la fonction, la valeur de retour devient le corps](assets/deck/ch03-flux-requete.svg)
 
@@ -751,7 +739,7 @@ Le décorateur n'a fait qu'une chose : inscrire la fonction dans la table que le
 
 ---
 
-## XIV. Un paramètre dans le chemin
+## XIII. Un paramètre dans le chemin
 
 `main.py`
 
@@ -779,7 +767,7 @@ def lire_salle(salle_id: int) -> dict[str, int]:
 
 ---
 
-## XV. Ce que le type fait de la valeur
+## XIV. Ce que le type fait de la valeur
 
 ![Deux adresses, deux destins : la valeur convertible atteint la fonction, l'autre est refusée avant](assets/deck/ch03-parametre.svg)
 
@@ -787,7 +775,7 @@ L'annotation `int` convertit `"42"` en `42`, et refuse le reste sans appeler la 
 
 ---
 
-## XVI. Ce que la route ne fait pas encore
+## XV. Ce que la route ne fait pas encore
 
 - Elle rend ce qu'elle a reçu : elle ne cherche encore rien dans `SALLES`.
 - C'est volontaire : cela prouve que le paramètre arrive, converti.
@@ -795,7 +783,7 @@ L'annotation `int` convertit `"42"` en `42`, et refuse le reste sans appeler la 
 
 ---
 
-## XVII. Pourquoi ces trois adresses existent
+## XVI. Pourquoi ces trois adresses existent
 
 ![Les décorateurs et les annotations engendrent openapi.json, que deux pages lisent](assets/deck/ch03-doc.svg)
 
@@ -806,7 +794,7 @@ L'annotation `int` convertit `"42"` en `42`, et refuse le reste sans appeler la 
 
 ---
 
-## XVIII. Ce que le schéma décrit, ce qu'il ignore
+## XVII. Ce que le schéma décrit, ce qu'il ignore
 
 | Ce que le schéma décrit | Ce qu'il ignore |
 | --- | --- |
@@ -818,7 +806,7 @@ Un schéma faux ne casse pas l'application : il casse le client qui s'y fie.
 
 ---
 
-## XIX. Le rechargement, et ce qu'il vous épargne
+## XVIII. Le rechargement, et ce qu'il vous épargne
 
 ![Enregistrer main.py suffit : uvicorn redémarre l'application, le serveur répond, la documentation se met à jour](assets/deck/ch03-cycle-dev.svg)
 
@@ -827,7 +815,7 @@ Un schéma faux ne casse pas l'application : il casse le client qui s'y fie.
 
 ---
 
-## XX. Installer dans un environnement isolé
+## XIX. Installer dans un environnement isolé
 
 Dans le dossier de `main.py` :
 
@@ -843,7 +831,7 @@ python -m pip install "fastapi[standard]"
 
 ---
 
-## XXI. Démarrer le serveur
+## XX. Démarrer le serveur
 
 Depuis le dossier de `main.py` :
 
@@ -861,7 +849,7 @@ Sans `--port`, Uvicorn écoute sur `8000` ; sans `--host`, sur `127.0.0.1`.
 
 ---
 
-## XXII. Vérifier que le serveur tourne
+## XXI. Vérifier que le serveur tourne
 
 - La ligne de démarrage affiche `Uvicorn running on http://127.0.0.1:8000`.
 - C'est la première chose à regarder quand rien ne répond.
@@ -870,7 +858,7 @@ Sans `--port`, Uvicorn écoute sur `8000` ; sans `--host`, sur `127.0.0.1`.
 
 ---
 
-## XXIII. Ce que ce serveur n'est pas
+## XXII. Ce que ce serveur n'est pas
 
 | Ce qu'il est | Ce qu'il n'est pas |
 | --- | --- |
@@ -884,7 +872,7 @@ Sans `--port`, Uvicorn écoute sur `8000` ; sans `--host`, sur `127.0.0.1`.
 
 <!-- _class: exercise -->
 
-## XXIV. Exercices du chapitre 03
+## XXIII. Exercices du chapitre 03
 
 Énoncés et corrigés : [exercices 6 et 7](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/03-json-et-premiere-api-fastapi.md#03-exercices).
 
@@ -893,7 +881,7 @@ Sans `--port`, Uvicorn écoute sur `8000` ; sans `--host`, sur `127.0.0.1`.
 
 ---
 
-## XXV. Ce que ce bloc a posé
+## XXIV. Ce que ce bloc a posé
 
 - Une API se lit comme un contrat : entrées, sortie, cas d'échec.
 - Un échange HTTP a trois parties, et le code de statut décide qui doit agir.
@@ -908,18 +896,12 @@ Sans `--port`, Uvicorn écoute sur `8000` ; sans `--host`, sur `127.0.0.1`.
 
 # 04 - Routes, paramètres et documentation automatique
 
-## I. Où circule chaque information
 
-- Paramètres de chemin et de requête
-- Corps de requête
-- Contraintes de base
-- OpenAPI comme contrat lisible
 
-Exercices 8 et 9.
 
 ---
 
-## II. Trois endroits, trois rôles
+## I. Trois endroits, trois rôles
 
 | Endroit | Ce qu'il désigne | Exemple |
 | --- | --- | --- |
@@ -931,7 +913,7 @@ Le chemin désigne, la requête raffine, le corps transporte.
 
 ---
 
-## III. Le nom et le type décident de son origine
+## II. Le nom et le type décident de son origine
 
 ![Le chemin, la requête et le corps alimentent chacun un paramètre de la même route](assets/deck/ch04-emplacements.svg)
 
@@ -941,7 +923,7 @@ Le chemin désigne, la requête raffine, le corps transporte.
 
 ---
 
-## IV. Une route qui reçoit les trois
+## III. Une route qui reçoit les trois
 
 ```python
 # app/main.py
@@ -967,7 +949,7 @@ def remplacer_salle(salle_id: int, salle: SalleCreate, notifier: bool = False) -
 
 ---
 
-## V. Une adresse fixe déclarée après le motif à variable
+## IV. Une adresse fixe déclarée après le motif à variable
 
 ![Une adresse fixe déclarée après le motif à variable tombe dans la conversion en entier](assets/deck/ch04-ordre-des-routes.svg)
 
@@ -977,7 +959,7 @@ def remplacer_salle(salle_id: int, salle: SalleCreate, notifier: bool = False) -
 
 ---
 
-## VI. Déclarer les adresses fixes d'abord
+## V. Déclarer les adresses fixes d'abord
 
 ```python
 # app/main.py
@@ -1008,7 +990,7 @@ def lire_salle(salle_id: int) -> dict:
 
 ---
 
-## VII. Ce qu'un booléen accepte dans l'adresse
+## VI. Ce qu'un booléen accepte dans l'adresse
 
 | Valeur reçue | Résultat |
 | --- | --- |
@@ -1020,7 +1002,7 @@ Une adresse n'a pas de type : la chaîne est convertie, ou refusée.
 
 ---
 
-## VIII. Le type décide avant votre code
+## VII. Le type décide avant votre code
 
 - `actif: bool = True` se lit dans la chaîne de requête, pas dans le corps.
 - Un paramètre absent prend sa valeur par défaut.
@@ -1028,7 +1010,7 @@ Une adresse n'a pas de type : la chaîne est convertie, ou refusée.
 
 ---
 
-## IX. Borner dans l'annotation
+## VIII. Borner dans l'annotation
 
 ```python
 # app/main.py
@@ -1052,7 +1034,7 @@ def lister_salles(
 
 ---
 
-## X. La contrainte refuse avant d'appeler
+## IX. La contrainte refuse avant d'appeler
 
 ![Le cadre vérifie type et bornes avant votre fonction ; l'existence de la ressource reste au code](assets/deck/ch04-validation.svg)
 
@@ -1064,7 +1046,7 @@ def lister_salles(
 
 ---
 
-## XI. Ce qu'une contrainte produit
+## X. Ce qu'une contrainte produit
 
 | Ce qui arrive | Type d'erreur |
 | --- | --- |
@@ -1079,7 +1061,7 @@ def lister_salles(
 
 ---
 
-## XII. Literal, l'ensemble fermé
+## XI. Literal, l'ensemble fermé
 
 ```python
 # app/main.py
@@ -1102,7 +1084,7 @@ def lister_salles(tri: Literal["nom", "capacite"] = "nom") -> dict:
 
 ---
 
-## XIII. Un document, trois adresses
+## XII. Un document, trois adresses
 
 ![Le code produit un document unique que lisent /docs, /redoc et les générateurs de client](assets/deck/ch04-openapi.svg)
 
@@ -1111,7 +1093,7 @@ def lister_salles(tri: Literal["nom", "capacite"] = "nom") -> dict:
 
 ---
 
-## XIV. Ce qu'une route déclare, et ce qu'elle tait
+## XIII. Ce qu'une route déclare, et ce qu'elle tait
 
 | Le schéma publie | Le schéma tait |
 | --- | --- |
@@ -1122,7 +1104,7 @@ def lister_salles(tri: Literal["nom", "capacite"] = "nom") -> dict:
 
 ---
 
-## XV. Annoter ses routes, pas les décorer
+## XIV. Annoter ses routes, pas les décorer
 
 ```python
 # app/main.py
@@ -1151,7 +1133,7 @@ def lire_salle(salle_id: int) -> dict:
 
 ---
 
-## XVI. Quatre déclarations, quatre effets
+## XV. Quatre déclarations, quatre effets
 
 | Déclaration | Ce qu'elle publie |
 | --- | --- |
@@ -1164,7 +1146,7 @@ La documentation ne prouve pas le comportement : elle décrit ce que le cadre a 
 
 ---
 
-## XVII. Un routeur par domaine
+## XVI. Un routeur par domaine
 
 ```python
 # app/routers/salles.py
@@ -1193,7 +1175,7 @@ def lire_salle(salle_id: int) -> dict:
 
 ---
 
-## XVIII. Le fichier principal assemble
+## XVII. Le fichier principal assemble
 
 ```python
 # app/main.py
@@ -1211,7 +1193,7 @@ app.include_router(salles.router)
 
 ---
 
-## XIX. L'arborescence du projet
+## XVIII. L'arborescence du projet
 
 ![La racine du projet, le paquet app, le routeur monté, et le lancement du serveur](assets/deck/ch04-arborescence.svg)
 
@@ -1220,7 +1202,7 @@ app.include_router(salles.router)
 
 ---
 
-## XX. Lancer le serveur
+## XIX. Lancer le serveur
 
 ```bash
 # depuis la racine du projet, le dossier qui contient app/
@@ -1234,7 +1216,7 @@ uvicorn app.main:app --reload
 
 <!-- _class: exercise -->
 
-## XXI. Exercices du chapitre 04
+## XX. Exercices du chapitre 04
 
 Énoncés et corrigés : [exercices 8 et 9](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/04-routes-parametres-et-documentation.md#04-exercices).
 
@@ -1249,18 +1231,12 @@ uvicorn app.main:app --reload
 
 # 05 - Pydantic : validation et sérialisation
 
-## I. Le contrat, vérifié des deux côtés
 
-- Modèle de données et annotations
-- Validation des champs
-- Valeurs par défaut et optionalité
-- `response_model` et exposition minimale
 
-Exercices 10 et 11.
 
 ---
 
-## II. Pourquoi un modèle : la forme, déclarée une fois
+## I. Pourquoi un modèle : la forme, déclarée une fois
 
 ![Le corps reçu traverse le modèle : type, bornes, format, champs inconnus ; il en sort validé, ou en liste d'erreurs](assets/deck/ch05-flux-validation.svg)
 
@@ -1269,7 +1245,7 @@ Exercices 10 et 11.
 
 ---
 
-## III. Comment on déclare la forme
+## II. Comment on déclare la forme
 
 ```python
 # essai_validation.py
@@ -1297,7 +1273,7 @@ nom='Amphi B' capacite=40
 
 ---
 
-## IV. Ce qui ne passe pas lève une exception
+## III. Ce qui ne passe pas lève une exception
 
 ```python
 # essai_erreurs.py
@@ -1327,7 +1303,7 @@ $ python essai_erreurs.py
 
 ---
 
-## V. Ce que le modèle ne fait pas
+## IV. Ce que le modèle ne fait pas
 
 | La question | Qui y répond |
 | --- | --- |
@@ -1340,7 +1316,7 @@ Un modèle n'est pas une table : ni clé primaire, ni contrainte de base, ni tra
 
 ---
 
-## VI. Un type ne dit pas tout
+## V. Un type ne dit pas tout
 
 - Une salle de huit cents places reste un entier parfaitement typé.
 - Pourtant elle n'a rien à faire dans le système.
@@ -1348,7 +1324,7 @@ Un modèle n'est pas une table : ni clé primaire, ni contrainte de base, ni tra
 
 ---
 
-## VII. Borner un champ
+## VI. Borner un champ
 
 ```python
 # essai_bornes.py
@@ -1379,7 +1355,7 @@ $ python essai_bornes.py
 
 ---
 
-## VIII. Un format que la machine vérifie
+## VII. Un format que la machine vérifie
 
 ```python
 # essai_format.py
@@ -1407,7 +1383,7 @@ $ python essai_format.py
 
 ---
 
-## IX. Une borne ne regarde qu'un champ
+## VIII. Une borne ne regarde qu'un champ
 
 - Comparer deux valeurs du même corps n'est plus une borne.
 - Comparer une valeur reçue à une valeur déjà enregistrée non plus.
@@ -1415,7 +1391,7 @@ $ python essai_format.py
 
 ---
 
-## X. Le champ inconnu disparaît sans un mot
+## IX. Le champ inconnu disparaît sans un mot
 
 ![Un champ non déclaré est ignoré par défaut, ou refusé quand extra vaut forbid](assets/deck/ch05-champ-inconnu.svg)
 
@@ -1423,7 +1399,7 @@ $ python essai_format.py
 
 ---
 
-## XI. Ce que le modèle fait du champ en trop
+## X. Ce que le modèle fait du champ en trop
 
 ```python
 # essai_ignore.py
@@ -1450,7 +1426,7 @@ False
 
 ---
 
-## XII. Fermer la porte aux champs inconnus
+## XI. Fermer la porte aux champs inconnus
 
 ```python
 # essai_strict.py
@@ -1480,7 +1456,7 @@ $ python essai_strict.py
 
 ---
 
-## XIII. Toutes les erreurs d'un coup
+## XII. Toutes les erreurs d'un coup
 
 ```python
 # essai_multiples.py
@@ -1505,7 +1481,7 @@ except ValidationError as erreur:
 
 ---
 
-## XIV. Trois défauts, trois types
+## XIII. Trois défauts, trois types
 
 ```text
 $ python essai_multiples.py
@@ -1520,7 +1496,7 @@ $ python essai_multiples.py
 
 ---
 
-## XV. Trois mots pour un champ absent
+## XIV. Trois mots pour un champ absent
 
 | Déclaration | Ce que vaut l'absence | Ce que cela promet |
 | --- | --- | --- |
@@ -1532,7 +1508,7 @@ Un `| None` seul décrit la nullabilité, pas l'absence.
 
 ---
 
-## XVI. Absent n'est pas null
+## XV. Absent n'est pas null
 
 ![Deux silences différents et deux lectures : le dictionnaire complet, ou les seules clés reçues](assets/deck/ch05-absent-null.svg)
 
@@ -1540,7 +1516,7 @@ Un `| None` seul décrit la nullabilité, pas l'absence.
 
 ---
 
-## XVII. Déclarer ce que vaut l'absence
+## XVI. Déclarer ce que vaut l'absence
 
 ```python
 # essai_defauts.py
@@ -1572,7 +1548,7 @@ courriel='a@example.org' langue='fr' telephone=None second_courriel=None
 
 ---
 
-## XVIII. Un défaut est une décision de contrat
+## XVII. Un défaut est une décision de contrat
 
 - `int | None = None` accepte `null` ; `int = 0` le refuse et rend `422`.
 - Un défaut dit ce que vaut l'absence, pas ce que vaut zéro.
@@ -1580,7 +1556,7 @@ courriel='a@example.org' langue='fr' telephone=None second_courriel=None
 
 ---
 
-## XIX. Lire ce qui a été envoyé
+## XVIII. Lire ce qui a été envoyé
 
 ```python
 # essai_absent.py
@@ -1611,7 +1587,7 @@ $ python essai_absent.py
 
 ---
 
-## XX. Une valeur construite à chaque instance
+## XIX. Une valeur construite à chaque instance
 
 ```python
 # essai_factory.py
@@ -1640,7 +1616,7 @@ $ python essai_factory.py
 
 ---
 
-## XXI. Deux promesses, deux modèles
+## XX. Deux promesses, deux modèles
 
 ![La même ressource sur une requête : ce qui entre n'a pas d'identifiant, ce qui sort en porte un](assets/deck/ch05-cycle-requete.svg)
 
@@ -1649,7 +1625,7 @@ $ python essai_factory.py
 
 ---
 
-## XXII. Un héritage, deux usages
+## XXI. Un héritage, deux usages
 
 ![h:380 Une base porte les bornes, deux usages en héritent : l'entrée refuse les champs inconnus, la sortie ajoute l'identifiant](assets/deck/ch05-deux-modeles.svg)
 
@@ -1657,7 +1633,7 @@ $ python essai_factory.py
 
 ---
 
-## XXIII. Les modèles dans le projet
+## XXII. Les modèles dans le projet
 
 ```python
 # main.py
@@ -1685,7 +1661,7 @@ class SalleRead(SalleBase):
 
 ---
 
-## XXIV. Comment on l'intègre : la route
+## XXIII. Comment on l'intègre : la route
 
 ```python
 # main.py
@@ -1706,7 +1682,7 @@ POST /salles   {"nom": "Amphi B", "capacite": 40}
 
 ---
 
-## XXV. L'identifiant vient du serveur
+## XXIV. L'identifiant vient du serveur
 
 ```python
 # essai_identifiant.py
@@ -1730,7 +1706,7 @@ $ python essai_identifiant.py
 
 ---
 
-## XXVI. Ce que response_model fait
+## XXV. Ce que response_model fait
 
 ![Trois effets de la déclaration sur la réponse : documenter le schéma, valider ce qui est rendu, filtrer les champs non déclarés](assets/deck/ch05-response-model.svg)
 
@@ -1738,7 +1714,7 @@ $ python essai_identifiant.py
 
 ---
 
-## XXVII. Le filtre agit à la sérialisation
+## XXVI. Le filtre agit à la sérialisation
 
 ```python
 # essai_filtre.py
@@ -1769,7 +1745,7 @@ $ python essai_filtre.py
 
 ---
 
-## XXVIII. Quand le contrat de sortie casse
+## XXVII. Quand le contrat de sortie casse
 
 ```python
 # main.py
@@ -1791,7 +1767,7 @@ GET /salles/1
 
 ---
 
-## XXIX. Où lire le chemin du champ
+## XXVIII. Où lire le chemin du champ
 
 - `422` : la requête est lisible, son contenu ne passe pas.
 - `500` : le serveur a échoué de son côté.
@@ -1806,7 +1782,7 @@ Le premier segment suffit à savoir de quel côté de l'échange le contrat a c�
 
 ---
 
-## XXX. Le 422 est déjà exploitable
+## XXIX. Le 422 est déjà exploitable
 
 ```json
 {
@@ -1823,7 +1799,7 @@ Le premier segment suffit à savoir de quel côté de l'échange le contrat a c�
 
 ---
 
-## XXXI. La forme d'une erreur de validation
+## XXX. La forme d'une erreur de validation
 
 ```text
 {'type': 'less_than_equal', 'loc': ('capacite',),
@@ -1839,7 +1815,7 @@ Le premier segment suffit à savoir de quel côté de l'échange le contrat a c�
 
 ---
 
-## XXXII. Traduire une erreur pour un humain
+## XXXI. Traduire une erreur pour un humain
 
 ```python
 # main.py
@@ -1865,7 +1841,7 @@ def phrases(erreur: ValidationError) -> list[str]:
 
 ---
 
-## XXXIII. L'essayer sur une erreur réelle
+## XXXII. L'essayer sur une erreur réelle
 
 ```python
 # essai_phrases.py
@@ -1896,7 +1872,7 @@ $ python essai_phrases.py
 
 <!-- _class: exercise -->
 
-## XXXIV. Exercices du chapitre 05
+## XXXIII. Exercices du chapitre 05
 
 Énoncés et corrigés : [exercices 10 et 11](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/05-pydantic-validation-serialisation.md#05-exercices).
 
@@ -1911,18 +1887,12 @@ $ python essai_phrases.py
 
 # 06 - Construire un CRUD et choisir les codes HTTP
 
-## I. Qui écrit quel code
 
-- Créer, lire, modifier, supprimer
-- Ressource unique et collection
-- Les codes de succès et de refus
-- Identifiants et emplacement
 
-Exercices 12 à 14.
 
 ---
 
-## II. Quatre intentions, et parfois moins
+## I. Quatre intentions, et parfois moins
 
 | Intention | Route | Succès |
 | --- | --- | --- |
@@ -1939,7 +1909,7 @@ Exercices 12 à 14.
 
 ---
 
-## III. Remplacer ou modifier : ce que le corps efface
+## II. Remplacer ou modifier : ce que le corps efface
 
 ![Un corps partiel en PUT est refusé en 422, le même corps en PATCH ne touche qu'un champ](assets/deck/ch06-put-patch.svg)
 
@@ -1949,7 +1919,7 @@ Exercices 12 à 14.
 
 ---
 
-## IV. Deux adresses, et ce qu'elles désignent
+## III. Deux adresses, et ce qu'elles désignent
 
 | Adresse | Désigne | Méthodes |
 | --- | --- | --- |
@@ -1961,7 +1931,7 @@ Exercices 12 à 14.
 
 ---
 
-## V. Une collection vide n'est pas une erreur
+## IV. Une collection vide n'est pas une erreur
 
 - `GET /salles` sur un stockage vide rend `200` et `[]`.
 - Rien n'a échoué : l'ensemble demandé existe, et il est vide.
@@ -1970,7 +1940,7 @@ Exercices 12 à 14.
 
 ---
 
-## VI. La barre oblique finale
+## V. La barre oblique finale
 
 ![Le client demande /salles/, Starlette répond 307 et le client rejoue l'appel sur /salles](assets/deck/ch06-barre-oblique.svg)
 
@@ -1981,7 +1951,7 @@ Exercices 12 à 14.
 
 ---
 
-## VII. Trois succès, trois situations
+## VI. Trois succès, trois situations
 
 | Code | Quand | Ce que porte le corps |
 | --- | --- | --- |
@@ -1993,7 +1963,7 @@ Exercices 12 à 14.
 
 ---
 
-## VIII. Un 204 ne rend rien, et cela s'écrit
+## VII. Un 204 ne rend rien, et cela s'écrit
 
 ```python
 from fastapi import APIRouter, Response, status
@@ -2017,7 +1987,7 @@ def supprimer_salle(salle_id: int) -> Response:
 
 ---
 
-## IX. Le code de la création, exécutable
+## VIII. Le code de la création, exécutable
 
 ```python
 from itertools import count
@@ -2055,7 +2025,7 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 
 ---
 
-## X. Deux refus qui viennent de l'état
+## IX. Deux refus qui viennent de l'état
 
 | Code | Produit par | Déclencheur | Ce que le client doit faire |
 | --- | --- | --- | --- |
@@ -2067,7 +2037,7 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 
 ---
 
-## XI. Deux refus qui viennent de la demande
+## X. Deux refus qui viennent de la demande
 
 | Code | Produit par | Déclencheur | Ce que le client doit faire |
 | --- | --- | --- | --- |
@@ -2079,7 +2049,7 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 
 ---
 
-## XII. Trois familles sous le même 422
+## XI. Trois familles sous le même 422
 
 ![Le corps d'un 422 porte une liste detail : type dit pourquoi, loc dit où, msg le dit en clair](assets/deck/ch06-422.svg)
 
@@ -2088,7 +2058,7 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 
 ---
 
-## XIII. Six codes, et qui les pose
+## XII. Six codes, et qui les pose
 
 | Code | Produit par | Déclencheur |
 | --- | --- | --- |
@@ -2103,7 +2073,7 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 
 ---
 
-## XIV. Ce que la déclaration ne montre pas
+## XIII. Ce que la déclaration ne montre pas
 
 - Un `404` levé sans être déclaré reste documenté comme une route qui rend `200`.
 - `/docs` annonce `200`, `201`, `204` et `422`, jamais `404`.
@@ -2111,7 +2081,7 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 
 ---
 
-## XV. L'identifiant et l'adresse naissent côté serveur
+## XIV. L'identifiant et l'adresse naissent côté serveur
 
 ![Le client envoie nom et capacité, le serveur attribue l'identifiant et rend l'adresse dans Location](assets/deck/ch06-identifiant.svg)
 
@@ -2121,7 +2091,7 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 
 ---
 
-## XVI. Ce que le dictionnaire ne garantit pas
+## XV. Ce que le dictionnaire ne garantit pas
 
 | Limite | Ce qu'on observe |
 | --- | --- |
@@ -2132,7 +2102,7 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 
 ---
 
-## XVII. Ce qui ne changera pas quand la base arrivera
+## XVI. Ce qui ne changera pas quand la base arrivera
 
 - Adresses, méthodes, codes et modèles : rien de cela ne bouge.
 - Seul l'intérieur des fonctions change ; les signatures restent.
@@ -2140,7 +2110,7 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 
 ---
 
-## XVIII. Ce que rend la séquence
+## XVII. Ce que rend la séquence
 
 ```bash
 uvicorn main:app --reload
@@ -2159,7 +2129,7 @@ curl -s -i http://127.0.0.1:8000/salles/99
 
 ---
 
-## XIX. Lire une réponse, dans l'ordre
+## XVIII. Lire une réponse, dans l'ordre
 
 ![Le code d'abord, les en-têtes ensuite, le corps en dernier, et jamais comme une chaîne](assets/deck/ch06-lecture.svg)
 
@@ -2169,7 +2139,7 @@ curl -s -i http://127.0.0.1:8000/salles/99
 
 ---
 
-## XX. Ce qu'un test manuel prouve
+## XIX. Ce qu'un test manuel prouve
 
 - Que l'application démarre et répond.
 - Que le chemin nominal rend ce qu'on attend.
@@ -2177,7 +2147,7 @@ curl -s -i http://127.0.0.1:8000/salles/99
 
 ---
 
-## XXI. Ce qu'il ne prouve pas
+## XX. Ce qu'il ne prouve pas
 
 - Il ne laisse aucune trace : rien n'échoue quand une réponse change.
 - Rejoué sur un stockage déjà rempli, il rend d'autres codes.
@@ -2188,7 +2158,7 @@ curl -s -i http://127.0.0.1:8000/salles/99
 
 <!-- _class: exercise -->
 
-## XXII. Exercices du chapitre 06
+## XXI. Exercices du chapitre 06
 
 Énoncés et corrigés : [exercices 12 à 14](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/06-crud-et-codes-http.md#06-exercices).
 
@@ -2198,7 +2168,7 @@ curl -s -i http://127.0.0.1:8000/salles/99
 
 ---
 
-## XXIII. Ce que ce bloc a installé
+## XXII. Ce que ce bloc a installé
 
 - Trois succès et quatre refus, et chacun a un auteur.
 - Le code dit qui doit agir, jamais à quel point c'est grave.
@@ -2213,18 +2183,12 @@ curl -s -i http://127.0.0.1:8000/salles/99
 
 # 07 - Erreurs, exceptions et validation métier
 
-## I. Deux familles de refus, une seule enveloppe
 
-- Erreur de validation et erreur métier
-- Exceptions métier dédiées
-- Corps d'erreur stable et non bavard
-- Journalisation minimale côté serveur
 
-Exercices 15 et 16.
 
 ---
 
-## II. Qui décide du refus
+## I. Qui décide du refus
 
 | Famille | Ce qui est faux | Qui décide | Code |
 | --- | --- | --- | --- |
@@ -2237,7 +2201,7 @@ La famille se lit dans le code, avant tout message.
 
 ---
 
-## III. Ce que chaque code promet au client
+## II. Ce que chaque code promet au client
 
 ![Deux questions successives : la forme que décide le modèle d'entrée, puis l'état que décide votre code](assets/deck/ch07-deux-familles.svg)
 
@@ -2245,7 +2209,7 @@ La famille se lit dans le code, avant tout message.
 
 ---
 
-## IV. Ce que le schéma ne peut pas voir
+## III. Ce que le schéma ne peut pas voir
 
 - Le modèle d'entrée voit le corps reçu, jamais les salles enregistrées.
 - A101 passe dans une API vide, et se refuse dès qu'une A101 existe.
@@ -2254,7 +2218,7 @@ La famille se lit dans le code, avant tout message.
 
 ---
 
-## V. Pourquoi pas une exception de transport
+## IV. Pourquoi pas une exception de transport
 
 - Une règle qui lève `HTTPException` dépend du cadre web.
 - Elle ne se rejoue pas hors requête : pas de test seule.
@@ -2263,7 +2227,7 @@ La famille se lit dans le code, avant tout message.
 
 ---
 
-## VI. Une classe de base, une sous-classe par règle
+## V. Une classe de base, une sous-classe par règle
 
 Dans `main.py`, au niveau du module :
 
@@ -2289,7 +2253,7 @@ class SalleDejaConnue(ErreurMetier):
 
 ---
 
-## VII. Un code est un identifiant, pas une phrase
+## VI. Un code est un identifiant, pas une phrase
 
 - Minuscules, sans accent, avec des soulignés.
 - Un client programme sur le code, jamais sur le message.
@@ -2297,7 +2261,7 @@ class SalleDejaConnue(ErreurMetier):
 
 ---
 
-## VIII. La règle s'écrit où la décision se prend
+## VII. La règle s'écrit où la décision se prend
 
 Dans le module, `SALLES` et `SalleDejaConnue` étant définis :
 
@@ -2314,7 +2278,7 @@ def verifier_nom_libre(nom: str) -> None:
 
 ---
 
-## IX. Le gestionnaire qui traduit
+## VIII. Le gestionnaire qui traduit
 
 Dans `main.py`, sur l'objet `app` :
 
@@ -2340,7 +2304,7 @@ async def erreur_metier_handler(
 
 ---
 
-## X. Le trajet, de l'exception à l'enveloppe
+## IX. Le trajet, de l'exception à l'enveloppe
 
 ![L'exception porte son statut et son code, le gestionnaire la traduit en enveloppe code et message ; sans gestionnaire, le client reçoit un 500 muet](assets/deck/ch07-chemin-du-refus.svg)
 
@@ -2349,7 +2313,7 @@ async def erreur_metier_handler(
 
 ---
 
-## XI. Ce que le client reçoit
+## X. Ce que le client reçoit
 
 ```json
 {
@@ -2363,7 +2327,7 @@ async def erreur_metier_handler(
 
 ---
 
-## XII. Deux formes, un client qui casse
+## XI. Deux formes, un client qui casse
 
 - `detail` pour le `422` de Pydantic, `code` et `message` pour votre `409`.
 - Un client qui branche sur la forme porte deux traitements.
@@ -2371,7 +2335,7 @@ async def erreur_metier_handler(
 
 ---
 
-## XIII. Trois clés, trois lecteurs
+## XII. Trois clés, trois lecteurs
 
 | Clé | Quand | Pour qui |
 | --- | --- | --- |
@@ -2384,7 +2348,7 @@ async def erreur_metier_handler(
 
 ---
 
-## XIV. Ce qu'un corps d'erreur ne contient jamais
+## XIII. Ce qu'un corps d'erreur ne contient jamais
 
 - Une trace d'exécution, un message du moteur de base de données.
 - Un nom de table, un nom de champ interne, un jeton.
@@ -2392,7 +2356,7 @@ async def erreur_metier_handler(
 
 ---
 
-## XV. Une ligne de journal par refus
+## XIV. Une ligne de journal par refus
 
 ```python
 import logging
@@ -2419,7 +2383,7 @@ async def erreur_metier_handler(
 
 ---
 
-## XVI. Ce que la ligne contient
+## XV. Ce que la ligne contient
 
 ```text
 POST /salles -> 409 salle_deja_connue
@@ -2431,7 +2395,7 @@ POST /salles -> 409 salle_deja_connue
 
 ---
 
-## XVII. Ce qu'elle ne contient pas, et ce qui manque
+## XVI. Ce qu'elle ne contient pas, et ce qui manque
 
 ```text
 WARNING:reservation:POST /salles -> 409 salle_deja_connue
@@ -2443,7 +2407,7 @@ WARNING:reservation:POST /salles -> 409 salle_deja_connue
 
 ---
 
-## XVIII. Le try qui attrape ce qu'il ne comprend pas
+## XVII. Le try qui attrape ce qu'il ne comprend pas
 
 - Un `except Exception` attrape le refus légitime et le rend en `500`.
 - Le code et le message de la règle sont perdus.
@@ -2452,7 +2416,7 @@ WARNING:reservation:POST /salles -> 409 salle_deja_connue
 
 ---
 
-## XIX. N'attraper que ce que l'on sait traduire
+## XVIII. N'attraper que ce que l'on sait traduire
 
 | Situation | Avec `except Exception` | Ce que le code juste rend |
 | --- | --- | --- |
@@ -2465,13 +2429,13 @@ Le `500` de la dernière ligne est correct : ce qui ne l'est pas, c'est de l'obt
 
 ---
 
-## XX. Attraper, ou laisser remonter
+## XIX. Attraper, ou laisser remonter
 
 ![Le try ramène refus et panne au même 500 ; laisser remonter garde le 409 du domaine, le 409 d'une contrainte de base et la trace du 500](assets/deck/ch07-attraper.svg)
 
 ---
 
-## XXI. Le 500 est le code honnête
+## XX. Le 500 est le code honnête
 
 - Un `KeyError`, un `AttributeError` : un défaut de votre code.
 - Le `500` dit "j'ai échoué", et la trace reste entière pour corriger.
@@ -2481,7 +2445,7 @@ Le `500` de la dernière ligne est correct : ce qui ne l'est pas, c'est de l'obt
 
 <!-- _class: exercise -->
 
-## XXII. Exercices du chapitre 07
+## XXI. Exercices du chapitre 07
 
 Énoncés et corrigés : [exercices 15 et 16](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/07-erreurs-validation-metier.md#07-exercices).
 
@@ -2496,18 +2460,12 @@ Le `500` de la dernière ligne est correct : ce qui ne l'est pas, c'est de l'obt
 
 # 08 - Modélisation relationnelle pour une API
 
-## I. Ce qu'une colonne déclare
 
-- Table, ligne, colonne et type
-- Clé primaire et clé étrangère
-- Un-à-plusieurs et plusieurs-à-plusieurs
-- Contraintes et nullabilité
 
-Exercices 17 et 18.
 
 ---
 
-## II. Pourquoi un schéma
+## I. Pourquoi un schéma
 
 - Une API garde ses données : elle décide ce qu'elle range avant d'écrire du code.
 - Le schéma fixe ce que la base garantit, quel que soit le programme qui écrit.
@@ -2517,7 +2475,7 @@ Exercices 17 et 18.
 
 ---
 
-## III. Le schéma d'une médiathèque
+## II. Le schéma d'une médiathèque
 
 ```text
 CREATE TABLE auteur (
@@ -2539,7 +2497,7 @@ Chaque ligne est une décision : `NOT NULL` oblige, `PRIMARY KEY` identifie, `RE
 
 ---
 
-## IV. Une colonne déclare plus qu'un type
+## III. Une colonne déclare plus qu'un type
 
 | Ce que la colonne déclare | Ce qu'elle borne | Ce qu'elle ne dit pas |
 | --- | --- | --- |
@@ -2551,7 +2509,7 @@ Une base qui accepte tout ce que l'API refuse fait de l'API sa seule gardienne. 
 
 ---
 
-## V. Le type déclaré n'est pas le type tenu
+## IV. Le type déclaré n'est pas le type tenu
 
 ```text
 CREATE TABLE mesuree (annee INTEGER);
@@ -2573,7 +2531,7 @@ INSERT INTO mesuree_stricte (annee) VALUES ('douze');
 
 ---
 
-## VI. Les dates n'ont pas de type propre
+## V. Les dates n'ont pas de type propre
 
 ```text
 SELECT '2026-11-04' < '2026-12-01';   -- 1, vrai
@@ -2586,7 +2544,7 @@ SELECT '04/11/2026' < '01/12/2026';   -- 0, faux
 
 ---
 
-## VII. Une colonne ne dit pas la règle métier
+## VI. Une colonne ne dit pas la règle métier
 
 - Une colonne `date_emprunt` déclare une date, et rien de plus.
 - Elle ne dit pas que le prêt dure quinze jours, ni qu'il est autorisé.
@@ -2595,7 +2553,7 @@ SELECT '04/11/2026' < '01/12/2026';   -- 0, faux
 
 ---
 
-## VIII. Ce qui doit toujours être vrai, ce qui dépend du moment
+## VII. Ce qui doit toujours être vrai, ce qui dépend du moment
 
 | Dans la base | Dans le code |
 | --- | --- |
@@ -2607,7 +2565,7 @@ Une contrainte posée trop tôt coûte une migration ; posée trop tard, elle co
 
 ---
 
-## IX. Deux clés, deux rôles
+## VIII. Deux clés, deux rôles
 
 ![Une salle et ses réservations : id identifie la ligne, salle_id la rattache à sa salle](assets/deck/ch08-cles.svg)
 
@@ -2617,7 +2575,7 @@ Une contrainte posée trop tôt coûte une migration ; posée trop tard, elle co
 
 ---
 
-## X. La clé étrangère n'est tenue qu'après un réglage
+## IX. La clé étrangère n'est tenue qu'après un réglage
 
 ![Le sort d'une insertion fautive selon que le PRAGMA a été posé ou non sur la connexion](assets/deck/ch08-fk-connexion.svg)
 
@@ -2634,7 +2592,7 @@ VALUES ('Les Villes invisibles', 1972, 99);
 
 ---
 
-## XI. Supprimer un parent, trois réponses
+## X. Supprimer un parent, trois réponses
 
 ![Une salle supprimée : RESTRICT refuse, CASCADE emporte les réservations, SET NULL détache la réservation](assets/deck/ch08-suppression.svg)
 
@@ -2642,7 +2600,7 @@ VALUES ('Les Villes invisibles', 1972, 99);
 
 ---
 
-## XII. Le choix se raisonne par le coût de l'erreur
+## XI. Le choix se raisonne par le coût de l'erreur
 
 - `RESTRICT` oblige à traiter le cas : réaffecter les lignes, ou refuser avec un message.
 - `CASCADE` se réserve aux dépendances réelles, où l'enfant n'existe pas sans son parent.
@@ -2650,7 +2608,7 @@ VALUES ('Les Villes invisibles', 1972, 99);
 
 ---
 
-## XIII. Plusieurs-à-plusieurs : aucune colonne ne suffit
+## XII. Plusieurs-à-plusieurs : aucune colonne ne suffit
 
 ![Un livre peut avoir plusieurs auteurs et un auteur plusieurs livres : les deux côtés portent la patte multiple](assets/deck/ch08-relations.svg)
 
@@ -2659,7 +2617,7 @@ VALUES ('Les Villes invisibles', 1972, 99);
 
 ---
 
-## XIV. La table d'association
+## XIII. La table d'association
 
 ![La table livre_auteur entre livre et auteur, sa clé primaire composée des deux clés étrangères](assets/deck/ch08-association.svg)
 
@@ -2668,7 +2626,7 @@ VALUES ('Les Villes invisibles', 1972, 99);
 
 ---
 
-## XV. L'écrire, et ce que la base refuse
+## XIV. L'écrire, et ce que la base refuse
 
 ```text
 INSERT INTO auteur (id, nom, prenom) VALUES (2, 'Calvino', 'Italo');
@@ -2690,7 +2648,7 @@ INSERT INTO livre_auteur VALUES (3, 2);
 
 ---
 
-## XVI. Quand la liaison devient une entité
+## XV. Quand la liaison devient une entité
 
 ![Un emprunt porte son identifiant, ses deux dates et son emprunteur ; le livre le rejoint par livre_id](assets/deck/ch08-entite.svg)
 
@@ -2699,7 +2657,7 @@ INSERT INTO livre_auteur VALUES (3, 2);
 
 ---
 
-## XVII. Ce que l'API en expose
+## XVI. Ce que l'API en expose
 
 ![La table de liaison se traverse par la route du livre, l'entité emprunt se visite par la sienne](assets/deck/ch08-table-ressource.svg)
 
@@ -2708,7 +2666,7 @@ INSERT INTO livre_auteur VALUES (3, 2);
 
 ---
 
-## XVIII. `NULL` n'est pas une valeur
+## XVII. `NULL` n'est pas une valeur
 
 ```text
 SELECT count(*), count(date_retour) FROM emprunt;
@@ -2721,7 +2679,7 @@ SELECT count(*), count(date_retour) FROM emprunt;
 
 ---
 
-## XIX. Le filtre qui écarte une ligne sans rien dire
+## XVIII. Le filtre qui écarte une ligne sans rien dire
 
 ```text
 SELECT id FROM emprunt WHERE date_retour != '2026-11-18';
@@ -2738,7 +2696,7 @@ WHERE date_retour IS NULL OR date_retour != '2026-11-18';
 
 ---
 
-## XX. Choisir la nullabilité
+## XIX. Choisir la nullabilité
 
 ![Trois questions qui mènent à NOT NULL, à une colonne nullable documentée, ou à une valeur par défaut](assets/deck/ch08-nullabilite.svg)
 
@@ -2748,7 +2706,7 @@ WHERE date_retour IS NULL OR date_retour != '2026-11-18';
 
 ---
 
-## XXI. Ce que les contraintes garantissent
+## XX. Ce que les contraintes garantissent
 
 | Contrainte | Ce qu'elle garantit | Ce qu'elle ne fait pas |
 | --- | --- | --- |
@@ -2761,7 +2719,7 @@ WHERE date_retour IS NULL OR date_retour != '2026-11-18';
 
 ---
 
-## XXII. Un schéma déclaré n'est pas un schéma garanti
+## XXI. Un schéma déclaré n'est pas un schéma garanti
 
 - Le type n'est tenu qu'en table `STRICT`.
 - La clé étrangère n'est tenue qu'après `PRAGMA foreign_keys = ON`.
@@ -2771,7 +2729,7 @@ WHERE date_retour IS NULL OR date_retour != '2026-11-18';
 
 <!-- _class: exercise -->
 
-## XXIII. Exercices du chapitre 08
+## XXII. Exercices du chapitre 08
 
 Énoncés et corrigés : [exercices 17 et 18](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/08-modelisation-relationnelle.md#08-exercices).
 
@@ -2786,18 +2744,12 @@ WHERE date_retour IS NULL OR date_retour != '2026-11-18';
 
 # 09 - SQLModel : tables, relations et sessions
 
-## I. Du schéma au code, et ce que le code ajoute
 
-- Modèle de table et modèle de données
-- Moteur et session
-- Relations et clés étrangères
-- Cycle de vie d'une session
 
-Exercices 19 et 20.
 
 ---
 
-## II. Pourquoi deux modèles pour une même forme
+## I. Pourquoi deux modèles pour une même forme
 
 Un modèle de table décrit une ligne telle que la base la rend. Un modèle de données valide ce qu'un client envoie. Un seul argument les sépare :
 
@@ -2819,7 +2771,7 @@ class Salle(SQLModel, table=True):
 
 ---
 
-## III. Les deux rôles, en regard
+## II. Les deux rôles, en regard
 
 | | Modèle de données | Modèle de table |
 | --- | --- | --- |
@@ -2832,7 +2784,7 @@ class Salle(SQLModel, table=True):
 
 ---
 
-## IV. Pourquoi un moteur, et une session
+## III. Pourquoi un moteur, et une session
 
 Le moteur dit où est la base et fabrique les connexions ; la session organise un travail sur cette base. On crée le premier une fois, on ouvre la seconde à chaque travail.
 
@@ -2848,7 +2800,7 @@ engine = create_engine("sqlite:///./mediatheque.db")
 
 ---
 
-## V. Trois formes d'URL, trois cibles
+## IV. Trois formes d'URL, trois cibles
 
 | URL | Ce que désigne |
 | --- | --- |
@@ -2860,7 +2812,7 @@ Le chemin relatif se résout depuis le dossier de lancement du processus, pas de
 
 ---
 
-## VI. Moteur, pool, session, objet
+## V. Moteur, pool, session, objet
 
 ![Un moteur unique ouvre des connexions à la demande ; chaque session borne un travail et ne voit que ce qui est validé](assets/deck/ch09-moteur-session.svg)
 
@@ -2868,7 +2820,7 @@ Le chemin relatif se résout depuis le dossier de lancement du processus, pas de
 
 ---
 
-## VII. L'ORM écrit le SQL à votre place, `echo=True` le montre
+## VI. L'ORM écrit le SQL à votre place, `echo=True` le montre
 
 ```python
 from sqlmodel import create_engine
@@ -2882,7 +2834,7 @@ engine = create_engine("sqlite:///./mediatheque.db", echo=True)
 
 ---
 
-## VIII. Ce que le DDL révèle
+## VII. Ce que le DDL révèle
 
 Le modèle `Livre` du chapitre, créé avec `echo=True`, produit ce DDL :
 
@@ -2900,7 +2852,7 @@ CREATE TABLE livre (
 
 ---
 
-## IX. Trois appels, trois façons d'atteindre une ligne
+## VIII. Trois appels, trois façons d'atteindre une ligne
 
 ```python
 from sqlmodel import Session, select
@@ -2917,7 +2869,7 @@ with Session(engine) as session:
 
 ---
 
-## X. Ce que chaque appel rend quand la ligne manque
+## IX. Ce que chaque appel rend quand la ligne manque
 
 | Appel | Ligne absente |
 | --- | --- |
@@ -2929,7 +2881,7 @@ with Session(engine) as session:
 
 ---
 
-## XI. Le `with` borne le travail, il ne le valide pas
+## X. Le `with` borne le travail, il ne le valide pas
 
 ```python
 from sqlmodel import Session
@@ -2944,7 +2896,7 @@ with Session(engine) as session:
 
 ---
 
-## XII. Les états d'un objet
+## XI. Les états d'un objet
 
 ![Un objet passe de construit à ajouté, puis persistant ; le commit l'expire, la fermeture le détache, le rollback le ramène à construit](assets/deck/ch09-etats-objet.svg)
 
@@ -2953,7 +2905,7 @@ with Session(engine) as session:
 
 ---
 
-## XIII. add, flush, commit, rollback
+## XII. add, flush, commit, rollback
 
 ![Un objet passe de l'attente à la base : add le suit, flush écrit, commit valide, rollback abandonne](assets/deck/ch09-cycle-session.svg)
 
@@ -2962,7 +2914,7 @@ with Session(engine) as session:
 
 ---
 
-## XIV. Après un rollback, la mémoire garde l'identifiant
+## XIII. Après un rollback, la mémoire garde l'identifiant
 
 Sur un `Livre` ajouté, flushé puis annulé, la trace mesurée :
 
@@ -2980,7 +2932,7 @@ lignes en base      : 0
 
 ---
 
-## XV. Ce que fait le commit aux valeurs lues
+## XIV. Ce que fait le commit aux valeurs lues
 
 Après un `commit`, l'objet ne garde que son état interne :
 
@@ -2996,7 +2948,7 @@ lecture du titre ensuite  : la valeur revient, par un SELECT
 
 ---
 
-## XVI. Trois sorties de l'objet détaché
+## XV. Trois sorties de l'objet détaché
 
 | Sortie | Ce qu'elle coûte |
 | --- | --- |
@@ -3006,7 +2958,7 @@ lecture du titre ensuite  : la valeur revient, par un SELECT
 
 ---
 
-## XVII. La clé étrangère est une colonne, la relation un attribut
+## XVI. La clé étrangère est une colonne, la relation un attribut
 
 - `Relationship` ajoute un attribut Python ; la clé étrangère crée la colonne.
 - `back_populates` relie les deux sens : `Auteur.livres` et `Livre.auteur`.
@@ -3014,7 +2966,7 @@ lecture du titre ensuite  : la valeur revient, par un SELECT
 
 ---
 
-## XVIII. Comment on écrit les deux sens
+## XVII. Comment on écrit les deux sens
 
 ```python
 from sqlmodel import Field, Relationship, SQLModel
@@ -3039,7 +2991,7 @@ class Livre(SQLModel, table=True):
 
 ---
 
-## XIX. Deux formes de relation, deux écritures
+## XVIII. Deux formes de relation, deux écritures
 
 ![Un auteur a plusieurs livres par auteur_id ; livres et étiquettes passent par la table livreetiquette](assets/deck/ch09-relations.svg)
 
@@ -3048,7 +3000,7 @@ class Livre(SQLModel, table=True):
 
 ---
 
-## XX. Le piège des guillemets
+## XIX. Le piège des guillemets
 
 Mettre l'union entière entre guillemets échoue au premier objet construit :
 
@@ -3063,7 +3015,7 @@ InvalidRequestError: ... expression 'Auteur | None' failed to locate a name
 
 ---
 
-## XXI. Plusieurs-à-plusieurs : link_model
+## XX. Plusieurs-à-plusieurs : link_model
 
 | Geste | Ce que la base fait |
 | --- | --- |
@@ -3076,7 +3028,7 @@ InvalidRequestError: ... expression 'Auteur | None' failed to locate a name
 
 ---
 
-## XXII. Pourquoi create_all a besoin des modèles importés
+## XXI. Pourquoi create_all a besoin des modèles importés
 
 ![La classe entre dans le registre des métadonnées ; create_all ne crée que les tables absentes](assets/deck/ch09-create-all.svg)
 
@@ -3093,7 +3045,7 @@ SQLModel.metadata.create_all(engine)
 
 ---
 
-## XXIII. create_all ne fait pas évoluer une base
+## XXII. create_all ne fait pas évoluer une base
 
 Sur le même fichier, un second modèle a gagné une colonne `annee` :
 
@@ -3107,7 +3059,7 @@ OperationalError: no such column: livre.annee
 
 ---
 
-## XXIV. Pourquoi brancher les clés étrangères à la connexion
+## XXIII. Pourquoi brancher les clés étrangères à la connexion
 
 Une clé étrangère SQLite n'est pas appliquée sans réglage, et ce réglage vaut pour la connexion, pas pour le fichier :
 
@@ -3127,7 +3079,7 @@ def active_les_cles_etrangeres(dbapi_connection, _record):
 
 ---
 
-## XXV. Ce que le réglage change, mesuré
+## XXIV. Ce que le réglage change, mesuré
 
 | Situation | Sans le réglage | Avec le réglage |
 | --- | --- | --- |
@@ -3140,7 +3092,7 @@ def active_les_cles_etrangeres(dbapi_connection, _record):
 
 <!-- _class: exercise -->
 
-## XXVI. Exercices du chapitre 09
+## XXV. Exercices du chapitre 09
 
 Énoncés et corrigés : [exercices 19 et 20](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/09-sqlmodel-tables-relations.md#09-exercices).
 
@@ -3155,18 +3107,12 @@ def active_les_cles_etrangeres(dbapi_connection, _record):
 
 # 10 - CRUD persistant et requêtes
 
-## I. De la mémoire à la table, ce qui ne change pas
 
-- Remplacer le stockage mémoire
-- Créer et lire
-- Filtres, tri et pagination
-- Gérer les doublons et les absences
 
-Exercices 21 et 22.
 
 ---
 
-## II. Pourquoi une table plutôt qu'un dictionnaire
+## I. Pourquoi une table plutôt qu'un dictionnaire
 
 | Ce que le métier demande | Un dictionnaire | Une table |
 | --- | --- | --- |
@@ -3179,7 +3125,7 @@ Aucun des quatre ne se rattrape par du code applicatif : la base les tient à la
 
 ---
 
-## III. Le trajet d'une requête jusqu'à la base
+## II. Le trajet d'une requête jusqu'à la base
 
 ![La dépendance ouvre la session, la route construit la requête, l'ORM et le moteur la traduisent en SQL, la base rend les lignes, la réponse est sérialisée et la session se referme](assets/deck/ch10-trajet-requete.svg)
 
@@ -3188,7 +3134,7 @@ Aucun des quatre ne se rattrape par du code applicatif : la base les tient à la
 
 ---
 
-## IV. La dépendance : `database.py`
+## III. La dépendance : `database.py`
 
 ```python
 # database.py
@@ -3218,7 +3164,7 @@ SessionDep = Annotated[Session, Depends(get_session)]
 
 ---
 
-## V. L'intégration : la route reçoit une session
+## IV. L'intégration : la route reçoit une session
 
 ```python
 # main.py
@@ -3245,7 +3191,7 @@ def lister_salles(session: SessionDep) -> list[Salle]:
 
 ---
 
-## VI. Ce qu'un `commit` écrit
+## V. Ce qu'un `commit` écrit
 
 ![add place l'objet sans rien écrire, commit écrit et attribue l'identifiant, refresh relit la ligne, une contrainte refusée lève et impose un rollback](assets/deck/ch10-commit.svg)
 
@@ -3254,7 +3200,7 @@ def lister_salles(session: SessionDep) -> list[Salle]:
 
 ---
 
-## VII. `first`, `one`, `one_or_none` : ce qu'elles font d'un imprévu
+## VI. `first`, `one`, `one_or_none` : ce qu'elles font d'un imprévu
 
 | Méthode | Aucun résultat | Un seul | Plusieurs |
 | --- | --- | --- | --- |
@@ -3269,7 +3215,7 @@ def lister_salles(session: SessionDep) -> list[Salle]:
 
 ---
 
-## VIII. Une route qui filtre, trie et borne
+## VII. Une route qui filtre, trie et borne
 
 ```python
 # main.py
@@ -3311,7 +3257,7 @@ def lister_salles(
 
 ---
 
-## IX. Le tri vient d'une liste fermée
+## VIII. Le tri vient d'une liste fermée
 
 | Ce que reçoit le client | Ce que la route emploie |
 | --- | --- |
@@ -3324,7 +3270,7 @@ def lister_salles(
 
 ---
 
-## X. Une page dit ce qu'elle rend, pas ce qui reste
+## IX. Une page dit ce qu'elle rend, pas ce qui reste
 
 - Le total et le nombre d'éléments rendus sont deux informations.
 - Une pagination qui ne donne que le second laisse deviner la suite.
@@ -3333,7 +3279,7 @@ def lister_salles(
 
 ---
 
-## XI. Une collection vide est une réponse, pas une erreur
+## X. Une collection vide est une réponse, pas une erreur
 
 - `GET /salles` sur une base neuve rend `200` et `[]`.
 - `GET /salles/1/reservations` rend `[]` si la salle 1 existe.
@@ -3342,7 +3288,7 @@ def lister_salles(
 
 ---
 
-## XII. Quatre refus métier, une enveloppe
+## XI. Quatre refus métier, une enveloppe
 
 | Situation | Code | Corps |
 | --- | --- | --- |
@@ -3358,7 +3304,7 @@ def lister_salles(
 
 ---
 
-## XIII. Trois refus à ne pas confondre
+## XII. Trois refus à ne pas confondre
 
 | Situation | Code | Ce que le client comprend |
 | --- | --- | --- |
@@ -3371,7 +3317,7 @@ def lister_salles(
 
 ---
 
-## XIV. L'enveloppe d'un refus, telle qu'elle sort
+## XIII. L'enveloppe d'un refus, telle qu'elle sort
 
 ```json
 {
@@ -3389,7 +3335,7 @@ def lister_salles(
 
 ---
 
-## XV. Un doublon : trois lignes de défense
+## XIV. Un doublon : trois lignes de défense
 
 ![Le test préalable laisse passer deux clients, le commit tranche, la trappe traduit le refus en 409](assets/deck/ch10-doublon-defense.svg)
 
@@ -3398,7 +3344,7 @@ def lister_salles(
 
 ---
 
-## XVI. La trappe `IntegrityError`, dans l'ordre
+## XV. La trappe `IntegrityError`, dans l'ordre
 
 ```python
 # main.py, dans la route de création
@@ -3424,7 +3370,7 @@ session.refresh(reservation)
 
 ---
 
-## XVII. Un `SELECT` avant l'`INSERT` ne garantit rien
+## XVI. Un `SELECT` avant l'`INSERT` ne garantit rien
 
 ![Deux clients passent le même test et insèrent ; un seul commit aboutit, l'autre lève](assets/deck/ch10-course-select-insert.svg)
 
@@ -3433,7 +3379,7 @@ session.refresh(reservation)
 
 ---
 
-## XVIII. `where()` envoie une valeur, jamais de la syntaxe
+## XVII. `where()` envoie une valeur, jamais de la syntaxe
 
 ```python
 # main.py, dans une route qui a reçu session
@@ -3454,7 +3400,7 @@ session.exec(select(Reservation).where(Reservation.demandeur == demandeur))
 
 ---
 
-## XIX. Le chargement différé, et le N+1
+## XVIII. Le chargement différé, et le N+1
 
 ![Sans selectinload, une requête pour la liste puis une par ligne ; avec selectinload, deux requêtes en tout](assets/deck/ch10-n-plus-un.svg)
 
@@ -3464,7 +3410,7 @@ session.exec(select(Reservation).where(Reservation.demandeur == demandeur))
 
 ---
 
-## XX. Charger ce qu'on va sérialiser
+## XIX. Charger ce qu'on va sérialiser
 
 ```python
 # main.py, dans une route qui a reçu session
@@ -3483,7 +3429,7 @@ reservations = session.exec(statement).all()
 
 ---
 
-## XXI. Supprimer un parent qui a des enfants
+## XX. Supprimer un parent qui a des enfants
 
 | Acteur | Ce qu'il décide |
 | --- | --- |
@@ -3498,7 +3444,7 @@ reservations = session.exec(statement).all()
 
 ---
 
-## XXII. Ce que l'ORM ne fait pas
+## XXI. Ce que l'ORM ne fait pas
 
 - Il ne décide pas de l'ordre des lignes : sans `order_by`, aucun ordre.
 - Il n'applique pas les contraintes qu'il n'a pas déclarées.
@@ -3509,7 +3455,7 @@ reservations = session.exec(statement).all()
 
 <!-- _class: exercise -->
 
-## XXIII. Exercices du chapitre 10
+## XXII. Exercices du chapitre 10
 
 Énoncés et corrigés : [exercices 21 et 22](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/10-crud-persistant-requetes.md#10-exercices).
 
@@ -3518,7 +3464,7 @@ reservations = session.exec(statement).all()
 
 ---
 
-## XXIV. Ce que ce bloc a livré
+## XXIII. Ce que ce bloc a livré
 
 - Une session par requête, ouverte par une dépendance et refermée.
 - Le `commit` écrit, le `rollback` abandonne : seul un `commit` fait exister.
@@ -3533,18 +3479,12 @@ reservations = session.exec(statement).all()
 
 # 11 - Configuration et structure d'un projet d'API
 
-## I. Assembler sans se connecter
 
-- Arborescence minimale
-- Routeurs, schémas, modèles et services
-- Configuration par variables d'environnement
-- Éviter les effets de bord à l'import
 
-Exercices 23 et 24.
 
 ---
 
-## II. Ce qui se dégrade dans un fichier unique
+## I. Ce qui se dégrade dans un fichier unique
 
 | Ce qui se dégrade | Pourquoi ça coûte |
 | --- | --- |
@@ -3558,7 +3498,7 @@ Un fichier unique reste la bonne forme pour une API de trois routes : le seuil n
 
 ---
 
-## III. L'arborescence du projet
+## II. L'arborescence du projet
 
 ![L'arbre réel du projet de réservation : ce qui reste à la racine, et les cinq entrées de app/ avec leur rôle](assets/deck/ch11-arborescence.svg)
 
@@ -3567,7 +3507,7 @@ Un fichier unique reste la bonne forme pour une API de trois routes : le seuil n
 
 ---
 
-## IV. Le fichier qui décrit les dépendances
+## III. Le fichier qui décrit les dépendances
 
 ```text
 # requirements.txt
@@ -3584,7 +3524,7 @@ python-dotenv
 
 ---
 
-## V. Engendrer la liste, pas la deviner
+## IV. Engendrer la liste, pas la deviner
 
 ```bash
 python -m pip freeze > requirements.txt
@@ -3596,7 +3536,7 @@ python -m pip freeze > requirements.txt
 
 ---
 
-## VI. L'interpréteur et le dossier de travail
+## V. L'interpréteur et le dossier de travail
 
 - L'IDE doit pointer l'interpréteur du `.venv`, sinon l'import échoue alors que l'installation a réussi.
 - Le dossier de travail doit être la racine du projet : c'est lui qui décide de la résolution des imports.
@@ -3604,7 +3544,7 @@ python -m pip freeze > requirements.txt
 
 ---
 
-## VII. Une responsabilité par dossier
+## VI. Une responsabilité par dossier
 
 | Dossier | Responsabilité | Ce qu'il ne fait pas |
 | --- | --- | --- |
@@ -3618,7 +3558,7 @@ python -m pip freeze > requirements.txt
 
 ---
 
-## VIII. Le fichier principal assemble
+## VII. Le fichier principal assemble
 
 ![Deux routeurs montés sous API_PREFIX, et les adresses qu'ils publient](assets/deck/ch11-assemblage.svg)
 
@@ -3627,7 +3567,7 @@ python -m pip freeze > requirements.txt
 
 ---
 
-## IX. Ce que contient `app/main.py`
+## VIII. Ce que contient `app/main.py`
 
 ```python
 # app/main.py
@@ -3648,7 +3588,7 @@ app.include_router(reservations.router, prefix=API_PREFIX)
 
 ---
 
-## X. Importer dans un paquet : absolu ou relatif
+## IX. Importer dans un paquet : absolu ou relatif
 
 ![Deux façons de lancer le même fichier : en module depuis la racine, les deux formes d'import se résolvent ; en script, ni l'une ni l'autre](assets/deck/ch11-imports.svg)
 
@@ -3657,7 +3597,7 @@ app.include_router(reservations.router, prefix=API_PREFIX)
 
 ---
 
-## XI. Ce que Python répond
+## X. Ce que Python répond
 
 ```python
 # app/main.py
@@ -3678,7 +3618,7 @@ ImportError: attempted relative import with no known parent package
 
 ---
 
-## XII. La configuration sort du code
+## XI. La configuration sort du code
 
 - La même application, une autre base : le code ne change pas.
 - Une valeur écrite dans le code se change par un commit.
@@ -3687,7 +3627,7 @@ ImportError: attempted relative import with no known parent package
 
 ---
 
-## XIII. Le module de configuration
+## XII. Le module de configuration
 
 ```python
 # app/conf/settings.py
@@ -3707,7 +3647,7 @@ SQL_ECHO = os.environ.get("SQL_ECHO", "false").lower() == "true"
 
 ---
 
-## XIV. Le chemin d'une variable d'environnement
+## XIII. Le chemin d'une variable d'environnement
 
 ![Deux sources, un seul environnement de processus, puis une seule porte de lecture dans le code](assets/deck/ch11-config.svg)
 
@@ -3715,7 +3655,7 @@ SQL_ECHO = os.environ.get("SQL_ECHO", "false").lower() == "true"
 
 ---
 
-## XV. Variable absente : silence ou erreur
+## XIV. Variable absente : silence ou erreur
 
 | Lecture | Si la variable manque | Quand l'erreur apparaît |
 | --- | --- | --- |
@@ -3726,7 +3666,7 @@ Un repli quand la valeur par défaut est sans danger, une erreur franche quand a
 
 ---
 
-## XVI. Le `.env.example`, et ce qui ne se commite pas
+## XV. Le `.env.example`, et ce qui ne se commite pas
 
 | Fichier | Versionné | Rôle |
 | --- | --- | --- |
@@ -3739,7 +3679,7 @@ Un repli quand la valeur par défaut est sans danger, une erreur franche quand a
 
 ---
 
-## XVII. Le moteur et la session, dans un module
+## XVI. Le moteur et la session, dans un module
 
 ```python
 # app/db/session.py
@@ -3763,7 +3703,7 @@ def get_session() -> Iterator[Session]:
 
 ---
 
-## XVIII. Ce que la dépendance fait, et ne fait pas
+## XVII. Ce que la dépendance fait, et ne fait pas
 
 ![La dépendance ouvre la session avant la route, la cède par yield, puis le bloc with la ferme au retour](assets/deck/ch11-session.svg)
 
@@ -3774,7 +3714,7 @@ def get_session() -> Iterator[Session]:
 
 ---
 
-## XIX. Ce qui peut tourner à l'import
+## XVIII. Ce qui peut tourner à l'import
 
 ![La frontière passe entre lire le processus et toucher une ressource extérieure : d'un côté l'environnement et le pool, de l'autre la connexion et le schéma](assets/deck/ch11-import.svg)
 
@@ -3787,7 +3727,7 @@ def get_session() -> Iterator[Session]:
 
 <!-- _class: exercise -->
 
-## XX. Exercices du chapitre 11
+## XIX. Exercices du chapitre 11
 
 Énoncés et corrigés : [exercices 23 et 24](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/11-configuration-structure-projet.md#11-exercices).
 
@@ -3803,17 +3743,12 @@ def get_session() -> Iterator[Session]:
 
 # 12 - Tests de base avec pytest et TestClient
 
-## I. Prouver sans lancer de serveur
 
-- Pourquoi un test de fumée
-- Découverte et assertions
-- Client de test et base de test
 
-Exercices 25 et 26.
 
 ---
 
-## II. Trois vérifications, pas une de plus
+## I. Trois vérifications, pas une de plus
 
 - L'application s'importe, et ses modules se trouvent.
 - Une route répond avec le statut annoncé par son contrat.
@@ -3823,7 +3758,7 @@ Un test de fumée ne mesure pas la qualité : il constate que le service tient d
 
 ---
 
-## III. Ce que le test attrape, ce qu'il laisse passer
+## II. Ce que le test attrape, ce qu'il laisse passer
 
 | Ce qu'il attrape | Ce qu'il laisse passer |
 | --- | --- |
@@ -3834,14 +3769,14 @@ Un test de fumée ne mesure pas la qualité : il constate que le service tient d
 
 ---
 
-## IV. Un message n'est pas un contrat
+## III. Un message n'est pas un contrat
 
 - Un test qui vérifie un message mot pour mot casse à la première reformulation.
 - Il n'apprend rien sur le contrat, et il faut le réécrire à chaque fois.
 
 ---
 
-## V. Un test qui n'échoue jamais ne protège rien
+## IV. Un test qui n'échoue jamais ne protège rien
 
 - Il faut le voir échouer une fois, sans quoi il ne prouve rien.
 - On provoque donc le défaut exprès, on lit l'échec, puis on rétablit.
@@ -3849,7 +3784,7 @@ Un test de fumée ne mesure pas la qualité : il constate que le service tient d
 
 ---
 
-## VI. Un test, trois temps
+## V. Un test, trois temps
 
 ![Préparer un état connu, appeler une fois, vérifier le code puis le corps](assets/deck/ch12-trois-temps.svg)
 
@@ -3859,7 +3794,7 @@ Un test de fumée ne mesure pas la qualité : il constate que le service tient d
 
 ---
 
-## VII. Ce que pytest regarde
+## VI. Ce que pytest regarde
 
 ![De la racine du projet aux fonctions exécutées, et ce qui est ignoré](assets/deck/ch12-decouverte.svg)
 
@@ -3869,7 +3804,7 @@ Un test de fumée ne mesure pas la qualité : il constate que le service tient d
 
 ---
 
-## VIII. Le plus petit test possible
+## VII. Le plus petit test possible
 
 ```python
 # tests/test_premier.py
@@ -3882,7 +3817,7 @@ def test_addition():
 
 ---
 
-## IX. Lancer la campagne depuis la racine
+## VIII. Lancer la campagne depuis la racine
 
 ```bash
 python -m pytest -q
@@ -3895,7 +3830,7 @@ python -m pytest -q
 
 ---
 
-## X. Deux paquets hors de l'application
+## IX. Deux paquets hors de l'application
 
 ```text
 # requirements-dev.txt
@@ -3909,7 +3844,7 @@ httpx
 
 ---
 
-## XI. Appeler l'application sans serveur ni port
+## X. Appeler l'application sans serveur ni port
 
 ```python
 # tests/test_reservations.py
@@ -3932,7 +3867,7 @@ def test_lister_salles_vide() -> None:
 
 ---
 
-## XII. Ce que le client de test fait vraiment
+## XI. Ce que le client de test fait vraiment
 
 ![En production le transport est traversé, en test il est court-circuité](assets/deck/ch12-client-test.svg)
 
@@ -3943,7 +3878,7 @@ def test_lister_salles_vide() -> None:
 
 ---
 
-## XIII. Trois assertions pour une création
+## XII. Trois assertions pour une création
 
 ```python
 # dans le test, après client.post(...)
@@ -3958,7 +3893,7 @@ assert "id" in corps                 # le serveur a décidé quelque chose de pl
 
 ---
 
-## XIV. Un refus se lit comme un succès
+## XIII. Un refus se lit comme un succès
 
 ```python
 # dans le test, après un POST au corps incomplet
@@ -3973,7 +3908,7 @@ assert detail[0]["loc"] == ["body", "salle_id"]
 
 ---
 
-## XV. Le corps d'un refus, champ par champ
+## XIV. Le corps d'un refus, champ par champ
 
 ```json
 {
@@ -3993,7 +3928,7 @@ assert detail[0]["loc"] == ["body", "salle_id"]
 
 ---
 
-## XVI. Pourquoi une base de test
+## XV. Pourquoi une base de test
 
 - Un client construit ainsi lit la base de `DATABASE_URL`, et y écrit une vraie ligne.
 - Relancé deux fois, il en écrit deux : le jour où l'API refuse un doublon, il échoue.
@@ -4001,7 +3936,7 @@ assert detail[0]["loc"] == ["body", "salle_id"]
 
 ---
 
-## XVII. Le moteur, et pourquoi StaticPool
+## XVI. Le moteur, et pourquoi StaticPool
 
 ```python
 # tests/test_reservations.py - le même fichier, complété
@@ -4025,7 +3960,7 @@ MOTEUR_TEST = create_engine(
 
 ---
 
-## XVIII. La session de test, et le client neuf
+## XVII. La session de test, et le client neuf
 
 ```python
 def _session_de_test():
@@ -4048,7 +3983,7 @@ def client_de_test() -> TestClient:
 
 ---
 
-## XIX. Le trajet complet, du test à la base
+## XVIII. Le trajet complet, du test à la base
 
 ![Le test passe par le client, l'application, puis la session substituée jusqu'à la base en mémoire](assets/deck/ch12-base-test.svg)
 
@@ -4058,7 +3993,7 @@ def client_de_test() -> TestClient:
 
 ---
 
-## XX. Ce que la base de test ne prouve pas
+## XIX. Ce que la base de test ne prouve pas
 
 | Limite | Ce qui échappe au test |
 | --- | --- |
@@ -4072,7 +4007,7 @@ def client_de_test() -> TestClient:
 
 <!-- _class: exercise -->
 
-## XXI. Exercices du chapitre 12
+## XX. Exercices du chapitre 12
 
 Énoncés et corrigés : [exercices 25 et 26](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/12-tests-de-base-pytest-testclient.md#12-exercices).
 
@@ -4087,18 +4022,12 @@ def client_de_test() -> TestClient:
 
 # 13 - Rappel Docker et exécution locale
 
-## I. L'API hors du poste, sans rien réinstaller
 
-- Le fichier SQLite comme base de l'application
-- Image, conteneur et volume
-- Un fichier de construction simple
-- Variables d'environnement et réseau local
 
-Exercices 27 et 28.
 
 ---
 
-## II. Un fichier, pas un serveur
+## I. Un fichier, pas un serveur
 
 ![La bibliothèque sqlite3 vit dans le processus de l'API et écrit un fichier du disque, sans serveur à joindre](assets/deck/ch13-fichier.svg)
 
@@ -4106,7 +4035,7 @@ Exercices 27 et 28.
 
 ---
 
-## III. Lire l'adresse dans l'environnement
+## II. Lire l'adresse dans l'environnement
 
 ```python
 import os
@@ -4128,7 +4057,7 @@ uvicorn app.main:app --port 8000
 
 ---
 
-## IV. Trois objets, et deux façons de monter un dossier
+## III. Trois objets, et deux façons de monter un dossier
 
 | Objet | Ce que c'est | Ce qui survit |
 | --- | --- | --- |
@@ -4139,13 +4068,13 @@ uvicorn app.main:app --port 8000
 
 ---
 
-## V. Ce qui survit à quoi
+## IV. Ce qui survit à quoi
 
 ![Une image lance un conteneur ; ce qu'il écrit dans sa couche meurt à l'arrêt, seuls le volume nommé et le dossier monté restent](assets/deck/ch13-survie.svg)
 
 ---
 
-## VI. Le piège de l'atelier
+## V. Le piège de l'atelier
 
 - Sans montage, la base disparaît avec le conteneur qui l'a écrite.
 - Le dossier monté survit à tout et se sauvegarde depuis l'hôte.
@@ -4153,7 +4082,7 @@ uvicorn app.main:app --port 8000
 
 ---
 
-## VII. Les sept instructions du Dockerfile
+## VI. Les sept instructions du Dockerfile
 
 | Instruction | Rôle |
 | --- | --- |
@@ -4169,7 +4098,7 @@ uvicorn app.main:app --port 8000
 
 ---
 
-## VIII. L'ordre des instructions n'est pas cosmétique
+## VII. L'ordre des instructions n'est pas cosmétique
 
 ![Les dépendances sont copiées et installées avant le code, ce qui garde la couche d'installation réutilisable](assets/deck/ch13-couches.svg)
 
@@ -4178,7 +4107,7 @@ uvicorn app.main:app --port 8000
 
 ---
 
-## IX. Le Dockerfile de l'API
+## VIII. Le Dockerfile de l'API
 
 ```dockerfile
 FROM python:3.12-slim
@@ -4204,7 +4133,7 @@ docker run --rm -p 8000:8000 reservation-api:0.1
 
 ---
 
-## X. Exclure ce qui n'a rien à faire dans l'image
+## IX. Exclure ce qui n'a rien à faire dans l'image
 
 ```text
 .git
@@ -4220,7 +4149,7 @@ data
 
 ---
 
-## XI. 0.0.0.0, et EXPOSE n'ouvre rien
+## X. 0.0.0.0, et EXPOSE n'ouvre rien
 
 ![Le port publié relie le poste au conteneur ; c'est l'adresse d'écoute du serveur qui décide si la requête arrive](assets/deck/ch13-publication.svg)
 
@@ -4229,7 +4158,7 @@ data
 
 ---
 
-## XII. La configuration entre par l'environnement
+## XI. La configuration entre par l'environnement
 
 ```bash
 docker run --rm -p 8000:8000 -e DATABASE_URL=sqlite:///./data/app.db reservation-api:0.1
@@ -4242,7 +4171,7 @@ docker run --rm -p 8000:8000 --env-file .env reservation-api:0.1
 
 ---
 
-## XIII. Dans un conteneur, localhost n'est pas le poste
+## XII. Dans un conteneur, localhost n'est pas le poste
 
 ![Le mot localhost ne désigne pas la même machine selon le côté de la frontière du conteneur](assets/deck/ch13-localhost.svg)
 
@@ -4251,7 +4180,7 @@ docker run --rm -p 8000:8000 --env-file .env reservation-api:0.1
 
 ---
 
-## XIV. Un fichier Compose, un seul service
+## XIII. Un fichier Compose, un seul service
 
 ```yaml
 services:
@@ -4276,7 +4205,7 @@ docker compose up --build
 
 ---
 
-## XV. Lire les journaux, seul terminal du conteneur
+## XIV. Lire les journaux, seul terminal du conteneur
 
 ```bash
 docker compose logs api
@@ -4290,7 +4219,7 @@ docker compose logs -f api
 
 ---
 
-## XVI. Arrêter sans rien casser
+## XV. Arrêter sans rien casser
 
 | Commande | Ce qu'elle fait |
 | --- | --- |
@@ -4303,7 +4232,7 @@ docker compose logs -f api
 
 ---
 
-## XVII. Lancer une commande ponctuelle
+## XVI. Lancer une commande ponctuelle
 
 ```bash
 docker compose run --rm api python -m app.db.init
@@ -4317,7 +4246,7 @@ docker compose run --rm api python -m pytest
 
 <!-- _class: exercise -->
 
-## XVIII. Exercices du chapitre 13
+## XVII. Exercices du chapitre 13
 
 Énoncés et corrigés : [exercices 27 et 28](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/13-docker-et-execution-locale.md#13-exercices).
 
@@ -4332,16 +4261,11 @@ docker compose run --rm api python -m pytest
 
 # TP-01 - API de réservation
 
-## XIX. Le socle, de bout en bout
 
-- Le contexte
-- Le contrat
-- Le travail demandé
-- Le livrable et son auto-évaluation
 
 ---
 
-## XX. Deux ressources, une relation
+## XVIII. Deux ressources, une relation
 
 ![Une salle porte plusieurs réservations ; la réservation ne désigne sa salle que par salle_id](assets/deck/tp01-relation.svg)
 
@@ -4351,7 +4275,7 @@ docker compose run --rm api python -m pytest
 
 ---
 
-## XXI. L'architecture attendue
+## XIX. L'architecture attendue
 
 ![Les couches du projet : uvicorn, les routeurs, les modèles, la base, et ce que la configuration et les tests atteignent](assets/deck/tp01-architecture.svg)
 
@@ -4361,7 +4285,7 @@ docker compose run --rm api python -m pytest
 
 ---
 
-## XXII. Le contrat, en six routes
+## XX. Le contrat, en six routes
 
 | Méthode | Route | Succès | Refus |
 | --- | --- | --- | --- |
@@ -4378,7 +4302,7 @@ La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas un
 
 ---
 
-## XXIII. Ce que le contrat n'écrit pas
+## XXI. Ce que le contrat n'écrit pas
 
 - Aucun préfixe : un projet qui en monte un décale l'adresse publiée.
 - Ni remplacement, ni modification, ni liste globale des réservations.
@@ -4387,7 +4311,7 @@ La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas un
 
 ---
 
-## XXIV. Un refus, trois codes possibles
+## XXII. Un refus, trois codes possibles
 
 ![Trois questions posées dans l'ordre : corps valide, ressource existante, état du serveur h:330](assets/deck/tp01-refus.svg)
 
@@ -4397,7 +4321,7 @@ La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas un
 
 ---
 
-## XXV. Les trois règles du domaine
+## XXIII. Les trois règles du domaine
 
 | Ce que le service refuse | Code |
 | --- | --- |
@@ -4410,7 +4334,7 @@ La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas un
 
 ---
 
-## XXVI. Ce que le TP ne demande pas
+## XXIV. Ce que le TP ne demande pas
 
 | Écarté | Pourquoi |
 | --- | --- |
@@ -4425,7 +4349,7 @@ La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas un
 
 ---
 
-## XXVII. Quatre commandes, depuis un clone neuf
+## XXV. Quatre commandes, depuis un clone neuf
 
 ```bash
 pip install -r requirements-dev.txt
@@ -4440,7 +4364,7 @@ python -m pytest
 
 ---
 
-## XXVIII. Le parcours d'une requête
+## XXVI. Le parcours d'une requête
 
 ![De la requête à la réponse : routeur, dépendances, modèles, et les deux sorties d'erreur](assets/deck/tp01-flux.svg)
 
