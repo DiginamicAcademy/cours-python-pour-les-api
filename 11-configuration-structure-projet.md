@@ -164,8 +164,10 @@ FastAPI a besoin (chapitre 12). Une installation de travail tient donc en une
 commande, `pip install -r requirements-dev.txt`, qui couvre les deux fichiers.
 
 L'épingle `sqlmodel==0.0.24` n'est pas décorative : c'est la pile du banc
-d'exécution du cours, la pile par défaut cassant le chapitre 12 sur les dates
-naïves. Toutes les sorties citées dans ce cours viennent de ce banc.
+d'exécution du cours, et toutes les sorties citées viennent de ce banc. Une
+version plus récente refuse les horodatages sans décalage, celle-ci les accepte
+en silence ; le socle les porte avec décalage, et le code ne dépend donc plus
+de la version installée.
 
 ### C. Ce qu'on ne crée pas
 

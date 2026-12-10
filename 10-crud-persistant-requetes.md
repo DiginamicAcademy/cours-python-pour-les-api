@@ -149,8 +149,8 @@ Six points de lecture.
   le point V.B traite ce second cas, qui demande une requête.
 - Le validateur de `ReservationBase` refuse un horodatage sans décalage horaire et une
   fin antérieure ou égale au début, avec un `422`. SQLModel range ensuite la valeur en
-  temps universel coordonné (UTC) : envoyé à `09:00+02:00`, il est rendu à
-  `07:00:00Z`. Mesuré sur les deux champs, aller et retour.
+  temps universel coordonné (UTC) : envoyé à `09:00+01:00`, il est rendu à
+  `08:00:00Z`. Mesuré sur les deux champs, aller et retour.
 
 `SalleBase` et `ReservationBase` portent les champs du domaine, les tables y ajoutent la
 clé. Les schémas d'échange en héritent, ce qui évite de décrire deux fois le même
@@ -1317,8 +1317,8 @@ salle = {"nom": "Atelier", "capacite": 8}
 
 reservation = {
     "salle_id": 1,
-    "debut": "2027-01-12T09:00:00+02:00",
-    "fin": "2027-01-12T11:00:00+02:00",
+    "debut": "2027-01-12T09:00:00+01:00",
+    "fin": "2027-01-12T11:00:00+01:00",
     "demandeur": "Camille Roy",
     "effectif": 4,
 }
@@ -1346,16 +1346,16 @@ appel("POST", "/reservations", json=reservation)
 appel(
     "POST",
     "/reservations",
-    json={**reservation, "debut": "2027-01-12T10:00:00+02:00",
-          "fin": "2027-01-12T12:00:00+02:00"},
+    json={**reservation, "debut": "2027-01-12T10:00:00+01:00",
+          "fin": "2027-01-12T12:00:00+01:00"},
 )
 
 # 6. un effectif au-dela de la capacite de la salle
 appel(
     "POST",
     "/reservations",
-    json={**reservation, "debut": "2027-01-12T14:00:00+02:00",
-          "fin": "2027-01-12T15:00:00+02:00", "effectif": 9},
+    json={**reservation, "debut": "2027-01-12T14:00:00+01:00",
+          "fin": "2027-01-12T15:00:00+01:00", "effectif": 9},
 )
 
 # 7. une ligne absente
@@ -1368,8 +1368,8 @@ appel("DELETE", "/reservations/9999")
 appel(
     "POST",
     "/reservations",
-    json={**reservation, "debut": "2027-01-12T16:00:00+02:00",
-          "fin": "2027-01-12T15:00:00+02:00"},
+    json={**reservation, "debut": "2027-01-12T16:00:00+01:00",
+          "fin": "2027-01-12T15:00:00+01:00"},
 )
 
 # 10. un horodatage sans decalage horaire
@@ -1404,7 +1404,7 @@ httpx 0.29.0.
 GET /salles 200 []
 POST /salles 201 {"nom":"Atelier","capacite":8,"id":1}
 GET /salles/1/reservations 200 []
-POST /reservations 201 {"salle_id":1,"debut":"2027-01-12T07:00:00Z","fin":"2027-01-12T09:00:00Z","demandeur":"Camille Roy","effectif":4,"id":1}
+POST /reservations 201 {"salle_id":1,"debut":"2027-01-12T08:00:00Z","fin":"2027-01-12T10:00:00Z","demandeur":"Camille Roy","effectif":4,"id":1}
 POST /reservations 409 {"code":"salle_indisponible","message":"Cette salle est déjà réservée sur cette plage."}
 POST /reservations 409 {"code":"capacite_depassee","message":"La salle Atelier accueille au plus 8 personnes."}
 GET /reservations/9999 404 {"detail":"Réservation inconnue"}
@@ -1422,7 +1422,7 @@ Ce que la sortie établit, appel par appel.
 | --- | --- |
 | 1 et 3 | une collection vide rend `200` et `[]`, jamais `404` |
 | 2 | la base attribue l'identifiant, le client ne le fournit pas |
-| 4 | l'aller-retour horaire : `09:00+02:00` sort à `07:00:00Z` |
+| 4 | l'aller-retour horaire : `09:00+01:00` sort à `08:00:00Z` |
 | 5 | le recouvrement est refusé par le code, avec son code métier |
 | 6 | la capacité vient de la ligne de la salle, pas du corps envoyé |
 | 7 et 8 | l'absence rend `404` avec la clé `detail`, sans enveloppe métier |
