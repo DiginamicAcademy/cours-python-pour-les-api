@@ -132,7 +132,19 @@ Une **API** est la partie d'un logiciel qu'un autre logiciel a le droit d'utilis
 
 ---
 
-## III. Quatre choses que le réseau ajoute
+## III. Quatre mots, et ce que le client ignore
+
+![Le client sait ce qu'il demande et ce qu'il reçoit ; le serveur seul sait comment il a trouvé la ressource](assets/deck/ch01-quatre-mots.svg)
+
+- Client : celui qui demande. Serveur : celui qui détient et décide.
+- Ressource : ce dont on parle, désignée par un nom stable.
+- Représentation : la forme envoyée de cette ressource, ici un document JSON.
+- Le client ignore comment le serveur l'a trouvée : c'est ce qui laisse le serveur libre de changer.
+<div class="glossaire"><strong>JSON</strong> : JavaScript Object Notation, format texte à six types de valeur que l'API échange.</div>
+
+---
+
+## IV. Quatre choses que le réseau ajoute
 
 - La latence : la réponse arrive en millisecondes, ou pas du tout.
 - La panne partielle : le serveur a traité, la réponse s'est perdue.
@@ -143,7 +155,7 @@ Ces quatre contraintes expliquent la suite : codes de statut, contrat documenté
 
 ---
 
-## IV. Trois niveaux sous le même mot
+## V. Trois niveaux sous le même mot
 
 | Niveau | Qui appelle qui | Ce qui circule | Ce qui peut échouer |
 | --- | --- | --- | --- |
@@ -155,43 +167,18 @@ La question de fond ne change pas : que fournit-on, que reçoit-on, que se passe
 
 ---
 
-## V. Une API n'est pas un site
-
-| | Un site | Une API |
-| --- | --- | --- |
-| Destinataire | un humain | un programme |
-| Ce qui compte | l'apparence | le contrat |
-| Ce qui circule | des pages | des données |
-| Comment on juge | à l'oeil | à la réponse |
-
-Un site se juge à l'oeil, une API se juge à son contrat.
-
----
-
-## VI. Quatre mots, et ce que le client ignore
-
-![Le client sait ce qu'il demande et ce qu'il reçoit ; le serveur seul sait comment il a trouvé la ressource](assets/deck/ch01-quatre-mots.svg)
-
-- Client : celui qui demande. Serveur : celui qui détient et décide.
-- Ressource : ce dont on parle, désignée par un nom stable.
-- Représentation : la forme envoyée de cette ressource, ici un document JSON.
-- Le client ignore comment le serveur l'a trouvée : c'est ce qui laisse le serveur libre de changer.
-<div class="glossaire"><strong>JSON</strong> : format texte à six types de valeur, celui que l'API échange.</div>
-
----
-
-## VII. Ressource, représentation, URI
+## VI. Ressource, représentation, URI
 
 - La salle A101 reste la même quelle que soit la façon de la demander.
 - Une représentation la décrit à un instant, dans un format : JSON, XML ou HTML.
 - Deux clients peuvent demander deux formats de la même ressource, les deux sont légitimes.
 - Une représentation est une photographie : rien ne garantit que la suivante sera identique.
 - Une URI identifie la ressource ; une URL dit en plus comment la joindre.
-<div class="glossaire"><strong>URI</strong> : identifiant d'une ressource ; l'URL en est une forme, qui dit aussi comment la joindre.</div>
+<div class="glossaire"><strong>URI</strong> : Uniform Resource Identifier, identifiant d'une ressource ; l'URL en est une forme.</div>
 
 ---
 
-## VIII. Trois familles d'API web
+## VII. Trois familles d'API web
 
 | Famille | Principe | Où on la rencontre |
 | --- | --- | --- |
@@ -200,11 +187,11 @@ Un site se juge à l'oeil, une API se juge à son contrat.
 | SOAP | des documents XML décrits par un contrat WSDL | systèmes d'entreprise anciens, banques |
 
 REST est retenu ici pour trois raisons : il s'appuie sur HTTP, il se documente automatiquement, il se lit dans un navigateur.
-<div class="glossaire"><strong>HTTP</strong> : protocole requête et réponse sans état, où une méthode dit l'intention.</div>
+<div class="glossaire"><strong>HTTP</strong> : HyperText Transfer Protocol, protocole de requête et de réponse sans état où une méthode dit l'intention.</div>
 
 ---
 
-## IX. Six choses qu'une API ne garantit pas
+## VIII. Six choses qu'une API ne garantit pas
 
 - La vérité des données : elle les rend disponibles, leur exactitude dépend de la base.
 - L'identité de l'appelant : sans authentification, n'importe quel programme appelle.
@@ -219,7 +206,7 @@ Ce qui n'est pas vérifié est supposé, et une supposition ne se transmet pas �
 
 <!-- _class: exercise -->
 
-## X. Exercices du chapitre 01
+## IX. Exercices du chapitre 01
 
 Énoncés et corrigés : [exercices 1 et 2](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/01-ce-qu-est-une-api.md#01-exercices).
 
@@ -371,13 +358,11 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ---
 
-## XII. Sept méthodes, deux adjectifs
+## XII. Cinq méthodes, deux adjectifs
 
 | Méthode | Intention | Sûre | Idempotente |
 | --- | --- | --- | --- |
 | `GET` | lire | oui | oui |
-| `HEAD` | lire les en-têtes | oui | oui |
-| `OPTIONS` | ce qui est permis | oui | oui |
 | `POST` | créer | non | non |
 | `PUT` | remplacer | non | oui |
 | `PATCH` | modifier | non | non garantie |
@@ -385,6 +370,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 - Sûre : la requête ne modifie rien côté serveur.
 - Idempotente : rejouée, elle laisse le serveur dans le même état.
+- `HEAD` et `OPTIONS` existent : le premier rend les en-têtes sans le corps, le second sert au pré-vol CORS. Aucune route du parcours ne les déclare.
 
 ---
 
@@ -483,7 +469,7 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 - Il repose sur HTTP sans l'inventer : méthodes, codes et en-têtes existaient avant.
 - Une API peut s'appeler REST sans tenir ses contraintes.
 - Ce qui engage l'appelant reste le contrat.
-<div class="glossaire"><strong>REST</strong> : style d'architecture : ressources nommées, méthodes, aucun état gardé côté serveur.</div>
+<div class="glossaire"><strong>REST</strong> : REpresentational State Transfer, style d'architecture à ressources nommées et sans état serveur.</div>
 
 ---
 
@@ -1949,7 +1935,7 @@ Exercices 12 à 14.
 
 - Le CRUD est quatre intentions, pas quatre routes obligatoires.
 - Une réservation ne se modifie pas : elle s'annule et se refait.
-<div class="glossaire"><strong>CRUD</strong> : les quatre opérations de base : créer, lire, modifier, supprimer.</div>
+<div class="glossaire"><strong>CRUD</strong> : Create, Read, Update, Delete : créer, lire, modifier, supprimer.</div>
 
 ---
 
@@ -2858,7 +2844,7 @@ engine = create_engine("sqlite:///./mediatheque.db")
 
 - L'URL dit le dialecte (`sqlite`), puis la cible.
 - Le moteur ne se connecte pas à sa création : il garde un pool de connexions.
-<div class="glossaire"><strong>URL</strong> : adresse d'une ressource : schéma, hôte, chemin, paramètres.</div>
+<div class="glossaire"><strong>URL</strong> : Uniform Resource Locator, adresse d'une ressource : schéma, hôte, chemin, paramètres.</div>
 
 ---
 
@@ -2892,7 +2878,7 @@ engine = create_engine("sqlite:///./mediatheque.db", echo=True)
 
 - Chaque ordre envoyé à la base s'affiche, DDL comme requêtes.
 - À garder en développement ; la sortie devient vite bavarde.
-<div class="glossaire"><strong>ORM</strong> : couche qui traduit les objets du code en lignes de table, et l'inverse.</div>
+<div class="glossaire"><strong>ORM</strong> : Object-Relational Mapping, couche qui traduit les objets du code en lignes de table, et l'inverse.</div>
 
 ---
 
