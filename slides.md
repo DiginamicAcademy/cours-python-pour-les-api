@@ -54,12 +54,12 @@ footer: "![height:20px](assets/Logo-diginamic-color-blk.png)"
 <!-- _footer: "**API** : interface de programmation : ce qu'un programme expose a un autre, sous contrat." -->
 # Python pour les API
 
-## I. Du contrat d'interface à l'API qui tourne en local
+## Du contrat d'interface à l'API qui tourne en local
 
 ---
 
 <!-- _footer: "**API** : interface de programmation : ce qu'un programme expose a un autre, sous contrat." -->
-## II. Une API, un fil conducteur
+## Une API, un fil conducteur
 
 Le module travaille sur **une seule API**, celle de la réservation de salles, et ne la remplace jamais.
 
@@ -71,7 +71,7 @@ Le module travaille sur **une seule API**, celle de la réservation de salles, e
 ---
 
 <!-- _footer: "**HTTP** : protocole requete et reponse sans etat, ou une methode dit l'intention." -->
-## III. Ce que couvre ce module
+## Ce que couvre ce module
 
 - **Lire un échange HTTP** : méthode, adresse, statut, corps, et ce que chacun engage.
 - **Écrire des routes FastAPI**, de la première route en mémoire au routeur assemblé.
@@ -81,7 +81,7 @@ Le module travaille sur **une seule API**, celle de la réservation de salles, e
 ---
 
 <!-- _footer: "**REST** : style d'architecture : ressources nommees, methodes, aucun etat garde cote serveur." -->
-## IV. Le programme du module
+## Le programme du module
 
 | # | Chapitre |
 | --- | --- |
@@ -4352,7 +4352,7 @@ docker compose run --rm api python -m pytest
 
 # TP-01 - API de réservation
 
-## I. Le socle, de bout en bout
+## XIX. Le socle, de bout en bout
 
 - Le contexte
 - Le contrat
@@ -4361,7 +4361,7 @@ docker compose run --rm api python -m pytest
 
 ---
 
-## II. Deux ressources, une relation
+## XX. Deux ressources, une relation
 
 ![Une salle porte plusieurs réservations ; la réservation ne désigne sa salle que par salle_id](assets/deck/tp01-relation.svg)
 
@@ -4371,7 +4371,7 @@ docker compose run --rm api python -m pytest
 
 ---
 
-## III. L'architecture attendue
+## XXI. L'architecture attendue
 
 ![Les couches du projet : uvicorn, les routeurs, les modèles, la base, et ce que la configuration et les tests atteignent](assets/deck/tp01-architecture.svg)
 
@@ -4381,7 +4381,7 @@ docker compose run --rm api python -m pytest
 
 ---
 
-## IV. Le contrat, en six routes
+## XXII. Le contrat, en six routes
 
 | Méthode | Route | Succès | Refus |
 | --- | --- | --- | --- |
@@ -4398,7 +4398,7 @@ La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas un
 
 ---
 
-## V. Ce que le contrat n'écrit pas
+## XXIII. Ce que le contrat n'écrit pas
 
 - Aucun préfixe : un projet qui en monte un décale l'adresse publiée.
 - Ni remplacement, ni modification, ni liste globale des réservations.
@@ -4407,7 +4407,7 @@ La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas un
 
 ---
 
-## VI. Un refus, trois codes possibles
+## XXIV. Un refus, trois codes possibles
 
 ![Trois questions posées dans l'ordre : corps valide, ressource existante, état du serveur h:330](assets/deck/tp01-refus.svg)
 
@@ -4417,7 +4417,7 @@ La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas un
 
 ---
 
-## VII. Les trois règles du domaine
+## XXV. Les trois règles du domaine
 
 | Ce que le service refuse | Code |
 | --- | --- |
@@ -4430,7 +4430,7 @@ La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas un
 
 ---
 
-## VIII. Ce que le TP ne demande pas
+## XXVI. Ce que le TP ne demande pas
 
 | Écarté | Pourquoi |
 | --- | --- |
@@ -4445,7 +4445,7 @@ La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas un
 
 ---
 
-## IX. Quatre commandes, depuis un clone neuf
+## XXVII. Quatre commandes, depuis un clone neuf
 
 ```bash
 pip install -r requirements-dev.txt
@@ -4460,7 +4460,7 @@ python -m pytest
 
 ---
 
-## X. Le parcours d'une requête
+## XXVIII. Le parcours d'une requête
 
 ![De la requête à la réponse : routeur, dépendances, modèles, et les deux sorties d'erreur](assets/deck/tp01-flux.svg)
 
