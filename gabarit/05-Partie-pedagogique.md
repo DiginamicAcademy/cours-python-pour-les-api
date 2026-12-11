@@ -56,7 +56,7 @@ Le dépôt du cours, lui, n'a pas à être déclaré : c'est celui-ci.
 
 Dès qu'un push modifie `config.yaml`, le workflow `Vérifier` le contrôle : le
 fichier se lit, les champs sont présents et bien formés, chaque bloc relève d'un
-titre déclaré, chaque fiche et chaque bloc existent sur France Compétences — et
+titre déclaré, chaque fiche et chaque bloc existent sur France Compétences - et
 la section `credits`, si elle est là, a la forme attendue et cite des comptes
 GitHub qui existent. Les erreurs
 s'affichent en annotations, sur la ligne en cause.
@@ -110,7 +110,7 @@ Quelques garde-fous :
   régénération. Un changement qui ne touche que lui ne relance pas la
   génération, ce qui évite qu'un tag patch en appelle un autre.
 - **Pas de tag si le cours a avancé** : si la branche principale porte des
-  commits postérieurs au dernier tag, le syllabus est recopié sans tag — le tag
+  commits postérieurs au dernier tag, le syllabus est recopié sans tag - le tag
   publierait des changements que personne n'a versionnés. Il partira avec la
   prochaine version.
 
@@ -148,7 +148,7 @@ Deux réglages complètent le tableau :
 
 - le template privé doit être marqué *Template repository* (Settings →
   General) ;
-- la régénération utilise, côté privé, ses propres secrets d'organisation —
+- la régénération utilise, côté privé, ses propres secrets d'organisation -
   `ANTHROPIC_API_KEY` notamment. Leur visibilité doit couvrir les dépôts
   privés : un dépôt `-Peda` tout juste créé doit en hériter d'emblée.
 

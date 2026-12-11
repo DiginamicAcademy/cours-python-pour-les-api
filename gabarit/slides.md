@@ -70,7 +70,7 @@ Chaque étape est un fichier. On les suit **dans l'ordre**.
 
 1. **Use this template** → *Create a new repository* : `DiginamicAcademy`, nom du cours sans espace ni accent (`Angular-22`), *Public*
 2. Remplir **`config.yaml`** : sections `course` et `credits`
-3. Réécrire le **Readme** — son titre est le nom du cours
+3. Réécrire le **Readme** - son titre est le nom du cours
 4. Remplacer les **chapitres** d'exemple et **`slides.md`**
 5. Rédiger, pousser, puis **publier** : `git tag v1.0`
 
@@ -104,11 +104,11 @@ Vérifié à chaque push qui le modifie.
 
 ## Les parties conseillées
 
-1. **Objectifs pédagogiques** — ce que le lecteur saura faire à la fin
-2. **Pourquoi ce cours ?** — l'ancrage dans un corpus plus large *(optionnel)*
-3. **Sommaire** — utile dès que le document s'allonge *(optionnel)*
+1. **Objectifs pédagogiques** - ce que le lecteur saura faire à la fin
+2. **Pourquoi ce cours ?** - l'ancrage dans un corpus plus large *(optionnel)*
+3. **Sommaire** - utile dès que le document s'allonge *(optionnel)*
 4. Les **parties** numérotées, séparées par un filet
-5. Les **annexes** — ressources, références, liens
+5. Les **annexes** - ressources, références, liens
 
 ---
 
@@ -266,7 +266,7 @@ footer: "![height:20px](URL du logo)"
 
 La version claire est dérivée automatiquement :
 
-1. le bloc `style:` est **remplacé** par un style minimal — le thème reprend ses couleurs
+1. le bloc `style:` est **remplacé** par un style minimal - le thème reprend ses couleurs
 2. le logo `…-blk.png` est **remplacé** par sa version couleur `.svg`
 
 Quatre fichiers à l'arrivée : PDF et PPTX, sombre et clair.
@@ -289,7 +289,7 @@ Quatre fichiers à l'arrivée : PDF et PPTX, sombre et clair.
 npx @marp-team/marp-cli@4.5.1 slides.md --preview --watch
 ```
 
-Ou utiliser l'extension officielle [Marp for VS Code](https://marketplace.visualstudio.com/items?itemName=marp-team.marp-vscode) — `marp-team.marp-vscode`.
+Ou utiliser l'extension officielle [Marp for VS Code](https://marketplace.visualstudio.com/items?itemName=marp-team.marp-vscode) - `marp-team.marp-vscode`.
 
 ---
 
@@ -311,11 +311,11 @@ git push origin v1.0
 
 ## Documentation Marp
 
-- [marp.app](https://marp.app/) — le site du projet, point d'entrée
-- [marpit.marp.app/markdown](https://marpit.marp.app/markdown) — la syntaxe Markdown de Marp
-- [marpit.marp.app/directives](https://marpit.marp.app/directives) — toutes les directives, globales et locales
-- [marpit.marp.app/image-syntax](https://marpit.marp.app/image-syntax) — dimensionnement et images de fond
-- [github.com/marp-team/marp-cli](https://github.com/marp-team/marp-cli) — les options de la ligne de commande
+- [marp.app](https://marp.app/) - le site du projet, point d'entrée
+- [marpit.marp.app/markdown](https://marpit.marp.app/markdown) - la syntaxe Markdown de Marp
+- [marpit.marp.app/directives](https://marpit.marp.app/directives) - toutes les directives, globales et locales
+- [marpit.marp.app/image-syntax](https://marpit.marp.app/image-syntax) - dimensionnement et images de fond
+- [github.com/marp-team/marp-cli](https://github.com/marp-team/marp-cli) - les options de la ligne de commande
 
 ---
 

@@ -43,7 +43,7 @@ footer: "![height:20px](URL du logo)"
 - `marp: true` active le rendu ; sans lui, rien ne se passe.
 - `theme` choisit le thème de base : `default`, `gaia` ou `uncover`.
 - `style` ajoute du CSS par-dessus le thème, pour l'essentiel les couleurs du
-  fond sombre. **C'est ce bloc que la version claire remplace** — voir « Le duo
+  fond sombre. **C'est ce bloc que la version claire remplace** - voir « Le duo
   sombre / clair » plus bas.
 - `paginate: true` numérote les diapositives.
 - `header` et `footer` se répètent sur chaque diapositive.
@@ -81,8 +81,8 @@ La version claire est dérivée de `slides.md` en deux temps :
 
 1. le bloc `style:` de l'en-tête est **remplacé** par un style minimal, défini
    dans le workflow sous le nom `WHITE_STYLE` : le thème reprend ses couleurs
-   d'origine, et seules les règles indépendantes du fond — la taille de police
-   des tableaux, l'encadré des citations — sont conservées ;
+   d'origine, et seules les règles indépendantes du fond - la taille de police
+   des tableaux, l'encadré des citations - sont conservées ;
 2. le logo `…-blk.png` du pied de page, fait pour le fond sombre, est
    **remplacé** par sa version couleur `.svg`.
 
@@ -94,8 +94,8 @@ version claire l'ignorerait sinon.
 
 **Les diagrammes Mermaid ne sont pas rendus.** Le rendu Mermaid n'est appliqué
 qu'au support de cours ; dans un diaporama, un tel bloc ressortirait en bloc de
-code brut. Un schéma destiné à la projection s'insère donc comme une image — une
-copie d'écran du rendu Mermaid fait l'affaire — et le diagramme lui-même reste
+code brut. Un schéma destiné à la projection s'insère donc comme une image - une
+copie d'écran du rendu Mermaid fait l'affaire - et le diagramme lui-même reste
 dans le chapitre.
 
 **Les blocs escamotables non plus.** Une correction masquée n'a pas de sens sur
@@ -106,7 +106,7 @@ un écran de projection : elle appartient au support.
 Les documents ne sont construits que sur un tag. Pour voir le rendu pendant
 qu'on écrit, deux options :
 
-- l'extension officielle [**Marp for VS Code**](https://marketplace.visualstudio.com/items?itemName=marp-team.marp-vscode), qui affiche le diaporama à côté du texte — identifiant `marp-team.marp-vscode`, installable aussi en ligne de commande avec `code --install-extension marp-team.marp-vscode` ;
+- l'extension officielle [**Marp for VS Code**](https://marketplace.visualstudio.com/items?itemName=marp-team.marp-vscode), qui affiche le diaporama à côté du texte - identifiant `marp-team.marp-vscode`, installable aussi en ligne de commande avec `code --install-extension marp-team.marp-vscode` ;
 - la ligne de commande, qui ouvre un aperçu se rafraîchissant à chaque
   enregistrement :
 
@@ -122,16 +122,16 @@ les surprises entre l'écran et le fichier publié, même si l'extension VSCode 
 Ce chapitre couvre ce dont on se sert ici ; le reste est dans la documentation
 du projet, courte et bien faite :
 
-- [marp.app](https://marp.app/) — le site du projet, point d'entrée ;
-- [la syntaxe Markdown](https://marpit.marp.app/markdown) — ce que Marp ajoute
+- [marp.app](https://marp.app/) - le site du projet, point d'entrée ;
+- [la syntaxe Markdown](https://marpit.marp.app/markdown) - ce que Marp ajoute
   au Markdown ordinaire ;
-- [les directives](https://marpit.marp.app/directives) — la liste complète,
+- [les directives](https://marpit.marp.app/directives) - la liste complète,
   globales et locales ;
-- [la syntaxe d'image](https://marpit.marp.app/image-syntax) — dimensionnement,
+- [la syntaxe d'image](https://marpit.marp.app/image-syntax) - dimensionnement,
   images de fond, filtres ;
-- [les thèmes](https://marpit.marp.app/theme-css) — pour aller au-delà du bloc
+- [les thèmes](https://marpit.marp.app/theme-css) - pour aller au-delà du bloc
   `style:` ;
-- [marp-cli](https://github.com/marp-team/marp-cli) — les options de la ligne de
+- [marp-cli](https://github.com/marp-team/marp-cli) - les options de la ligne de
   commande, dont celles qu'emploie le workflow.
 
 ---

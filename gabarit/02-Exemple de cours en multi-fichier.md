@@ -19,12 +19,12 @@ Trois conditions, toutes vérifiées par le workflow :
 
 Tout le reste est ignoré. `Readme.md` ouvre le document, `slides.md` alimente
 les diapositives, et les fichiers rangés dans des sous-dossiers ne sont jamais
-repris — c'est là qu'on met les brouillons, les corrigés et les ressources.
+repris - c'est là qu'on met les brouillons, les corrigés et les ressources.
 
 Le séparateur porte à lui seul la distinction entre un chapitre et un fichier
 ordinaire. Revers de la médaille : un `a-propos.md` posé à la racine serait pris
 pour le chapitre « a ». La liste retenue est journalisée au début de chaque run,
-sous « Chapitres : » — c'est le premier endroit à regarder si le PDF contient
+sous « Chapitres : » - c'est le premier endroit à regarder si le PDF contient
 autre chose que ce qu'on croyait.
 
 ## L'ordre des chapitres
@@ -47,7 +47,7 @@ ressources/                     ← ignoré par le workflow
 ```
 
 Numéroter de dix en dix (`10-`, `20-`, `30-`) laisse la place d'insérer un
-chapitre sans renommer les suivants — et sans casser les liens qui pointent
+chapitre sans renommer les suivants - et sans casser les liens qui pointent
 vers eux.
 
 ## Le titre de niveau 1 et l'intercalaire
@@ -57,8 +57,8 @@ pas tel quel : il est reporté sur une page d'intercalaire pleine page, qui
 sépare le chapitre du précédent dans le PDF.
 
 Conséquence directe, **tout ce qui précède ce titre disparaît du support**. La
-ligne de navigation en tête de ce fichier — celle qui renvoie au chapitre
-précédent et au sommaire — n'existe que pour la lecture sur GitHub. Elle est
+ligne de navigation en tête de ce fichier - celle qui renvoie au chapitre
+précédent et au sommaire - n'existe que pour la lecture sur GitHub. Elle est
 utile là où le lecteur navigue de fichier en fichier, elle n'a aucun sens dans
 un document relié, et elle est retirée à l'assemblage.
 
@@ -68,7 +68,7 @@ le nom du fichier. C'est un filet de sécurité, pas une manière de faire.
 ## La navigation entre chapitres
 
 Chaque chapitre porte, en tête et en pied, une ligne de navigation : un lien vers
-le chapitre précédent, un vers le sommaire — le Readme —, un vers le chapitre
+le chapitre précédent, un vers le sommaire - le Readme -, un vers le chapitre
 suivant. Le premier chapitre n'a pas de lien « précédent », le dernier pas de
 lien « suivant ».
 
@@ -98,8 +98,8 @@ avec `--verifier`, il signale les chapitres à reprendre sans rien modifier.
 
 ## Les liens entre chapitres
 
-Un lien Markdown ordinaire vers un fichier voisin — cible `10-agregations.md`,
-libellé libre — fonctionne des deux côtés : GitHub l'ouvre comme un lien de
+Un lien Markdown ordinaire vers un fichier voisin - cible `10-agregations.md`,
+libellé libre - fonctionne des deux côtés : GitHub l'ouvre comme un lien de
 fichier, et le workflow le réécrit en lien interne vers l'intercalaire du
 chapitre visé, cliquable dans le PDF. La ligne de navigation en fin de page en
 est un exemple réel.
@@ -110,15 +110,15 @@ Quatre points à connaître :
   un lien dont la cible contient une espace n'est pas reconnu.
 - Le **fragment est abandonné** : un lien vers une ancre de section atterrit sur
   l'intercalaire du chapitre, seule ancre garantie dans le PDF.
-- Un lien vers un fichier **absent du support** — un corrigé rangé dans un
-  sous-dossier, par exemple — est retiré : il ne reste que son libellé, en texte
+- Un lien vers un fichier **absent du support** - un corrigé rangé dans un
+  sous-dossier, par exemple - est retiré : il ne reste que son libellé, en texte
   simple. Le nombre de liens convertis et retirés est journalisé.
 - Après réécriture, plus aucune cible relative en `.md` ne doit subsister, **y
   compris dans un bloc de code** : le garde-fou lit le document entier, et un
   exemple de lien montré dans une clôture ferait échouer la construction. C'est
   la raison pour laquelle cette section décrit la syntaxe au lieu de
-  l'illustrer. Une URL absolue vers un `.md` — le fichier d'un autre dépôt, sur
-  GitHub — reste un lien web valide et n'est pas concernée.
+  l'illustrer. Une URL absolue vers un `.md` - le fichier d'un autre dépôt, sur
+  GitHub - reste un lien web valide et n'est pas concernée.
 
 ## Le chemin d'un chapitre jusqu'au PDF
 
@@ -141,7 +141,7 @@ flowchart TD
 **Les images.** Une image du dépôt se désigne par son chemin relatif à la racine
 (`assets/schema.png`), comme on l'écrit pour GitHub : le workflow la recopie
 dans le dossier de construction avant le rendu. Une image introuvable fait
-échouer la construction plutôt que de laisser un cadre vide dans le PDF — le
+échouer la construction plutôt que de laisser un cadre vide dans le PDF - le
 journal donne le chemin en cause. Une image citée dans un bloc de code ou entre
 accents graves est un exemple, pas une illustration : elle n'est pas recherchée.
 

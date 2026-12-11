@@ -44,8 +44,8 @@ dépôt. Voir « Garder son adresse privée », plus bas.
 Un signataire par élément, dans l'ordre où il doit apparaître : c'est un choix
 éditorial, pas un classement.
 
-Les noms sont ensuite assemblés en une phrase française — « A », « A et B »,
-« A, B et C » — qui sert à deux endroits :
+Les noms sont ensuite assemblés en une phrase française - « A », « A et B »,
+« A, B et C » - qui sert à deux endroits :
 
 - sur la **page de garde**, en regard du libellé « Par » ;
 - en tête de la section **Crédits**, sous la forme « Cours de A et B. ».
@@ -61,8 +61,8 @@ La liste est tirée de l'historique git, les plus prolifiques d'abord. Quatre
 
 1. **L'historique** fournit un nom et une adresse par commit.
 2. **GitHub** relie chaque adresse à un compte, quand elle en a un.
-3. **Le tri** écarte les robots, les doublons, et les signataires — reconnus à
-   leur nom ou à leur compte —, déjà crédités plus haut.
+3. **Le tri** écarte les robots, les doublons, et les signataires - reconnus à
+   leur nom ou à leur compte -, déjà crédités plus haut.
 4. Pour les autres, **le compte** l'emporte sur le commit : son nom sur celui du
    commit, souvent un pseudonyme, et son adresse publique sur l'adresse de
    commit. Une adresse `noreply` est masquée.
@@ -76,13 +76,13 @@ document se construit dans tous les cas.
 Un poste au bureau, un autre à la maison, un pseudonyme dans la configuration
 git de l'un d'eux : les commits d'une même personne portent rarement un seul
 nom. Un signataire n'est écarté des contributeurs que si ses commits sont
-reconnus comme les siens — sinon, il est crédité deux fois, comme signataire et
+reconnus comme les siens - sinon, il est crédité deux fois, comme signataire et
 comme contributeur.
 
 C'est le rôle de `github` : tous les commits que GitHub rattache à l'un de ces
 comptes lui sont attribués, quels que soient le nom et l'adresse saisis sur le
 poste. GitHub rattache un commit à un compte quand l'adresse du commit est
-vérifiée sur ce compte — elle peut y rester privée.
+vérifiée sur ce compte - elle peut y rester privée.
 
 Sans `github`, un signataire n'est reconnu que si ses commits portent
 exactement son `name`, ou si son compte GitHub porte ce nom.
@@ -126,7 +126,7 @@ Une personne sans adresse publique n'apparaît que par son nom : une adresse
 
 ## Les robots ne sont pas crédités
 
-Les commits signés par un assistant — Claude, un `[bot]` quelconque — sont
+Les commits signés par un assistant - Claude, un `[bot]` quelconque - sont
 écartés de la liste. Les lignes `Co-Authored-By` ne sont de toute façon pas
 lues : seul l'auteur du commit compte.
 

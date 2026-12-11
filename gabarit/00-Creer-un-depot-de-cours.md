@@ -3,8 +3,8 @@
 # Créer le dépôt d'un cours
 
 Ce dépôt ne s'édite pas pour écrire un cours : c'est un modèle. Chaque cours a
-son propre dépôt, créé à partir de lui, qui en hérite tout l'outillage — les
-workflows, les logos, le fichier de configuration — et le garde ensuite pour
+son propre dépôt, créé à partir de lui, qui en hérite tout l'outillage - les
+workflows, les logos, le fichier de configuration - et le garde ensuite pour
 lui seul. Les évolutions ultérieures du template ne s'y propagent pas.
 
 ## 1. Créer le dépôt
@@ -73,10 +73,10 @@ credits:
 
 - **`course`** dit ce que vise le cours : intitulé, titres et blocs RNCP, durée
   en jours, et, facultativement, le mode de déroulement (`location`) et
-  l'encadrement (`supervision`). Il alimente la partie pédagogique — [chapitre 05](05-Partie-pedagogique.md).
+  l'encadrement (`supervision`). Il alimente la partie pédagogique - [chapitre 05](05-Partie-pedagogique.md).
 - **`credits`** dit qui signe le cours, et avec quels comptes GitHub ses
-  auteurs commitent — aucune adresse électronique, le fichier est public. Il
-  alimente la page de garde et les crédits du support —
+  auteurs commitent - aucune adresse électronique, le fichier est public. Il
+  alimente la page de garde et les crédits du support -
   [chapitre 04](04-Auteurs-et-contributeurs.md).
 
 Chaque push qui modifie `config.yaml` déclenche le workflow `Vérifier`, qui
@@ -89,7 +89,7 @@ pas.
 
 **Le Readme.** Il sert de page d'accueil sur GitHub et ouvre le support PDF.
 Son titre de niveau 1 est le nom du cours : il figure sur la page de garde et
-nomme les fichiers produits — « Angular — les fondamentaux » donne
+nomme les fichiers produits - « Angular - les fondamentaux » donne
 `Angular-les-fondamentaux-support-de-cours.pdf`. Le reste suit les conseils du
 [Readme du template](../Readme.md) : les objectifs pédagogiques, puis le parcours
 en tableau. Le bloc du logo, en tête, se garde tel quel.
@@ -98,12 +98,12 @@ en tableau. Le bloc du logo, en tête, se garde tel quel.
 ceux du cours à la racine, un fichier par chapitre : `01-installation.md`,
 `02-composants.md`… Les règles de nommage et d'ordre sont au
 [chapitre 02](02-Exemple%20de%20cours%20en%20multi-fichier.md). Les liens de
-navigation entre chapitres — précédent, sommaire, suivant — ne s'écrivent pas :
+navigation entre chapitres - précédent, sommaire, suivant - ne s'écrivent pas :
 ils sont posés au push. Un cours court peut aussi tenir dans le seul Readme, sur
 le modèle du [chapitre 01](01-Exemple%20de%20cours%20en%20un%20seul%20fichier.md).
 
 **Les diapositives.** Remplacer le contenu de `slides.md` en gardant son
-en-tête, dont seul le titre `header` change — voir le
+en-tête, dont seul le titre `header` change - voir le
 [chapitre 03](03-Slides.md). Ou supprimer le fichier : le cours n'aura alors pas
 de diapositives, et le workflow saute les étapes correspondantes.
 
