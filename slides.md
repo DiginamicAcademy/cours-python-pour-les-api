@@ -140,17 +140,6 @@ Une API est la partie d'un logiciel qu'un autre logiciel a le droit d'utiliser.
 
 ---
 
-## L'exemple de `sorted(notes)`
-
-- ce que l'appel demande : un itérable dont les éléments se comparent
-- ce que l'appel rend : une nouvelle liste, `notes` n'est pas modifiée
-- ce que l'appel refuse : `TypeError` quand les éléments ne se comparent pas
-- ce que l'appel laisse libre : la façon de trier, qui peut changer de version
-
-Ce qui reste caché, c'est comment le tri est fait.
-
----
-
 ## II. Trois niveaux sous le même mot
 
 | Niveau | Qui appelle qui | Ce qui circule | Ce qui peut échouer |
