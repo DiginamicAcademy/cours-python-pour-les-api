@@ -26,6 +26,7 @@ style: |
   blockquote { border-left: 4px solid #67b26f; padding-left: 16px; color: inherit; opacity: 0.9; font-style: normal; }
   header { color: inherit; opacity: 0.7; font-size: 0.6em; }
   section.lead { justify-content: center; text-align: center; }
+  section.lead footer, section.intercalaire footer { display: none; }
   section.lead h1 { font-size: 60px; }
   section.lead h2 { font-size: 26px; color: inherit; opacity: 0.72; font-weight: normal; }
   section.statement { justify-content: center; }
