@@ -64,8 +64,8 @@ touche la base rend `500`.
 
 Les identifiants annoncés dans `api.http` supposent une base vide. Pour rejouer une
 section depuis le début, arrêtez le serveur, supprimez le fichier de base
-(`reservations.db` au chapitre 10, `data/app.db` au chapitre 11), puis relancez. Au
-chapitre 11, relancez aussi `python -m app.db.init`.
+(`data/app.db`, celui du socle), puis relancez. Relancez aussi
+`python -m app.db.init`.
 
 ## Ouvrir le fichier de requêtes
 
@@ -132,12 +132,12 @@ supprimer, rejouer la suppression. Au chapitre 07, deux créations du même nom 
 la seconde est refusée exprès, parce que la première a réussi, et c'est ce qui montre le
 `409`.
 
-Au chapitre 10, l'ordre est : lister les salles, créer la salle 1 puis la salle 2, lire la
+Sur la version persistante, l'ordre est : lister les salles, créer la salle 1 puis la salle 2, lire la
 collection d'une salle, créer une réservation, provoquer les trois refus métier, lire la
 réservation, l'annuler, rejouer l'annulation. Une réservation déjà commencée ne s'annule
 plus : la requête sur la plage de 2020 est là pour obtenir ce `409`.
 
-Au chapitre 11, aucune route ne crée de salle. La table `salle` se remplit par un script
+Sur cette même version, aucune route ne crée de salle. La table `salle` se remplit par un script
 ou par `sqlite3`, et la seule route d'écriture du chapitre est `POST /reservations`.
 
 ## Ce que le fichier ne peut pas montrer
@@ -146,7 +146,7 @@ ou par `sqlite3`, et la seule route d'écriture du chapitre est `POST /reservati
   ligne, sans requête inventée.
 - Les messages d'erreur de Pydantic sont en anglais et dépendent de la version installée.
   Une sortie recopiée d'une autre installation peut différer sans que le code soit faux.
-- Le chapitre 11 sort `API_PREFIX` dans l'environnement, mais sa valeur par défaut est la
+- Le chapitre 09 sort `API_PREFIX` dans l'environnement, mais sa valeur par défaut est la
   chaîne vide : les adresses restent `/salles` et `/reservations`. La dernière requête du
   fichier montre la forme préfixée, valable seulement si `API_PREFIX=/api` est posé dans
   `.env`.

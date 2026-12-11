@@ -1,44 +1,27 @@
-[← Chapitre précédent](11-crud-persistant-requetes.md) · [Sommaire](Readme.md) · [Chapitre suivant →](13-docker-et-execution-locale.md)
+[← Chapitre précédent](08-erreurs-validation-metier.md) · [Sommaire](Readme.md) · [Chapitre suivant →](10-docker-et-execution-locale.md)
 
-# 11 - Configuration et structure d'un projet d'API
+# 09 - Configuration et structure d'un projet d'API
 
-**Le modèle évolue.** Ce chapitre n'ajoute aucune route, mais il change ce que le
-chapitre 11 laissait hors de la base. Autant le dire avant de lire le code, sinon le
-travail du chapitre précédent semble avoir disparu. Trois écarts, et une colonne qui
-change de nature.
+**Le socle persistant est acquis.** Ce chapitre n'ajoute aucune route : il range
+un projet qui écrit déjà en base. Les deux tables, le moteur, la dépendance de
+session et le module qui crée le schéma viennent du bloc SQL et ORM, suivi en
+amont, et du socle livré avec ce module. Rien de tout cela ne se réécrit ici.
 
-- **La salle devient une table.** Le chapitre 11 renvoyait à une salle par un
-  identifiant, sans rien persister de la salle elle-même : `salle_id` y était un
-  entier ordinaire, qu'aucune contrainte ne reliait à quoi que ce soit. Les salles
-  du chapitre 7, elles, vivent encore dans le dictionnaire `SALLES`. `Salle`
-  rejoint ici `Reservation` dans la base, avec son nom et sa capacité, et
-  `salle_id` devient une clé étrangère déclarée vers `salle.id`. Déclarée, pas
-  encore garantie : SQLite ne fait respecter une clé étrangère qu'avec
-  `PRAGMA foreign_keys=ON`, comme le rappelle le § VI.C du chapitre 11 ;
-- **la réservation gagne sa fin.** `debut` et `duree_minutes` cèdent la place à
-  `debut` et `fin`. La réservation porte ses deux bornes, et la durée se calcule au
-  lieu de se stocker ;
-- **l'unicité ne bouge pas, ce qu'elle compare si.** La contrainte du chapitre 11
-  portait sur le couple `(salle_id, debut)` ; elle est reprise à l'identique au
-  § II.C, sur la même paire de colonnes. Ce qui change n'est pas la paire, c'est ce
-  que `salle_id` désigne : un entier comparé devient une référence à une ligne de
-  `salle`.
+Trois acquis à garder en tête avant de lire le code.
 
-Les quatre colonnes de la réservation restent celles du chapitre 11 : la salle, les
-deux bornes, le demandeur et l'effectif. Seule la façon de désigner la salle change.
+- **Les tables existent.** `Salle` porte un nom et une capacité ; `Reservation`
+  porte sa salle, ses deux bornes, son demandeur et son effectif. `salle_id` est
+  une clé étrangère déclarée vers `salle.id`, et SQLite ne la fait respecter
+  qu'avec `PRAGMA foreign_keys=ON`, que le socle pose à chaque connexion.
+- **La session est fournie.** `SessionDep`, dans `app/db/session.py`, ouvre une
+  session par requête et la referme. La route la reçoit en argument : elle ne
+  l'ouvre plus.
+- **Le schéma se crée sur un geste explicite.** `python -m app.db.init` appelle
+  `create_all`, et jamais à l'import.
 
-Le `409` du chapitre 11 reste donc juste : il traduisait la violation de cette
-contrainte, et la violation existe toujours, sur les deux mêmes colonnes. Ce qui
-change, c'est ce que la base compare, pas le raisonnement qui rattrape l'erreur. La
-route du § II.A ne la rattrape pas, en revanche : raccourcie pour la lecture, elle
-laisse remonter un `500` sur un doublon. La trappe `IntegrityError` du chapitre 11
-s'y recolle telle quelle le jour où l'on y tient.
-
-La base du chapitre 11, `reservations.db`, n'a pas de table `salle`, et sa table
-`reservation` n'a pas de colonne `fin` : ce chapitre part d'un fichier neuf,
-`data/app.db` (§ III.B), plutôt que de convertir l'ancien. Convertir une base qui
-contient déjà des lignes est une migration, et elle n'est pas au programme de ce
-parcours.
+Ce que ce chapitre ajoute tient en quatre gestes : une arborescence, des routeurs,
+une configuration lue dans l'environnement, et la preuve qu'importer
+l'application n'ouvre aucune connexion.
 
 ## Objectifs
 
@@ -61,15 +44,15 @@ tests.
 
 ## Sommaire
 
-- [I. Arborescence minimale](#12-i-arborescence-minimale)
-- [II. Routeurs, schémas, modèles et services](#12-ii-routeurs-schémas-modèles-et-services)
-- [III. Configuration par variables d'environnement](#12-iii-configuration-par-variables-denvironnement)
-- [IV. Valeurs de développement non sensibles](#12-iv-valeurs-de-développement-non-sensibles)
-- [V. Dépendance de session](#12-v-dépendance-de-session)
-- [VI. Éviter les effets de bord à l'import](#12-vi-éviter-les-effets-de-bord-à-limport)
-- [Exercices](#12-exercices)
+- [I. Arborescence minimale](#09-i-arborescence-minimale)
+- [II. Routeurs, schémas, modèles et services](#09-ii-routeurs-schémas-modèles-et-services)
+- [III. Configuration par variables d'environnement](#09-iii-configuration-par-variables-denvironnement)
+- [IV. Valeurs de développement non sensibles](#09-iv-valeurs-de-développement-non-sensibles)
+- [V. Dépendance de session](#09-v-dépendance-de-session)
+- [VI. Éviter les effets de bord à l'import](#09-vi-éviter-les-effets-de-bord-à-limport)
+- [Exercices](#09-exercices)
 
-<a id="12-i-arborescence-minimale"></a>
+<a id="09-i-arborescence-minimale"></a>
 
 ## I. Arborescence minimale
 
@@ -160,7 +143,7 @@ httpx
 
 `requirements-dev.txt` reprend le premier par `-r requirements.txt`, puis ajoute ce
 qui ne sert qu'à développer : `pytest`, et `httpx`, dont le client de test de
-FastAPI a besoin (chapitre 13). Une installation de travail tient donc en une
+FastAPI a besoin. Une installation de travail tient donc en une
 commande, `pip install -r requirements-dev.txt`, qui couvre les deux fichiers.
 
 L'épingle `sqlmodel==0.0.50` n'est pas décorative : c'est la pile du banc
@@ -211,10 +194,10 @@ donc on en crée six. Le critère est ailleurs.
   il grossit jusqu'à devenir le dossier qu'on n'ose plus ouvrir. Nommez le besoin
   (`dates.py`, `pagination.py`) ou laissez le code où il sert.
 
-Le chapitre 11 a déjà montré qu'un CRUD persistant tient dans un fichier. La
+Le chapitre 04 a déjà montré qu'une API tient dans un fichier. La
 structure ajoute ce qui manque quand deux personnes y touchent : des frontières.
 
-<a id="12-ii-routeurs-schémas-modèles-et-services"></a>
+<a id="09-ii-routeurs-schémas-modèles-et-services"></a>
 
 ## II. Routeurs, schémas, modèles et services
 
@@ -313,11 +296,13 @@ autres.
 
 ### C. Tables et schémas d'échange
 
-SQLModel permet de déclarer une table et les schémas d'échange dans le même
-module, à condition de ne pas les confondre.
+Les deux modèles de table viennent du socle, dans `app/models/`. Ce chapitre ne les
+réécrit pas : il ne tranche que leur voisinage, c'est-à-dire la place des schémas
+d'échange. Le socle les tient dans le même module que la table, à condition de ne
+pas confondre les deux rôles.
 
 ```python
-# app/models/reservation.py
+# app/models/reservation.py, fourni par le socle
 """Table réservation et ses schémas d'échange."""
 
 from datetime import datetime
@@ -351,9 +336,9 @@ class ReservationRead(ReservationBase):
     id: int
 ```
 
-La contrainte d'unicité du chapitre 11 est reprise ici, sur le même couple
+La contrainte d'unicité du socle est reprise ici, sur le même couple
 `(salle_id, debut)` : elle est créée avec la table, et c'est elle que la trappe
-`IntegrityError` du chapitre 11 traduisait en `409`. La paire de colonnes n'a pas
+`IntegrityError` du socle traduisait en `409`. La paire de colonnes n'a pas
 bougé ; ce que `salle_id` désigne, si : une ligne de `salle`, et non plus un entier
 comparé.
 
@@ -422,7 +407,7 @@ routeur d'un côté, redescendre dans le repository de l'autre.
 Le repère pratique : le jour où la même règle apparaît une deuxième fois, on
 l'extrait. Pas avant, et pas par principe.
 
-<a id="12-iii-configuration-par-variables-denvironnement"></a>
+<a id="09-iii-configuration-par-variables-denvironnement"></a>
 
 ## III. Configuration par variables d'environnement
 
@@ -455,7 +440,7 @@ SQL_ECHO=true
 API_PREFIX=
 ```
 
-Le chemin `./data/app.db` remplace le `reservations.db` que le chapitre 11 écrivait à la
+Le chemin `./data/app.db` remplace le `reservations.db` que le socle écrivait à la
 racine du projet : en passant au paquet `app/`, la base se range dans un dossier `data/`,
 à créer une fois, et que le `.gitignore` exclut. Un chemin relatif se résout depuis le
 répertoire où vous lancez la commande, pas depuis le fichier qui le contient.
@@ -560,7 +545,7 @@ La règle de lecture : un repli quand la valeur par défaut est sans danger (une
 base SQLite locale, un préfixe d'API), une erreur franche quand aucune valeur par
 défaut n'est acceptable (l'adresse d'une base de production).
 
-<a id="12-iv-valeurs-de-développement-non-sensibles"></a>
+<a id="09-iv-valeurs-de-développement-non-sensibles"></a>
 
 ## IV. Valeurs de développement non sensibles
 
@@ -638,37 +623,44 @@ Pour le module, la question ne se pose pas : SQLite ne prend ni utilisateur ni m
 de passe. C'est aussi pourquoi il est un bon premier terrain, et pourquoi les
 identifiants arrivent avec le module de sécurité, en fin de parcours.
 
-<a id="12-v-dépendance-de-session"></a>
+<a id="09-v-dépendance-de-session"></a>
 
 ## V. Dépendance de session
 
-### A. La fonction génératrice
+### A. La fonction génératrice, telle que le socle la fournit
 
 Une dépendance est une fonction que FastAPI appelle avant la route et dont le
 résultat est passé en argument. Pour une session de base, cette fonction est un
 générateur : elle ouvre la session, la cède par `yield`, puis reprend son
-exécution quand la requête est terminée.
+exécution quand la requête est terminée. Le socle la livre écrite, dans
+`app/db/session.py` :
 
 ```python
-# app/db/session.py
+# app/db/session.py, fourni par le socle
 """Moteur de base et dépendance de session."""
 
 from collections.abc import Iterator
 from typing import Annotated
 
 from fastapi import Depends
+from sqlalchemy import event
 from sqlmodel import Session, create_engine
 
 from app.conf.settings import DATABASE_URL, SQL_ECHO
 
-# create_engine prépare un pool, sans se connecter : la connexion n'est
-# ouverte qu'au premier usage. check_same_thread est propre à SQLite, qui
-# refuse par défaut qu'une connexion change de fil d'exécution.
 engine = create_engine(
     DATABASE_URL,
     echo=SQL_ECHO,
     connect_args={"check_same_thread": False},
 )
+
+
+@event.listens_for(engine, "connect")
+def activer_cles_etrangeres(dbapi_connection, _record) -> None:
+    """SQLite n'applique les clés étrangères que sur demande, connexion par connexion."""
+    curseur = dbapi_connection.cursor()
+    curseur.execute("PRAGMA foreign_keys=ON")
+    curseur.close()
 
 
 def get_session() -> Iterator[Session]:
@@ -680,11 +672,16 @@ def get_session() -> Iterator[Session]:
 SessionDep = Annotated[Session, Depends(get_session)]
 ```
 
-Trois points valent d'être lus ligne à ligne.
+Quatre points valent d'être lus ligne à ligne.
 
 - `create_engine` ne se connecte pas. Il construit un objet qui ouvrira des
   connexions à la demande. C'est `Session(engine)` puis un premier ordre SQL qui
   touchent réellement la base.
+- L'écouteur `connect` pose `PRAGMA foreign_keys=ON` à chaque connexion. Sans lui,
+  SQLite laisse passer une réservation qui pointe une salle absente. Mesuré sur
+  une base jetable : sans l'écouteur, `PRAGMA foreign_keys` rend `0` et
+  l'insertion orpheline passe ; avec l'écouteur, le pragma rend `1` et la même
+  insertion lève `IntegrityError: FOREIGN KEY constraint failed`.
 - `with Session(engine) as session:` ferme la session à la sortie du bloc, y
   compris si la route lève une exception. Le `session.close()` explicite est donc
   inutile : le contexte s'en charge.
@@ -712,7 +709,7 @@ après le corps et les paramètres de chemin.
 ### C. Ce que la dépendance garantit, et ce qu'elle ne garantit pas
 
 Elle garantit trois choses : une session par requête, une fermeture systématique,
-et un point unique à remplacer dans les tests (chapitre 13).
+et un point unique à remplacer le jour où vous branchez des tests.
 
 Elle ne garantit rien sur la transaction. `commit()` reste à votre charge, dans la
 route ou dans un service, au moment où l'écriture est complète. Une dépendance de
@@ -747,7 +744,7 @@ veut rien savoir de la base : générateur de documentation, outil de typage,
 collecte des tests. Le serveur refuse alors de démarrer pour une raison qui
 n'appartient pas à la commande lancée.
 
-<a id="12-vi-éviter-les-effets-de-bord-à-limport"></a>
+<a id="09-vi-éviter-les-effets-de-bord-à-limport"></a>
 
 ## VI. Éviter les effets de bord à l'import
 
@@ -779,13 +776,14 @@ La frontière est l'accès à une ressource extérieure : fichier de données, r
 base. Lire l'environnement reste local, et c'est pourquoi le module de
 configuration du § III peut le faire à l'import.
 
-### C. Où mettre la création du schéma
+### C. Où se crée le schéma
 
 `create_all` a sa place, mais dans un geste explicite : un module dédié, exécuté
-quand on le décide.
+quand on le décide. Le socle le livre, dans `app/db/init.py`, et ce chapitre ne le
+réécrit pas.
 
 ```python
-# app/db/init.py
+# app/db/init.py, fourni par le socle
 """Création du schéma : appelée explicitement, jamais à l'import."""
 
 from sqlmodel import SQLModel
@@ -857,7 +855,7 @@ Cette vérification est courte, reproductible, et elle ne demande aucune
 connaissance de l'intérieur de FastAPI. C'est le genre de contrôle qui devrait
 exister avant qu'un incident ne le réclame.
 
-<a id="12-exercices"></a>
+<a id="09-exercices"></a>
 
 ## Exercices
 
@@ -1032,14 +1030,14 @@ règle métier est appelée par deux routes, la question se reposera.
 
 </details>
 
-### Exercice 24 - Sortir la configuration et prouver un import sans connexion
+### Exercice 24 - Lire la configuration et prouver un import sans connexion
 À partir du projet de l'exercice 23 :
 
 1. Sortez dans l'environnement les trois valeurs `DATABASE_URL`, `SQL_ECHO` et
    `API_PREFIX`, avec les mêmes valeurs par défaut qu'aujourd'hui.
 2. Livrez un `.env.example` commenté et complétez le `.gitignore`.
-3. Sortez `SQLModel.metadata.create_all(engine)` de l'import, dans un module
-   exécutable à la main.
+3. Retrouvez dans le socle le module qui crée le schéma, et expliquez en deux
+   phrases pourquoi il n'est pas appelé à l'import.
 4. Démontrez, commandes à l'appui, que `import app.main` n'ouvre aucune connexion.
 5. Expliquez pourquoi `check_same_thread=False` reste nécessaire et ce qui se
    passerait sans lui.
@@ -1055,13 +1053,7 @@ utilitaire `_drapeau` pour les booléens, `DATABASE_URL` avec un repli SQLite,
 manquer : `.env` figure dans le `.gitignore`, `.env.example` non. Un `git status`
 propre après création du `.env` le confirme.
 
-**3. La création du schéma** passe dans `app/db/init.py` (§ VI.C), appelée depuis la
-racine du projet par `python -m app.db.init`, après `mkdir -p data`. Trois détails
-font échouer la manœuvre si on les oublie : le module doit importer `app.models`
-pour que les tables soient enregistrées dans `SQLModel.metadata` ; l'exécution doit
-se faire depuis la racine du projet, sinon `python -m app.db.init` ne trouve pas le
-paquet `app` ; et le dossier `data/` doit exister, sinon SQLite répond `unable to
-open database file`.
+**3. La création du schéma** vit dans `app/db/init.py`, fourni par le socle et décrit au § VI.C : elle s'appelle depuis la racine du projet par `python -m app.db.init`, après `mkdir -p data`. La raison de ce détachement tient en deux phrases : un import de module ne doit pas écrire sur le disque, et un schéma qui se crée tout seul devient impossible à dater. Trois détails font échouer la manœuvre si on les oublie : le module doit importer `app.models` pour que les tables soient enregistrées dans `SQLModel.metadata` ; l'exécution doit se faire depuis la racine du projet, sinon `python -m app.db.init` ne trouve pas le paquet `app` ; et le dossier `data/` doit exister, sinon SQLite répond `unable to open database file`.
 
 **4. La preuve.** La base de travail est celle du `.env`, donc on impose une autre
 adresse pour ne pas confondre les deux :
@@ -1096,4 +1088,4 @@ sens et fait échouer la connexion.
 
 ---
 
-[← Chapitre précédent](11-crud-persistant-requetes.md) · [Sommaire](Readme.md) · [Chapitre suivant →](13-docker-et-execution-locale.md)
+[← Chapitre précédent](08-erreurs-validation-metier.md) · [Sommaire](Readme.md) · [Chapitre suivant →](10-docker-et-execution-locale.md)

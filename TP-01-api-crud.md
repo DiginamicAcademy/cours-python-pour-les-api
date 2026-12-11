@@ -1,4 +1,4 @@
-[← Chapitre précédent](13-docker-et-execution-locale.md) · [Sommaire](Readme.md) · [Chapitre suivant →](A-Glossaire-et-ressources.md)
+[← Chapitre précédent](10-docker-et-execution-locale.md) · [Sommaire](Readme.md) · [Chapitre suivant →](A-Glossaire-et-ressources.md)
 
 # TP-01 - API de réservation
 
@@ -67,6 +67,8 @@ Table `reservation` :
 | `effectif` | entier | obligatoire, supérieur ou égal à 1 |
 
 La table `reservation` porte en plus une contrainte d'unicité sur le couple (`salle_id`, `debut`) : deux réservations ne commencent pas au même instant dans la même salle. Deux plages qui se recouvrent sans commencer ensemble, elles, restent acceptables pour la base : c'est le service qui les refuse.
+
+Ces deux tables sont celles du socle persistant décrit en III.A : elles existent avant le TP, et vous ne les déclarez pas.
 
 ISO 8601 est la norme internationale d'écriture des dates et des heures, édictée par l'ISO (Organisation internationale de normalisation). Un horodatage s'écrit `2027-01-11T09:00:00+01:00` : la date, la lettre `T`, l'heure, puis le décalage par rapport à UTC (Coordinated Universal Time, temps universel coordonné). Le décalage n'est pas décoratif : `09:00:00` sans décalage ne dit pas de quel fuseau on parle. Un même instant s'écrit de plusieurs façons, et `2027-01-11T08:00:00Z` est le même moment que `2027-01-11T09:00:00+01:00`. Une API qui accepte l'un et rend l'autre a raison : mesuré sur le socle de ce TP, une réservation envoyée à `09:00:00+01:00` se relit à `08:00:00Z`. Ce n'est pas une erreur de votre code, c'est le même instant écrit autrement.
 
@@ -194,15 +196,26 @@ Un contrat qui ne dit pas ce qu'il exclut laisse croire qu'il demande tout, et l
 
 ## III. Le travail demandé
 
-Six morceaux, dans cet ordre, et un septième facultatif. Le contrat de la partie II est fourni : vous n'avez ni routes ni codes à inventer.
+Six morceaux, dans cet ordre, et un septième facultatif. Le contrat de la partie II est fourni : vous n'avez ni routes ni codes à inventer. La base, elle, ne se crée pas ici.
 
-### A. Les routes
+### A. Le point de départ : le socle persistant
+
+Vous partez du socle persistant que vous connaissez, celui que vous avez construit à la fin du bloc SQL et ORM. Il vous est remis dans cet état, et il contient déjà :
+
+- `app/conf/settings.py`, la configuration, dont `DATABASE_URL` ;
+- `app/db/session.py`, avec `engine`, `get_session`, `SessionDep`, et l'écouteur qui pose `PRAGMA foreign_keys=ON` à chaque connexion ;
+- `app/db/init.py`, avec `init_db`, qui appelle `create_all`, et la commande `python -m app.db.init` ;
+- `app/models/salle.py` et `app/models/reservation.py`, les deux tables de la partie I.B, avec leurs colonnes, la clé étrangère et la contrainte d'unicité.
+
+Aucun de ces fichiers n'est à réécrire, et aucun n'est attendu dans votre rendu autrement que tel qu'il vous a été remis. Ce que vous ajoutez est ce que le socle ne contient pas : les modèles d'échange, les six routes, les trois refus métier et la route de relation.
+
+### B. Les routes
 
 Les six routes du tableau, aux chemins exacts. Si votre code des ateliers en porte déjà une partie, ce TP ne vous demande pas de la réécrire : il demande que l'ensemble tienne debout sur une base fichier. Les noms de fonctions et de fichiers restent libres ; les chemins, les méthodes et les codes sont imposés.
 
 Un point de méthode : dès qu'une route rend une ressource, elle déclare son modèle de réponse. Sans cette déclaration, la documentation automatique perd le contrat, et la réponse se met à suivre la forme de la table plutôt que celle du contrat.
 
-### B. La validation des entrées
+### C. La validation des entrées
 
 Toutes les bornes de la partie I.B se déclarent dans les modèles d'entrée, jamais dans le corps des routes : longueur minimale et maximale, valeur minimale et maximale, et un contrôle de modèle pour la seule règle qui compare deux champs, la fin strictement postérieure au début.
 
@@ -210,7 +223,7 @@ Séparez le modèle de table du modèle d'échange. La table décrit ce que la b
 
 Le refus de validation ne s'écrit pas dans la route : il sort du modèle, et il sort tout seul. Tout au plus le ramène-t-on à l'enveloppe du chapitre 8, dans un gestionnaire unique qui vaut pour toutes les routes. Ne le transformez pas en `400` : le statut est juste, c'est le corps qu'il fallait aligner.
 
-### C. Les trois erreurs métier
+### D. Les trois erreurs métier
 
 Trois règles, toutes en `409`, chacune avec son code. Ce sont celles du chapitre 8.
 
@@ -224,7 +237,7 @@ La première règle mérite un détour, parce que le schéma ne la tient qu'à m
 
 Et le corollaire que l'on oublie : une réservation annulée libère sa plage. Après un `DELETE` sur une réservation à venir, la même plage doit se réserver à nouveau en `201`. Un code qui marque la plage comme prise sans jamais la rendre passera toutes les vérifications d'erreur et échouera sur celle-là.
 
-### D. La relation de la salle vers ses réservations
+### E. La relation de la salle vers ses réservations
 
 Une relation un-à-plusieurs, une clé étrangère et un nom de relation dans chaque sens :
 
@@ -232,9 +245,9 @@ Une relation un-à-plusieurs, une clé étrangère et un nom de relation dans ch
 
 La route de relation rend ce que le schéma promet : les réservations d'une salle, et `404` si le parent n'existe pas. Une salle inconnue rend une liste vide ou un `404` ? Le contrat tranche : `404`, parce qu'une salle qui n'existe pas n'a pas de réservations, et le silence d'une liste vide ne distingue pas les deux cas.
 
-Une précaution de plus, mesurée : SQLite n'applique pas la clé étrangère déclarée tant que le pragma `foreign_keys` reste à zéro, et c'est son réglage par défaut. Une ligne de réservation pointant une salle absente s'insère donc sans protestation. Votre route ne s'en aperçoit pas après coup : elle vérifie la salle avant d'écrire, et rend `404`.
+Une précaution de plus, et elle est déjà prise par le socle : SQLite n'applique pas la clé étrangère déclarée tant que le pragma `foreign_keys` reste à zéro, et c'est son réglage par défaut. Sans l'écouteur `connect` de `app/db/session.py`, une réservation pointant une salle absente s'insère sans protestation ; avec lui, la même insertion lève `IntegrityError: FOREIGN KEY constraint failed`. Votre route n'attend pas cette erreur pour agir : elle vérifie la salle avant d'écrire, et rend `404`.
 
-### E. L'exécution locale sur un fichier SQLite
+### F. L'exécution locale sur un fichier SQLite
 
 L'API tourne sur un fichier, pas en mémoire :
 
@@ -244,7 +257,7 @@ uvicorn app.main:app --reload
 
 Le chemin du fichier se règle par la variable d'environnement `DATABASE_URL`, avec une valeur de développement par défaut du genre `sqlite:///./data/app.db`. `.env.example` la documente ; le fichier de base lui-même n'est jamais versionné. Attention au chemin relatif : `./data/app.db` se cherche depuis le répertoire où vous lancez `uvicorn`, pas depuis le dossier du module. Lancez depuis la racine du projet, avec le dossier `data/` créé.
 
-Le schéma ne se crée pas à l'import d'un module. Le geste reste explicite : `python -m app.db.init` lancé à la main, ou un `lifespan` exécuté au démarrage. Le chapitre 12 donne les deux et dit pourquoi le premier est préféré. Sans cette étape, les tables n'existent pas : la première route qui touche la base rend `500` sur `no such table`.
+Le schéma ne se crée pas à l'import d'un module. Le geste reste explicite : `python -m app.db.init` lancé à la main, ou un `lifespan` exécuté au démarrage. Le chapitre 09 donne les deux et dit pourquoi le premier est préféré. Sans cette étape, les tables n'existent pas : la première route qui touche la base rend `500` sur `no such table`.
 
 Trois vérifications, à faire dans cet ordre :
 
@@ -252,9 +265,9 @@ Trois vérifications, à faire dans cet ordre :
 2. Créer une salle et une réservation, puis **arrêter le serveur** et le relancer. Un `GET /salles` rend toujours la salle. Une base en mémoire ne survit pas à l'arrêt du processus : après relance, il ne reste que ce que le code sème au démarrage, et ce n'est pas votre donnée.
 3. Supprimer le fichier à la main pour repartir d'une base vide, puis relancer `python -m app.db.init` : le code n'a pas à prévoir un mode de remise à zéro, c'est le privilège du fichier.
 
-### F. Docker, facultatif
+### G. Docker, facultatif
 
-Si le poste le permet, l'API se construit en image et répond depuis le conteneur, avec un montage du dossier `data/` de l'hôte pour le fichier SQLite (chapitre 14), sans quoi les données meurent avec le conteneur. Les commandes sont celles du chapitre 14 : ce TP n'en introduit aucune.
+Si le poste le permet, l'API se construit en image et répond depuis le conteneur, avec un montage du dossier `data/` de l'hôte pour le fichier SQLite (chapitre 10), sans quoi les données meurent avec le conteneur. Les commandes sont celles du chapitre 10 : ce TP n'en introduit aucune.
 
 Si Docker n'est pas disponible, le TP se rend quand même, en exécution locale, et le README le dit. Ce qui n'est jamais supprimé, c'est le reste : les routes, les refus et la relation.
 
@@ -281,7 +294,7 @@ mon-tp-api/
 └── requirements.txt
 ```
 
-C'est l'ossature du chapitre 12. L'organisation interne de `app/` est la vôtre : routeurs, modèles, services, ce même chapitre en donne les raisons et les interdits. Ce que le rendu exige tient en deux commandes qui doivent fonctionner depuis la racine d'un clone neuf : `python -m app.db.init` et `uvicorn app.main:app`.
+C'est l'ossature du chapitre 09, et `app/conf/`, `app/db/` et `app/models/` sont ceux du socle : ils arrivent remplis et n'appellent aucune écriture. L'organisation interne de `app/routers/` est la vôtre : routeurs, modèles, services, ce même chapitre en donne les raisons et les interdits. Ce que le rendu exige tient en deux commandes qui doivent fonctionner depuis la racine d'un clone neuf : `python -m app.db.init` et `uvicorn app.main:app`.
 
 `requirements.txt` liste les dépendances avec leurs versions, celles de vos ateliers. `.gitignore` exclut le fichier de base et l'environnement virtuel.
 
@@ -336,4 +349,4 @@ Avant de rendre, cochez honnêtement. Une case cochée sans avoir été vérifi�
 
 ---
 
-[← Chapitre précédent](13-docker-et-execution-locale.md) · [Sommaire](Readme.md) · [Chapitre suivant →](A-Glossaire-et-ressources.md)
+[← Chapitre précédent](10-docker-et-execution-locale.md) · [Sommaire](Readme.md) · [Chapitre suivant →](A-Glossaire-et-ressources.md)

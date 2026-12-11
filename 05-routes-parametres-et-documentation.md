@@ -1,6 +1,6 @@
 [← Chapitre précédent](04-json-et-premiere-api-fastapi.md) · [Sommaire](Readme.md) · [Chapitre suivant →](06-pydantic-validation-serialisation.md)
 
-# 04 - Routes, paramètres et documentation automatique
+# 05 - Routes, paramètres et documentation automatique
 
 ## Objectifs
 

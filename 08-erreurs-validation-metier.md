@@ -1,6 +1,6 @@
-[← Chapitre précédent](07-crud-et-codes-http.md) · [Sommaire](Readme.md) · [Chapitre suivant →](09-modelisation-relationnelle.md)
+[← Chapitre précédent](07-crud-et-codes-http.md) · [Sommaire](Readme.md) · [Chapitre suivant →](09-configuration-structure-projet.md)
 
-# 07 - Erreurs, exceptions et validation métier
+# 08 - Erreurs, exceptions et validation métier
 
 ## Objectifs
 
@@ -562,4 +562,4 @@ Le cas 6 est un défaut, pas un cas limite. Une route qui liste une collection n
 
 ---
 
-[← Chapitre précédent](07-crud-et-codes-http.md) · [Sommaire](Readme.md) · [Chapitre suivant →](09-modelisation-relationnelle.md)
+[← Chapitre précédent](07-crud-et-codes-http.md) · [Sommaire](Readme.md) · [Chapitre suivant →](09-configuration-structure-projet.md)

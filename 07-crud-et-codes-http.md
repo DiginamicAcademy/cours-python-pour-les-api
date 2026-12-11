@@ -1,6 +1,6 @@
 [← Chapitre précédent](06-pydantic-validation-serialisation.md) · [Sommaire](Readme.md) · [Chapitre suivant →](08-erreurs-validation-metier.md)
 
-# 06 - Construire un CRUD et choisir les codes HTTP
+# 07 - Construire un CRUD et choisir les codes HTTP
 
 ## Objectifs
 

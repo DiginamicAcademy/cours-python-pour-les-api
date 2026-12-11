@@ -1,6 +1,6 @@
-[← Chapitre précédent](12-configuration-structure-projet.md) · [Sommaire](Readme.md) · [Chapitre suivant →](14-TP-01-api-crud.md)
+[← Chapitre précédent](09-configuration-structure-projet.md) · [Sommaire](Readme.md) · [Chapitre suivant →](TP-01-api-crud.md)
 
-# 13 - Rappel Docker et exécution locale
+# 10 - Rappel Docker et exécution locale
 
 ## Objectifs
 
@@ -18,15 +18,15 @@ Votre API tourne sur votre poste, avec les paquets que vous avez installés un p
 
 ## Sommaire
 
-- [I. Le fichier SQLite comme base de l'application](#13-i-le-fichier-sqlite-comme-base-de-lapplication)
-- [II. Image, conteneur et volume](#13-ii-image-conteneur-et-volume)
-- [III. Un Dockerfile simple pour l'API](#13-iii-un-dockerfile-simple-pour-lapi)
-- [IV. Variables d'environnement et réseau local](#13-iv-variables-denvironnement-et-reseau-local)
-- [V. Lire les journaux et arrêter proprement](#13-v-lire-les-journaux-et-arreter-proprement)
-- [VI. Ce qui reste hors périmètre](#13-vi-ce-qui-reste-hors-perimetre)
-- [Exercices](#13-exercices)
+- [I. Le fichier SQLite comme base de l'application](#10-i-le-fichier-sqlite-comme-base-de-lapplication)
+- [II. Image, conteneur et volume](#10-ii-image-conteneur-et-volume)
+- [III. Un Dockerfile simple pour l'API](#10-iii-un-dockerfile-simple-pour-lapi)
+- [IV. Variables d'environnement et réseau local](#10-iv-variables-denvironnement-et-reseau-local)
+- [V. Lire les journaux et arrêter proprement](#10-v-lire-les-journaux-et-arreter-proprement)
+- [VI. Ce qui reste hors périmètre](#10-vi-ce-qui-reste-hors-perimetre)
+- [Exercices](#10-exercices)
 
-<a id="13-i-le-fichier-sqlite-comme-base-de-lapplication"></a>
+<a id="10-i-le-fichier-sqlite-comme-base-de-lapplication"></a>
 
 ## I. Le fichier SQLite comme base de l'application
 
@@ -38,26 +38,14 @@ SQLite n'est pas un serveur de bases de données : c'est une bibliothèque, livr
 
 ### A. Lire l'adresse de la base dans l'environnement
 
-L'adresse est une variable d'environnement, avec une valeur par défaut pour le poste de développement. Le chapitre 12 a posé le principe ; voici sa forme minimale pour SQLite.
+L'adresse est une variable d'environnement, avec une valeur par défaut pour le poste de développement. Le chapitre 09 a posé le principe, et le socle l'applique dans `app/conf/settings.py` :
 
 ```python
-import os
-
-from sqlmodel import Session, SQLModel, create_engine
-
+# app/conf/settings.py, fourni par le socle
 DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///./data/app.db")
-
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
-
-
-def creer_les_tables() -> None:
-    SQLModel.metadata.create_all(engine)
-
-
-def get_session():
-    with Session(engine) as session:
-        yield session
 ```
+
+Le moteur, la session et la création des tables lisent cette valeur : ils viennent du socle eux aussi, et ce chapitre n'y touche pas. Ce qui compte pour Docker est ailleurs : l'adresse se règle de l'extérieur, donc l'image n'a pas à être reconstruite quand elle change.
 
 Deux points de lecture.
 
@@ -93,7 +81,7 @@ DATABASE_URL=sqlite:///./data/app.db
 
 > ⚠️ Une base committée reste dans l'historique. La retirer du dernier commit ne la retire pas des commits précédents : un fichier de base n'a rien à faire dans un dépôt, même une fois.
 
-<a id="13-ii-image-conteneur-et-volume"></a>
+<a id="10-ii-image-conteneur-et-volume"></a>
 
 ## II. Image, conteneur et volume
 
@@ -134,7 +122,7 @@ Pour un fichier SQLite en développement, le dossier de l'hôte est le bon choix
 
 Un conteneur ne corrige aucun bug, ne remplace aucun test, n'accélère aucune requête lente, et ne protège aucun secret écrit dans une image. Il fige un environnement. C'est déjà beaucoup, et c'est tout.
 
-<a id="13-iii-un-dockerfile-simple-pour-lapi"></a>
+<a id="10-iii-un-dockerfile-simple-pour-lapi"></a>
 
 ## III. Un Dockerfile simple pour l'API
 
@@ -172,7 +160,7 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 L'image n'installe que les dépendances de l'application : c'est une image de travail, faite pour lancer l'API et la faire répondre, pas pour exécuter une suite de tests. Une image de production n'embarquerait pas davantage d'outils de développement ; ce chapitre ne traite ni l'une ni l'autre, il traite le fait de faire tourner l'API dans un conteneur.
 
-La ligne `RUN mkdir -p /app/data` applique la section I : SQLite ne crée pas les dossiers, et celui de la base n'est pas dans l'image puisque `.dockerignore` exclut `data`. Sans elle, le premier accès à la base échoue sur `unable to open database file`, le message vu plus haut. Les tables, elles, ne se créent pas au démarrage : depuis le chapitre 12, `create_all` vit dans `app/db/init.py` et s'appelle par `python -m app.db.init`, en local comme dans le conteneur. L'atelier de la fin du chapitre le lance avant le premier appel.
+La ligne `RUN mkdir -p /app/data` applique la section I : SQLite ne crée pas les dossiers, et celui de la base n'est pas dans l'image puisque `.dockerignore` exclut `data`. Sans elle, le premier accès à la base échoue sur `unable to open database file`, le message vu plus haut. Les tables, elles, ne se créent pas au démarrage : depuis le chapitre 09, `create_all` vit dans `app/db/init.py` et s'appelle par `python -m app.db.init`, en local comme dans le conteneur. L'atelier de la fin du chapitre le lance avant le premier appel.
 
 Le chemin `app` est celui du projet de ce module ; si votre arborescence diffère, c'est la ligne `COPY` qui l'installe qu'il faut adapter, pas le reste.
 
@@ -218,7 +206,7 @@ Le point final de `docker build` est le contexte : le dossier envoyé au démon,
 
 > 💡 Si Docker n'est pas disponible sur votre poste : `docker version` échoue, ou `docker run --rm hello-world` ne rend rien. Le chapitre reste faisable. L'API s'exécute alors dans un environnement virtuel classique, avec `uvicorn app.main:app --reload --port 8000`, et les livrables attendus sont les mêmes, sans l'image. Les sections I, IV et V gardent tout leur sens : le fichier SQLite est toujours un fichier, la configuration passe toujours par l'environnement, les journaux sont ceux du terminal.
 
-<a id="13-iv-variables-denvironnement-et-reseau-local"></a>
+<a id="10-iv-variables-denvironnement-et-reseau-local"></a>
 
 ## IV. Variables d'environnement et réseau local
 
@@ -271,7 +259,7 @@ Dans un conteneur, `localhost` désigne le conteneur lui-même, pas le poste qui
 
 Le jour où la base deviendra un serveur, il faudra un second service et le nom de ce service comme hôte. C'est un autre module.
 
-<a id="13-v-lire-les-journaux-et-arreter-proprement"></a>
+<a id="10-v-lire-les-journaux-et-arreter-proprement"></a>
 
 ## V. Lire les journaux et arrêter proprement
 
@@ -309,7 +297,7 @@ docker compose run --rm api python -m app.db.init
 
 `run` démarre un conteneur neuf à partir du même service, y exécute une commande, puis le supprime grâce à `--rm`. C'est la façon de lancer une commande dans l'environnement de l'image plutôt que dans celui du poste : mêmes dépendances, même système, même résultat.
 
-<a id="13-vi-ce-qui-reste-hors-perimetre"></a>
+<a id="10-vi-ce-qui-reste-hors-perimetre"></a>
 
 ## VI. Ce qui reste hors périmètre
 
@@ -326,12 +314,12 @@ L'image construite ici est une image de développement, qui n'installe que les d
 
 Ces sujets arrivent dans le module de qualité et d'intégration continue pour les deux premiers, dans le module de sécurité logicielle pour les secrets et la surface d'exposition. Ce chapitre vous laisse une image qui construit, qui se lance, qui écrit ses journaux et qu'on arrête sans perdre la base.
 
-<a id="13-exercices"></a>
+<a id="10-exercices"></a>
 
 ## Exercices
 
 ### Exercice 25 - Faire tourner l'API sur un fichier SQLite
-Vous partez de l'API du chapitre 12, dont la racine contient `app/`, `data/` et `requirements.txt`. Vous travaillez sans Docker, sur le poste.
+Vous partez de l'API du chapitre 09, dont la racine contient `app/`, `data/` et `requirements.txt`. Vous travaillez sans Docker, sur le poste.
 
 1. Créez le dossier `data/` à la racine du projet, puis ajoutez au `.gitignore` le fichier de base `data/*.db`, le fichier `.env` et le dossier `.venv/`.
 2. Initialisez les tables avec `python -m app.db.init`, lancez l'API avec `uvicorn app.main:app --port 8000`, créez une ressource depuis `/docs`, puis arrêtez le serveur avec `Ctrl+C`.
@@ -450,7 +438,7 @@ docker build -t reservation-api:0.1 .
 docker run --rm -p 8000:8000 -e DATABASE_URL=sqlite:///./data/app.db reservation-api:0.1
 ```
 
-À ce stade, la base s'écrit dans `/app/data/app.db`, dans la couche du conteneur. Au `Ctrl+C`, le conteneur est supprimé par `--rm` et la base avec lui : c'est le comportement attendu d'un conteneur sans volume, et c'est précisément ce que l'étape 3 corrige. Une création depuis `/docs` échouerait de toute façon ici : les tables ne sont pas créées, faute d'initialisation (chapitre 12). C'est l'étape 3 qui la pose.
+À ce stade, la base s'écrit dans `/app/data/app.db`, dans la couche du conteneur. Au `Ctrl+C`, le conteneur est supprimé par `--rm` et la base avec lui : c'est le comportement attendu d'un conteneur sans volume, et c'est précisément ce que l'étape 3 corrige. Une création depuis `/docs` échouerait de toute façon ici : les tables ne sont pas créées, faute d'initialisation (chapitre 09). C'est l'étape 3 qui la pose.
 
 **3. Le fichier Compose.** Un seul service, un montage, une variable.
 
@@ -514,4 +502,4 @@ Le dossier `data/` est intact, et c'est vérifiable par `ls data/`. Pour tout ef
 
 ---
 
-[← Chapitre précédent](12-configuration-structure-projet.md) · [Sommaire](Readme.md) · [Chapitre suivant →](14-TP-01-api-crud.md)
+[← Chapitre précédent](09-configuration-structure-projet.md) · [Sommaire](Readme.md) · [Chapitre suivant →](TP-01-api-crud.md)

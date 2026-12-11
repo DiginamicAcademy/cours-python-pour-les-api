@@ -1,6 +1,6 @@
 [← Chapitre précédent](05-routes-parametres-et-documentation.md) · [Sommaire](Readme.md) · [Chapitre suivant →](07-crud-et-codes-http.md)
 
-# 05 - Pydantic : validation et sérialisation
+# 06 - Pydantic : validation et sérialisation
 
 ## Objectifs
 
