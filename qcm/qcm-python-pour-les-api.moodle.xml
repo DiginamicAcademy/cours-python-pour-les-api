@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <quiz>
-  <!-- QCM formatif Python pour les API (M3) - 22 questions à choix unique, 1 point par question, réponses mélangées -->
-  <!-- Matière : chapitres 01 à 13, dossier cours/cours-python-pour-les-api du parcours API Python. Le découpage J1-J4 du parcours n'est pas écrit chapitre par chapitre au cadrage (01-SEQUENCE-GLOBALE.md, tableau J1-J14) : les items sont donc nommés par chapitre, pas par journée. -->
+  <!-- QCM formatif Python pour les API (M3) - 16 questions à choix unique, 1 point par question, réponses mélangées -->
+  <!-- Matière : chapitres 01 à 10, dossier cours/cours-python-pour-les-api du parcours API Python. Le découpage du parcours J9-J11 n'est pas écrit chapitre par chapitre au cadrage (01-SEQUENCE-GLOBALE.md) : les items sont donc nommés par chapitre, pas par journée. -->
   <!-- Config Moodle attendue (formatif) : une seule tentative, temps non limité, aucune note minimale, pas de note au bulletin, correction commentée affichée. -->
-  <!-- Aucun item ne porte sur le TP-01 : le QCM n'interroge que la matière des chapitres. Aucun item ne demande un seuil chiffré, un ratio ni un calcul. -->
-  <!-- Socle de référence : ressource salle (nom, capacite) et ressource reservation (salle_id, debut, fin, demandeur, effectif), unicité du couple salle_id et debut, six routes sans préfixe, enveloppe de refus {code, message}. -->
+  <!-- Aucun item ne porte sur le TD-01 ni sur le TP-01 : le QCM n'interroge que la matière des chapitres. Aucun item ne demande un seuil chiffré, un ratio ni un calcul. -->
+  <!-- Socle de référence : ressource salle (nom, capacite), adresses /salles et /salles/{salle_id}, six routes sans préfixe, enveloppe de refus {code, message}. -->
+  <!-- Aligné le 11/12/2026 sur le cours ramené à 10 chapitres et 3 journées : six items de persistance retirés (clé étrangère, NULL, session, lecture en table, injection, client de test), renvois renumérotés sur les titres réels des chapitres présents. -->
 
   <question type="category">
     <category><text>$course$/QCM formatif Python pour les API (M3)/Contrat, protocole et premiers documents</text></category>
@@ -75,11 +76,11 @@
   </question>
 
   <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q05 (ch. 03)</text></name>
+    <name><text>Formatif Python pour les API - Q05 (ch. 04)</text></name>
     <questiontext format="markdown">
       <text>Le format JSON (JavaScript Object Notation) n'a pas de type date. Comment une date y circule-t-elle ?</text>
     </questiontext>
-    <generalfeedback format="markdown"><text>Un document JSON n'est fait que de six types de valeur : objet, tableau, chaîne, nombre, booléen et null. Aucun type date, aucun type binaire n'existent : une date se transporte comme une chaîne, au format ISO 8601, et c'est à votre code de la convertir dans les deux sens. Chapitre à revoir : 03, section I.C.</text></generalfeedback>
+    <generalfeedback format="markdown"><text>Un document JSON n'est fait que de six types de valeur : objet, tableau, chaîne, nombre, booléen et null. Aucun type date, aucun type binaire n'existent : une date se transporte comme une chaîne, au format ISO 8601, et c'est à votre code de la convertir dans les deux sens. Chapitre à revoir : 04, section I.C.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
     <single>true</single>
     <shuffleanswers>1</shuffleanswers>
@@ -91,11 +92,11 @@
   </question>
 
   <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q06 (ch. 04)</text></name>
+    <name><text>Formatif Python pour les API - Q06 (ch. 05)</text></name>
     <questiontext format="markdown">
       <text>Une information désigne une chose unique, une autre filtre une collection. Où chacune se place-t-elle ?</text>
     </questiontext>
-    <generalfeedback format="markdown"><text>Le test qui tranche : si je retire ce segment de l'adresse, est-ce que je désigne encore la même chose ? Retirer l'identifiant de /salles/12 ne désigne plus une salle ; retirer un filtre de /salles laisse la collection intacte, seulement plus large. L'identité va donc au chemin, le critère de sélection à la requête. Chapitre à revoir : 04, section II.D.</text></generalfeedback>
+    <generalfeedback format="markdown"><text>Le test qui tranche : si je retire ce segment de l'adresse, est-ce que je désigne encore la même chose ? Retirer l'identifiant de /salles/12 ne désigne plus une salle ; retirer un filtre de /salles laisse la collection intacte, seulement plus large. L'identité va donc au chemin, le critère de sélection à la requête. Chapitre à revoir : 05, section II.D.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
     <single>true</single>
     <shuffleanswers>1</shuffleanswers>
@@ -107,11 +108,11 @@
   </question>
 
   <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q07 (ch. 04)</text></name>
+    <name><text>Formatif Python pour les API - Q07 (ch. 05)</text></name>
     <questiontext format="markdown">
       <text>Une contrainte d'annotation accepte un identifiant que rien ne référence. Que vérifie-t-elle réellement ?</text>
     </questiontext>
-    <generalfeedback format="markdown"><text>Une contrainte est appliquée avant la fonction et publiée dans le schéma, mais elle ne remplace pas une règle métier. Une borne basse accepte l'identifiant cent même si aucune salle cent n'existe : la contrainte vérifie la forme de la valeur, pas l'existence de ce qu'elle désigne. C'est toute la distance entre ce que l'interface garantit et ce que le service doit tenir. Chapitre à revoir : 04, section IV.D.</text></generalfeedback>
+    <generalfeedback format="markdown"><text>Une contrainte est appliquée avant la fonction et publiée dans le schéma, mais elle ne remplace pas une règle métier. Une borne basse accepte l'identifiant cent même si aucune salle cent n'existe : la contrainte vérifie la forme de la valeur, pas l'existence de ce qu'elle désigne. C'est toute la distance entre ce que l'interface garantit et ce que le service doit tenir. Chapitre à revoir : 05, section IV.D.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
     <single>true</single>
     <shuffleanswers>1</shuffleanswers>
@@ -123,11 +124,11 @@
   </question>
 
   <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q08 (ch. 05)</text></name>
+    <name><text>Formatif Python pour les API - Q08 (ch. 06)</text></name>
     <questiontext format="markdown">
       <text>Un identifiant est décidé par le serveur, pas par le client. Que faut-il en conclure pour les modèles ?</text>
     </questiontext>
-    <generalfeedback format="markdown"><text>Le modèle d'entrée est une promesse sur ce que le client peut envoyer, le modèle de sortie une promesse sur ce qu'il recevra, et les deux ne vont pas dans le même sens. Une seule classe pour les deux usages oblige l'un des deux côtés à mentir, et le mensonge ne se voit qu'au premier client qui s'y fie. Chapitre à revoir : 05, section IV.B.</text></generalfeedback>
+    <generalfeedback format="markdown"><text>Le modèle d'entrée est une promesse sur ce que le client peut envoyer, le modèle de sortie une promesse sur ce qu'il recevra, et les deux ne vont pas dans le même sens. Une seule classe pour les deux usages oblige l'un des deux côtés à mentir, et le mensonge ne se voit qu'au premier client qui s'y fie. Chapitre à revoir : 06, section IV.B.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
     <single>true</single>
     <shuffleanswers>1</shuffleanswers>
@@ -139,11 +140,11 @@
   </question>
 
   <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q09 (ch. 05)</text></name>
+    <name><text>Formatif Python pour les API - Q09 (ch. 06)</text></name>
     <questiontext format="markdown">
       <text>Une route déclare un modèle de sortie alors qu'elle retourne davantage de champs. Que produit ce modèle ?</text>
     </questiontext>
-    <generalfeedback format="markdown"><text>La déclaration documente, valide et filtre, et c'est le troisième effet qui surprend. Le filtrage a lieu à la sérialisation, côté cadre web, et non dans la validation du modèle : une sous-classe retournée par la route perd quand même ses champs non déclarés. C'est cette même règle qui fait disparaître l'identifiant d'une réponse quand le modèle d'entrée sert de modèle de sortie. Chapitre à revoir : 05, section V.B.</text></generalfeedback>
+    <generalfeedback format="markdown"><text>La déclaration documente, valide et filtre, et c'est le troisième effet qui surprend. Le filtrage a lieu à la sérialisation, côté cadre web, et non dans la validation du modèle : une sous-classe retournée par la route perd quand même ses champs non déclarés. C'est cette même règle qui fait disparaître l'identifiant d'une réponse quand le modèle d'entrée sert de modèle de sortie. Chapitre à revoir : 06, section V.B.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
     <single>true</single>
     <shuffleanswers>1</shuffleanswers>
@@ -155,11 +156,11 @@
   </question>
 
   <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q10 (ch. 06)</text></name>
+    <name><text>Formatif Python pour les API - Q10 (ch. 07)</text></name>
     <questiontext format="markdown">
       <text>Une collection vide est interrogée pour la première fois. Que doit rendre le serveur, et pourquoi ?</text>
     </questiontext>
-    <generalfeedback format="markdown"><text>Une collection vide n'est pas une erreur : l'ensemble demandé existe, et il est vide. Rendre un refus confond une collection et un membre de cette collection. Le client qui reçoit une liste vide sait qu'il doit créer ; celui qui reçoit un refus se demande s'il s'est trompé d'adresse. Chapitre à revoir : 06, section II.B.</text></generalfeedback>
+    <generalfeedback format="markdown"><text>Une collection vide n'est pas une erreur : l'ensemble demandé existe, et il est vide. Rendre un refus confond une collection et un membre de cette collection. Le client qui reçoit une liste vide sait qu'il doit créer ; celui qui reçoit un refus se demande s'il s'est trompé d'adresse. Chapitre à revoir : 07, section II.B.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
     <single>true</single>
     <shuffleanswers>1</shuffleanswers>
@@ -171,11 +172,11 @@
   </question>
 
   <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q11 (ch. 06)</text></name>
+    <name><text>Formatif Python pour les API - Q11 (ch. 07)</text></name>
     <questiontext format="markdown">
       <text>Un appel demande la salle dont l'identifiant vaut abc dans l'adresse. Quel refus le serveur rend-il ?</text>
     </questiontext>
-    <generalfeedback format="markdown"><text>La route est reconnue, mais la valeur du paramètre n'est pas un entier : le refus porte sur la forme de la demande, pas sur l'existence de la ressource, et la fonction n'est pas appelée. Le corps de l'erreur le dit en commençant par path et non par body. Un identifiant entier qui ne correspond à aucune salle rend, lui, un refus de ressource absente. Chapitre à revoir : 06, section III.B.</text></generalfeedback>
+    <generalfeedback format="markdown"><text>La route est reconnue, mais la valeur du paramètre n'est pas un entier : le refus porte sur la forme de la demande, pas sur l'existence de la ressource, et la fonction n'est pas appelée. Le corps de l'erreur le dit en commençant par path et non par body. Un identifiant entier qui ne correspond à aucune salle rend, lui, un refus de ressource absente. Chapitre à revoir : 07, section III.B.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
     <single>true</single>
     <shuffleanswers>1</shuffleanswers>
@@ -187,15 +188,15 @@
   </question>
 
   <question type="category">
-    <category><text>$course$/QCM formatif Python pour les API (M3)/Refus métier et modélisation des données</text></category>
+    <category><text>$course$/QCM formatif Python pour les API (M3)/Refus métier et gestion des exceptions</text></category>
   </question>
 
   <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q12 (ch. 07)</text></name>
+    <name><text>Formatif Python pour les API - Q12 (ch. 08)</text></name>
     <questiontext format="markdown">
       <text>Une règle métier refuse une demande, et personne n'a prévu de la traduire. Que reçoit le client ?</text>
     </questiontext>
-    <generalfeedback format="markdown"><text>Une exception métier levée sans gestionnaire enregistré n'est attrapée par personne : elle sort de l'application, le client reçoit une erreur serveur en texte brut, sans code ni message. Il n'a alors aucun moyen de distinguer une règle de gestion d'une panne. Le gestionnaire enregistré sur la classe de base traduit la décision déjà prise, il ne remplace pas le contrôle. Chapitre à revoir : 07, section III.B.</text></generalfeedback>
+    <generalfeedback format="markdown"><text>Une exception métier levée sans gestionnaire enregistré n'est attrapée par personne : elle sort de l'application, le client reçoit une erreur serveur en texte brut, sans code ni message. Il n'a alors aucun moyen de distinguer une règle de gestion d'une panne. Le gestionnaire enregistré sur la classe de base traduit la décision déjà prise, il ne remplace pas le contrôle. Chapitre à revoir : 08, section III.B.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
     <single>true</single>
     <shuffleanswers>1</shuffleanswers>
@@ -207,11 +208,11 @@
   </question>
 
   <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q13 (ch. 07)</text></name>
+    <name><text>Formatif Python pour les API - Q13 (ch. 08)</text></name>
     <questiontext format="markdown">
       <text>Un bloc qui attrape toutes les exceptions entoure une règle de gestion. Qu'arrive-t-il au refus légitime ?</text>
     </questiontext>
-    <generalfeedback format="markdown"><text>Le refus légitime est attrapé par un bloc qui ne savait pas ce qu'il attrapait, et devient une erreur serveur. Le client apprend alors que le serveur a échoué, alors que le serveur a parfaitement fonctionné et pris la bonne décision ; le code et le message de la règle sont perdus, et les vraies pannes deviennent indiscernables des refus. N'attraper que ce que l'on sait traduire. Chapitre à revoir : 07, section VI.A.</text></generalfeedback>
+    <generalfeedback format="markdown"><text>Le refus légitime est attrapé par un bloc qui ne savait pas ce qu'il attrapait, et devient une erreur serveur. Le client apprend alors que le serveur a échoué, alors que le serveur a parfaitement fonctionné et pris la bonne décision ; le code et le message de la règle sont perdus, et les vraies pannes deviennent indiscernables des refus. N'attraper que ce que l'on sait traduire. Chapitre à revoir : 08, section VI.A.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
     <single>true</single>
     <shuffleanswers>1</shuffleanswers>
@@ -222,96 +223,16 @@
     <answer fraction="100" format="markdown"><text>Il devient une erreur serveur, sans distinction</text></answer>
   </question>
 
-  <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q14 (ch. 08)</text></name>
-    <questiontext format="markdown">
-      <text>Une réservation ne vise qu'une salle, une salle porte plusieurs réservations. Où va la clé étrangère ?</text>
-    </questiontext>
-    <generalfeedback format="markdown"><text>La question de conception n'est pas s'il faut une clé étrangère, mais de quel côté la mettre, et la règle est mécanique : elle se place dans la table dont chaque ligne ne peut désigner qu'un seul parent. Côté salle, une colonne ne suffirait pas à porter plusieurs réservations, donc la salle ne porte rien. Chapitre à revoir : 08, section II.B.</text></generalfeedback>
-    <defaultgrade>1</defaultgrade>
-    <single>true</single>
-    <shuffleanswers>1</shuffleanswers>
-    <answernumbering>abc</answernumbering>
-    <answer fraction="100" format="markdown"><text>Dans la réservation, du côté du plusieurs</text></answer>
-    <answer fraction="0" format="markdown"><text>Dans la salle, qui porte la liste des réservations</text></answer>
-    <answer fraction="0" format="markdown"><text>Dans une troisième table, avec deux colonnes</text></answer>
-    <answer fraction="0" format="markdown"><text>Des deux côtés, pour garantir la cohérence</text></answer>
-  </question>
-
-  <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q15 (ch. 08)</text></name>
-    <questiontext format="markdown">
-      <text>Un filtre compare une colonne à une valeur, et des lignes restent absentes du résultat. Pourquoi ?</text>
-    </questiontext>
-    <generalfeedback format="markdown"><text>Une colonne vide ne vaut pas une valeur particulière : elle vaut l'inconnu, et toute comparaison sur cet inconnu ne rend ni vrai ni faux. Un filtre d'inégalité écarte donc ces lignes sans rien signaler, et la négation de la comparaison ne les rattrape pas. Toute colonne qui peut être vide appelle un test d'absence explicite. Chapitre à revoir : 08, section V.A.</text></generalfeedback>
-    <defaultgrade>1</defaultgrade>
-    <single>true</single>
-    <shuffleanswers>1</shuffleanswers>
-    <answernumbering>abc</answernumbering>
-    <answer fraction="0" format="markdown"><text>La colonne est indexée et le filtre l'ignore</text></answer>
-    <answer fraction="0" format="markdown"><text>La valeur comparée est plus longue que prévu</text></answer>
-    <answer fraction="100" format="markdown"><text>La colonne vaut NULL, la comparaison échoue</text></answer>
-    <answer fraction="0" format="markdown"><text>Le filtre écarte les lignes selon leur ordre</text></answer>
-  </question>
-
-  <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q16 (ch. 09)</text></name>
-    <questiontext format="markdown">
-      <text>Un bloc de travail se termine sans qu'aucune validation n'ait été demandée. Que deviennent les modifications ?</text>
-    </questiontext>
-    <generalfeedback format="markdown"><text>La sortie du bloc ferme la session, et fermer n'est pas valider : sortir sans validation équivaut à un abandon, et les modifications en attente sont perdues. La fermeture a bien lieu même si le bloc lève une exception, ce qui évite de laisser une connexion ouverte derrière une erreur. Chapitre à revoir : 09, section V.A.</text></generalfeedback>
-    <defaultgrade>1</defaultgrade>
-    <single>true</single>
-    <shuffleanswers>1</shuffleanswers>
-    <answernumbering>abc</answernumbering>
-    <answer fraction="0" format="markdown"><text>Elles sont écrites, le bloc les valide en sortie</text></answer>
-    <answer fraction="100" format="markdown"><text>Elles sont perdues, la sortie vaut abandon</text></answer>
-    <answer fraction="0" format="markdown"><text>Elles restent en attente pour le bloc suivant</text></answer>
-    <answer fraction="0" format="markdown"><text>Elles sont écrites puis annulées à la fermeture</text></answer>
-  </question>
-
-  <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q17 (ch. 10)</text></name>
-    <questiontext format="markdown">
-      <text>Une lecture par identifiant ne trouve aucune ligne dans la table. Que produit ce vide, côté code ?</text>
-    </questiontext>
-    <generalfeedback format="markdown"><text>Une ligne absente ne lève aucune exception : la lecture rend une valeur vide et le code décide de la suite. Sans ce test, la route lèverait une erreur d'attribut sur rien, devenue une erreur serveur, alors que c'est le client qui vise une ressource inexistante. Le refus de ressource absente s'écrit donc à la main, route par route. Chapitre à revoir : 10, section V.A.</text></generalfeedback>
-    <defaultgrade>1</defaultgrade>
-    <single>true</single>
-    <shuffleanswers>1</shuffleanswers>
-    <answernumbering>abc</answernumbering>
-    <answer fraction="100" format="markdown"><text>Rien n'est levé, le code doit décider du refus</text></answer>
-    <answer fraction="0" format="markdown"><text>Une exception de la bibliothèque, traduite en refus</text></answer>
-    <answer fraction="0" format="markdown"><text>Un refus automatique, produit par la validation</text></answer>
-    <answer fraction="0" format="markdown"><text>Une liste vide, que la route rend telle quelle</text></answer>
-  </question>
-
-  <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q18 (ch. 10)</text></name>
-    <questiontext format="markdown">
-      <text>Un filtre reçoit un nom saisi par un utilisateur et l'insère dans une requête écrite à la main. Quel est le risque ?</text>
-    </questiontext>
-    <generalfeedback format="markdown"><text>Une valeur intercalée dans le texte d'une requête change le sens de cette requête dès qu'elle contient une apostrophe et une condition. La forme correcte passe par un filtre de la couche de mapping, qui envoie la valeur comme paramètre lié, séparément du texte de la requête : la valeur est alors comparée telle quelle et ne trouve rien. Chapitre à revoir : 10, section VI.A.</text></generalfeedback>
-    <defaultgrade>1</defaultgrade>
-    <single>true</single>
-    <shuffleanswers>1</shuffleanswers>
-    <answernumbering>abc</answernumbering>
-    <answer fraction="0" format="markdown"><text>La requête devient plus lente à chaque appel</text></answer>
-    <answer fraction="0" format="markdown"><text>Le nom est tronqué à la première apostrophe</text></answer>
-    <answer fraction="100" format="markdown"><text>Le nom peut changer le sens de la requête</text></answer>
-    <answer fraction="0" format="markdown"><text>Le nom perd son encodage en traversant</text></answer>
-  </question>
-
   <question type="category">
-    <category><text>$course$/QCM formatif Python pour les API (M3)/Configuration, tests et exécution</text></category>
+    <category><text>$course$/QCM formatif Python pour les API (M3)/Configuration et exécution</text></category>
   </question>
 
   <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q19 (ch. 11)</text></name>
+    <name><text>Formatif Python pour les API - Q14 (ch. 09)</text></name>
     <questiontext format="markdown">
       <text>Le même nom est défini dans le fichier local et dans l'environnement du processus. Lequel l'emporte ?</text>
     </questiontext>
-    <generalfeedback format="markdown"><text>Python ne lit aucun fichier local par lui-même : il lit l'environnement du processus, et le fichier n'est qu'une commodité lue par une bibliothèque. Une variable déjà définie dans le vrai environnement garde la priorité sur le fichier, comportement souhaitable puisque le fichier ne sert que de valeurs locales par défaut. Chapitre à revoir : 11, section III.B.</text></generalfeedback>
+    <generalfeedback format="markdown"><text>Python ne lit aucun fichier local par lui-même : il lit l'environnement du processus, et le fichier n'est qu'une commodité lue par une bibliothèque. Une variable déjà définie dans le vrai environnement garde la priorité sur le fichier, comportement souhaitable puisque le fichier ne sert que de valeurs locales par défaut. Chapitre à revoir : 09, section III.B.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
     <single>true</single>
     <shuffleanswers>1</shuffleanswers>
@@ -323,11 +244,11 @@
   </question>
 
   <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q20 (ch. 11)</text></name>
+    <name><text>Formatif Python pour les API - Q15 (ch. 09)</text></name>
     <questiontext format="markdown">
       <text>Une dépendance ouvre une session pour la durée d'une requête puis la ferme. Que garantit-elle vraiment ?</text>
     </questiontext>
-    <generalfeedback format="markdown"><text>La dépendance garantit trois choses : une session par requête, une fermeture systématique et un point unique à remplacer dans les tests. Elle ne garantit rien sur la transaction : la validation reste à votre charge, dans la route ou dans un service, au moment où l'écriture est complète. Une dépendance de session n'est pas un gestionnaire de transaction. Chapitre à revoir : 11, section V.C.</text></generalfeedback>
+    <generalfeedback format="markdown"><text>La dépendance garantit trois choses : une session par requête, une fermeture systématique et un point unique à remplacer dans les tests. Elle ne garantit rien sur la transaction : la validation reste à votre charge, dans la route ou dans un service, au moment où l'écriture est complète. Une dépendance de session n'est pas un gestionnaire de transaction. Chapitre à revoir : 09, section V.C.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
     <single>true</single>
     <shuffleanswers>1</shuffleanswers>
@@ -339,27 +260,11 @@
   </question>
 
   <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q21 (ch. 12)</text></name>
-    <questiontext format="markdown">
-      <text>Un test appelle une route avec le client de test, sans lancer de serveur. Que vérifie-t-il réellement ?</text>
-    </questiontext>
-    <generalfeedback format="markdown"><text>Le client fabrique une requête et la remet directement à l'application, dans le même processus : aucun port n'est ouvert, aucun serveur de développement n'est lancé, aucun paquet ne traverse une carte réseau. Le chemin parcouru reste complet en revanche : routage, dépendances, validation, sérialisation, gestion des erreurs. Un test vert prouve que l'application répond, pas qu'elle démarre. Chapitre à revoir : 12, section III.A.</text></generalfeedback>
-    <defaultgrade>1</defaultgrade>
-    <single>true</single>
-    <shuffleanswers>1</shuffleanswers>
-    <answernumbering>abc</answernumbering>
-    <answer fraction="0" format="markdown"><text>Le démarrage complet de l'application, port compris</text></answer>
-    <answer fraction="100" format="markdown"><text>La réponse de l'application, transport exclu</text></answer>
-    <answer fraction="0" format="markdown"><text>Le conteneur, son image et l'exposition des ports</text></answer>
-    <answer fraction="0" format="markdown"><text>Le réseau établi entre le client et le serveur</text></answer>
-  </question>
-
-  <question type="multichoice">
-    <name><text>Formatif Python pour les API - Q22 (ch. 13)</text></name>
+    <name><text>Formatif Python pour les API - Q16 (ch. 10)</text></name>
     <questiontext format="markdown">
       <text>Un fichier de base est écrit dans le conteneur, sans volume déclaré. Que devient-il à la suppression ?</text>
     </questiontext>
-    <generalfeedback format="markdown"><text>Ce qui est écrit dans la couche d'un conteneur disparaît avec lui, et les données avec. Un volume nommé survit à l'arrêt et à la suppression du conteneur ; un dossier de l'hôte monté n'est pas dans l'espace des conteneurs du tout. Pour un fichier de base en développement, le dossier de l'hôte est le bon choix. Chapitre à revoir : 13, section II.A.</text></generalfeedback>
+    <generalfeedback format="markdown"><text>Ce qui est écrit dans la couche d'un conteneur disparaît avec lui, et les données avec. Un volume nommé survit à l'arrêt et à la suppression du conteneur ; un dossier de l'hôte monté n'est pas dans l'espace des conteneurs du tout. Pour un fichier de base en développement, le dossier de l'hôte est le bon choix. Chapitre à revoir : 10, section II.A.</text></generalfeedback>
     <defaultgrade>1</defaultgrade>
     <single>true</single>
     <shuffleanswers>1</shuffleanswers>
