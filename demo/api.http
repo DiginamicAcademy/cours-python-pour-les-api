@@ -1,0 +1,398 @@
+# Fil de démonstration du cours Python pour les API.
+# Une section par chapitre, dans l'ordre du cours.
+#
+# Ouverture : VS Code avec l'extension REST Client (humao.rest-client), ou
+# JetBrains avec le client HTTP intégré. Voir demo/README.md.
+#
+# Chaque section suppose le code du chapitre correspondant en train de tourner.
+# Exécutez une section à la fois, pas le fichier entier : les routes changent
+# d'un chapitre à l'autre. Le chapitre 06 ouvre le CRUD sur les salles, le
+# chapitre 10 remplace le stockage en mémoire par une base, le chapitre 11 range
+# le projet en paquets sans ajouter de route.
+#
+# Le commentaire placé juste au-dessus de chaque requête donne le statut et le
+# corps attendus. Les identifiants annoncés supposent une base neuve.
+
+@baseUrl = http://localhost:8000
+
+# ============================================================
+# Chapitre 03 - JSON et première API FastAPI
+# Serveur : uvicorn main:app --reload, depuis le dossier du chapitre.
+# ============================================================
+
+### Chapitre 03 - racine du service
+# 200 et {"service": "catalogue", "version": "0.1"}
+GET {{baseUrl}}/
+
+### 03 - les livres
+# 200 et le tableau des deux livres, id 42 et 43
+GET {{baseUrl}}/livres
+
+### 03 - un livre par son identifiant
+# 200 et {"id_livre": 42} : la route rend l'identifiant reçu, rien de plus
+GET {{baseUrl}}/livres/42
+
+### 03 - un identifiant qui n'est pas un entier
+# 422 et un corps detail qui désigne le paramètre id_livre : la route n'est pas appelée
+GET {{baseUrl}}/livres/sept
+
+### 03 - exercice 7 : les salles en mémoire
+# 200 et [{"id": 1, "nom": "Atlantique", "capacite": 12}, {"id": 2, "nom": "Boréale", "capacite": 6}]
+# Cette section suppose l'exercice 7 écrit à la place des routes sur les livres.
+GET {{baseUrl}}/salles
+
+### 03 - exercice 7 : une salle par son identifiant
+# 200 et {"salle_id": 2}
+GET {{baseUrl}}/salles/2
+
+### 03 - exercice 7 : un identifiant qui n'est pas un entier
+# 422 et un corps detail qui désigne le paramètre salle_id
+GET {{baseUrl}}/salles/deux
+
+# ============================================================
+# Chapitre 04 - Routes, paramètres et documentation automatique
+# Serveur : uvicorn main:app --reload, depuis le dossier du chapitre.
+# Le catalogue en mémoire contient les salles 1, 2 et 12.
+# ============================================================
+
+### Chapitre 04 - une salle par son identifiant
+# 200 et {"id": 1, "nom": "Atlantique", "capacite": 12}
+GET {{baseUrl}}/salles/1
+
+### 04 - une salle absente
+# 404 et {"detail": "Salle inconnue"}
+GET {{baseUrl}}/salles/99
+
+### 04 - un identifiant qui n'est pas un entier
+# 422 et un corps detail sur ["path", "salle_id"], type int_parsing
+GET {{baseUrl}}/salles/abc
+
+### 04 - un identifiant sous la borne du chemin
+# 422 : Path(ge=1) refuse la valeur avant d'appeler la fonction
+GET {{baseUrl}}/salles/0
+
+### 04 - les grandes salles
+# 200 et [{"id": 12, "nom": "Cascade", "capacite": 30}]
+GET {{baseUrl}}/salles/grandes
+
+### 04 - les paramètres de requête
+# 200 et un objet qui reprend les paramètres reçus : la route du chapitre les renvoie sans filtrer
+GET {{baseUrl}}/salles?capacite_min=10&page=2
+
+### 04 - une création qui ne crée rien
+# 200 et le corps renvoyé tel quel : aucun statut de création n'est déclaré sur cette route
+POST {{baseUrl}}/salles
+Content-Type: application/json
+
+{"nom": "A101", "capacite": 12}
+
+### 04 - un remplacement avec un paramètre de requête
+# 200 et un objet {"salle_id": 1, "salle": le corps reçu, "notifier": true}
+PUT {{baseUrl}}/salles/1?notifier=true
+Content-Type: application/json
+
+{"nom": "Atlantique", "capacite": 20}
+
+# ============================================================
+# Chapitre 05 - Pydantic : validation et sérialisation
+# Serveur : uvicorn main:app --reload, depuis le dossier du chapitre.
+# Le stockage est une liste en mémoire, vide au démarrage.
+# ============================================================
+
+### Chapitre 05 - une création valide
+# 201 et {"nom": "Amphi B", "capacite": 40, "id": 1}
+POST {{baseUrl}}/salles
+Content-Type: application/json
+
+{"nom": "Amphi B", "capacite": 40}
+
+### 05 - une capacité sous la borne
+# 422 et un corps detail sur ["body", "capacite"], type greater_than_equal
+POST {{baseUrl}}/salles
+Content-Type: application/json
+
+{"nom": "Amphi B", "capacite": 0}
+
+### 05 - un champ que le schéma n'attend pas
+# 422 et un corps detail sur ["body", "prix"], type extra_forbidden
+POST {{baseUrl}}/salles
+Content-Type: application/json
+
+{"nom": "Amphi B", "capacite": 40, "prix": 12}
+
+### 05 - un champ obligatoire absent
+# 422 et un corps detail sur ["body", "capacite"], type missing : rien n'est enregistré
+POST {{baseUrl}}/salles
+Content-Type: application/json
+
+{"nom": "Amphi B"}
+
+### 05 - une sortie plus pauvre que son modèle
+# 500 et Internal Server Error : la route ne rend que {"id": 1}, le response_model réclame nom et capacite
+# C'est le contre-exemple de la section III : le contrat de sortie n'est pas tenu.
+GET {{baseUrl}}/salles/1
+
+# ============================================================
+# Chapitre 06 - Construire un CRUD et choisir les codes HTTP
+# Serveur : uvicorn main:app --reload, depuis le dossier du chapitre.
+# Stockage en mémoire, vide au démarrage, compteur à 1.
+# ============================================================
+
+### Chapitre 06 - la collection, vide au démarrage
+# 200 et []
+GET {{baseUrl}}/salles
+
+### 06 - une création
+# 201, en-tête location: /salles/1, et {"nom": "A101", "capacite": 12, "id": 1}
+POST {{baseUrl}}/salles
+Content-Type: application/json
+
+{"nom": "A101", "capacite": 12}
+
+### 06 - la même ressource par son adresse
+# 200 et {"nom": "A101", "capacite": 12, "id": 1}
+GET {{baseUrl}}/salles/1
+
+### 06 - un identifiant qui n'existe pas
+# 404 et {"detail": "Salle inconnue"}
+GET {{baseUrl}}/salles/99
+
+### 06 - un identifiant qui n'est pas un entier
+# 422 et un corps detail sur ["path", "salle_id"], type int_parsing
+GET {{baseUrl}}/salles/abc
+
+### 06 - une capacité hors bornes
+# 422 et un corps detail sur ["body", "capacite"] : rien n'est écrit
+POST {{baseUrl}}/salles
+Content-Type: application/json
+
+{"nom": "B204", "capacite": 0}
+
+### 06 - un remplacement incomplet
+# 422 et un corps detail sur ["body", "capacite"], type missing : la salle reste inchangée
+PUT {{baseUrl}}/salles/1
+Content-Type: application/json
+
+{"nom": "A102"}
+
+### 06 - une modification partielle
+# 200 et {"nom": "A101", "capacite": 18, "id": 1} : le nom n'est pas écrasé
+PATCH {{baseUrl}}/salles/1
+Content-Type: application/json
+
+{"capacite": 18}
+
+### 06 - une suppression
+# 204 et aucun corps, pas même null
+DELETE {{baseUrl}}/salles/1
+
+### 06 - la même suppression, rejouée
+# 404 et {"detail": "Salle inconnue"} : le 404 dit la vérité sur l'état de la ressource
+DELETE {{baseUrl}}/salles/1
+
+### 06 - la barre oblique finale
+# 307 et un en-tête location vers {{baseUrl}}/salles
+GET {{baseUrl}}/salles/
+
+# ============================================================
+# Chapitre 07 - Erreurs, exceptions et validation métier
+# Serveur : uvicorn main:app --reload, depuis le dossier du chapitre.
+# Stockage en mémoire, vide au démarrage. Les deux premières requêtes
+# s'enchaînent : la seconde est refusée parce que la première a réussi.
+# ============================================================
+
+### Chapitre 07 - une première salle
+# 201, en-tête location: /salles/1, et {"nom": "A101", "capacite": 12, "id": 1}
+POST {{baseUrl}}/salles
+Content-Type: application/json
+
+{"nom": "A101", "capacite": 12}
+
+### 07 - le même nom, une seconde fois
+# 409 et {"code": "salle_deja_connue", "message": "Une salle porte déjà ce nom."}
+POST {{baseUrl}}/salles
+Content-Type: application/json
+
+{"nom": "A101", "capacite": 12}
+
+### 07 - une capacité hors bornes, dans l'enveloppe unique
+# 422 et {"code": "validation", "message": "Le corps de la requête ne respecte pas le contrat.", "details": [{"champ": "capacite", "message": "Input should be greater than or equal to 1"}]}
+POST {{baseUrl}}/salles
+Content-Type: application/json
+
+{"nom": "B204", "capacite": 0}
+
+### 07 - un corps vide, une entrée par champ manquant
+# 422 et details avec deux entrées : {"champ": "nom", "message": "Field required"} et {"champ": "capacite", "message": "Field required"}
+POST {{baseUrl}}/salles
+Content-Type: application/json
+
+{}
+
+### 07 - une requête sans corps
+# 422 et une seule entrée : {"champ": "corps", "message": "Field required"}
+POST {{baseUrl}}/salles
+
+### 07 - une absence, hors de l'enveloppe
+# 404 et {"detail": "Salle inconnue"} : une adresse qui ne mène nulle part n'est pas un refus du domaine
+GET {{baseUrl}}/salles/99
+
+# ============================================================
+# Chapitre 08 - Modélisation relationnelle pour une API
+# Aucune requête : ce chapitre écrit des tables SQL, des clés et des
+# contraintes. Il ne déclare aucune application FastAPI et aucune route.
+# ============================================================
+
+### Chapitre 08 - aucune route dans ce chapitre
+# Rien à envoyer. Le chapitre 08 construit le schéma relationnel de la médiathèque
+# en SQL, sans serveur. Les routes reprennent au chapitre 10.
+
+# ============================================================
+# Chapitre 09 - SQLModel : tables, relations et sessions
+# Aucune requête : ce chapitre déclare des tables, un moteur et des sessions
+# sur la médiathèque (mediatheque.db). Le HTTP y est renvoyé au chapitre 10.
+# ============================================================
+
+### Chapitre 09 - aucune route dans ce chapitre
+# Rien à envoyer. Les tables se créent par SQLModel.metadata.create_all(engine)
+# dans un script, pas par un appel HTTP.
+
+# ============================================================
+# Chapitre 10 - CRUD persistant et requêtes
+# Serveur : uvicorn main:app --reload, depuis le dossier du chapitre.
+# Base SQLite reservations.db, créée au démarrage par le lifespan.
+# Les requêtes de cette section s'exécutent dans l'ordre : une réservation
+# suppose une salle, et les refus supposent les créations précédentes.
+# ============================================================
+
+### Chapitre 10 - la base est vide au démarrage
+# 200 et []
+GET {{baseUrl}}/salles
+
+### 10 - la salle qui portera les réservations
+# 201 et {"nom": "Atelier", "capacite": 8, "id": 1}
+POST {{baseUrl}}/salles
+Content-Type: application/json
+
+{"nom": "Atelier", "capacite": 8}
+
+### 10 - une seconde salle
+# 201 et {"nom": "Amphi", "capacite": 120, "id": 2}
+POST {{baseUrl}}/salles
+Content-Type: application/json
+
+{"nom": "Amphi", "capacite": 120}
+
+### 10 - la liste filtrée
+# 200 et la liste des salles d'au moins 10 places, soit l'Amphi seulement
+GET {{baseUrl}}/salles?capacite_min=10&tri=capacite
+
+### 10 - une limite hors bornes
+# 422 et l'enveloppe validation, avec une entrée details sur le champ limit
+GET {{baseUrl}}/salles?limit=101
+
+### 10 - la collection d'une salle sans réservation
+# 200 et [] : une collection vide est une réponse, pas une erreur
+GET {{baseUrl}}/salles/1/reservations
+
+### 10 - la collection d'une salle inconnue
+# 404 et {"detail": "Salle inconnue"}
+GET {{baseUrl}}/salles/99/reservations
+
+### 10 - une réservation qui doit aboutir
+# 201 et la réservation créée, id 1, avec debut et fin ramenés en temps universel : 08:00:00Z et 10:00:00Z
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{"salle_id": 1, "debut": "2027-01-12T09:00:00+01:00", "fin": "2027-01-12T11:00:00+01:00", "demandeur": "Camille Roy", "effectif": 4}
+
+### 10 - une plage qui recouvre la précédente
+# 409 et {"code": "salle_indisponible", "message": "Cette salle est déjà réservée sur cette plage."}
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{"salle_id": 1, "debut": "2027-01-12T10:00:00+01:00", "fin": "2027-01-12T12:00:00+01:00", "demandeur": "Noa Perrin", "effectif": 6}
+
+### 10 - un effectif au-dessus de la capacité
+# 409 et {"code": "capacite_depassee", "message": "La salle Atelier accueille au plus 8 personnes."}
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{"salle_id": 1, "debut": "2027-01-13T09:00:00+01:00", "fin": "2027-01-13T11:00:00+01:00", "demandeur": "Noa Perrin", "effectif": 9}
+
+### 10 - une réservation sur une salle inconnue
+# 404 et {"detail": "Salle inconnue"}
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{"salle_id": 99, "debut": "2027-01-14T09:00:00+01:00", "fin": "2027-01-14T11:00:00+01:00", "demandeur": "Noa Perrin", "effectif": 2}
+
+### 10 - une fin antérieure au début
+# 422 et {"code": "validation", "message": "Le corps de la requête ne respecte pas le contrat.", "details": [{"champ": "corps", "message": "Value error, la fin doit être postérieure au début"}]}
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{"salle_id": 1, "debut": "2027-01-15T11:00:00+01:00", "fin": "2027-01-15T09:00:00+01:00", "demandeur": "Noa Perrin", "effectif": 2}
+
+### 10 - la réservation par son identifiant
+# 200 et la réservation 1
+GET {{baseUrl}}/reservations/1
+
+### 10 - une réservation absente
+# 404 et {"detail": "Réservation inconnue"}
+GET {{baseUrl}}/reservations/99
+
+### 10 - la fenêtre de dates sur une collection
+# 200 et les réservations de la salle 1 dont le début est postérieur au 12 janvier 2027 à minuit UTC
+GET {{baseUrl}}/salles/1/reservations?apres=2027-01-12T00:00:00Z
+
+### 10 - une réservation déjà commencée
+# 201 et la réservation créée, id 2, sur une plage de 2020
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{"salle_id": 2, "debut": "2020-06-01T09:00:00Z", "fin": "2020-06-01T11:00:00Z", "demandeur": "Camille Roy", "effectif": 3}
+
+### 10 - l'annulation de cette réservation passée
+# 409 et {"code": "annulation_tardive", "message": "Cette réservation a déjà commencé, elle ne s'annule plus."}
+DELETE {{baseUrl}}/reservations/2
+
+### 10 - l'annulation de la réservation à venir
+# 204 et aucun corps
+DELETE {{baseUrl}}/reservations/1
+
+### 10 - la même annulation, rejouée
+# 404 et {"detail": "Réservation inconnue"}
+DELETE {{baseUrl}}/reservations/1
+
+# ============================================================
+# Chapitre 11 - Configuration et structure d'un projet d'API
+# Serveur : depuis la racine du projet, mkdir -p data, python -m app.db.init,
+# puis uvicorn app.main:app --reload. Base data/app.db.
+# Ce chapitre n'ajoute aucune route : il range le projet et sort la
+# configuration dans l'environnement. API_PREFIX vaut la chaîne vide par
+# défaut, donc les adresses restent /salles et /reservations.
+# ============================================================
+
+### Chapitre 11 - les salles, en lecture seule
+# 200 et [] sur une base neuve
+GET {{baseUrl}}/salles
+
+### 11 - la collection des réservations
+# 200 et []
+GET {{baseUrl}}/reservations
+
+### 11 - une réservation absente
+# 404 et {"detail": "Réservation inconnue"}
+GET {{baseUrl}}/reservations/99
+
+### 11 - une création, sans les règles du chapitre 10
+# 201 et la réservation créée : cette route ne vérifie ni la salle, ni la capacité, ni le chevauchement
+POST {{baseUrl}}/reservations
+Content-Type: application/json
+
+{"salle_id": 1, "debut": "2027-02-02T09:00:00+01:00", "fin": "2027-02-02T11:00:00+01:00", "demandeur": "Camille Roy", "effectif": 4}
+
+### 11 - la même route sous un préfixe d'API
+# 200 et [] seulement si API_PREFIX=/api est posé dans .env, sinon 404
+GET {{baseUrl}}/api/reservations

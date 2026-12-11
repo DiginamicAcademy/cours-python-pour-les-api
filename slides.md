@@ -35,6 +35,14 @@ style: |
   section.intercalaire h2 { font-size: 24px; color: inherit; opacity: 0.72; font-weight: normal; }
   section.intercalaire ul { font-size: 0.8em; text-align: left; display: inline-block; margin: 1.2em auto 0; }
   section.exercise { border-top: 10px solid #4a90d9; }
+  section .demo { margin-top: 10px; padding: 6px 0 6px 12px; border-left: 3px solid #7c5ce6; font-size: 0.78em; line-height: 1.35; }
+  section.split { display: grid; grid-template-columns: 1fr 1fr; column-gap: 30px; align-items: center; }
+  section.split > h2 { grid-column: 1 / -1; }
+  section.split > *:not(h2):not(ul):not(ol) { grid-column: 1; }
+  section.split > ul, section.split > ol { grid-column: 2; }
+  section.split img { max-height: 430px; width: auto; }
+  section .demo code { font-size: 0.95em; }
+  section .demo strong { color: inherit; }
   section.correction { border-top: 10px solid #67b26f; }
   .hljs-keyword, .hljs-built_in { color: #8261f1; }
   .hljs-string { color: #298b52; }
@@ -426,7 +434,6 @@ Faire taper la commande telle quelle, sans la corriger à l'oral, et montrer que
 
 - Sûre : la requête ne modifie rien côté serveur.
 - Idempotente : rejouée, elle laisse le serveur dans le même état.
-- `HEAD` et `OPTIONS` existent : le premier rend les en-têtes sans le corps, le second sert au pré-vol CORS. Aucune route du parcours ne les déclare.
 
 ---
 
@@ -438,6 +445,8 @@ Faire taper la commande telle quelle, sans la corriger à l'oral, et montrer que
 - Pour ne changer qu'un champ, c'est `PATCH`.
 
 ---
+
+<!-- _class: split -->
 
 ## XV. Rejouer après une coupure
 
@@ -759,6 +768,7 @@ def lister_salles() -> list[dict]:
 - Le décorateur inscrit la fonction dans la table de routage, sur `GET` et `/salles`.
 - Le nom de la fonction **ne sert pas au routage** : il apparaît dans la documentation.
 - La valeur de retour est le corps de la réponse, sérialisée en JSON, statut 200.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles</code> → <code>200</code> et la liste des salles</div>
 
 <!--
 Faire voir que le fichier ne fait que s'allonger depuis la diapositive
@@ -806,6 +816,7 @@ def lire_salle(salle_id: int) -> dict[str, int]:
 - Les accolades désignent une portion variable du chemin.
 - Le nom entre accolades et le nom de l'argument doivent être identiques.
 - Deux routes qui se ressemblent se déclarent de la plus précise à la plus générale.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles/1</code> → <code>200</code> et <code>{"salle_id": 1}</code>, le paramètre reçu, pas la salle</div>
 
 <!--
 Le fichier grandit encore : la route de la diapositive précédente est toujours
@@ -824,6 +835,7 @@ reçu, elle ne cherche encore rien dans SALLES.
 ![Deux adresses, deux destins : la valeur convertible atteint la fonction, l'autre est refusée avant](assets/deck/ch03-parametre.svg)
 
 L'annotation `int` convertit `"42"` en `42`, et refuse le reste **sans appeler la fonction**.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles/deux</code> → <code>422</code> et le motif du refus, la fonction n'est jamais appelée</div>
 
 ---
 
@@ -843,6 +855,7 @@ L'annotation `int` convertit `"42"` en `42`, et refuse le reste **sans appeler l
 - `/docs` (Swagger UI) liste les routes et propose `Try it out`.
 - `/redoc` donne la même information en lecture seule, plus dense.
 <div class="glossaire"><strong>Swagger</strong> : nom courant de la page de documentation interactive publiée par FastAPI.</div>
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/openapi.json</code> → <code>200</code> et le schéma des deux routes déclarées</div>
 
 ---
 
@@ -898,6 +911,16 @@ uvicorn main:app --reload
 | `--reload` | recharge à chaque enregistrement, à réserver au développement |
 
 Sans `--port`, Uvicorn écoute sur `8000` ; sans `--host`, sur `127.0.0.1`.
+
+---
+
+## Comment tester à chaque étape
+
+- Le navigateur sur `http://127.0.0.1:8000/docs` : les routes déclarées, avec `Try it out`.
+- Le fichier `demo/api.http` du dépôt : une requête par route, exécutable depuis l'éditeur.
+- `curl -i <adresse>` dans un terminal : la réponse brute, en-têtes et code compris.
+
+Le pas à pas des trois portes : [demo/README.md](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/demo/README.md).
 
 ---
 
