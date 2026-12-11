@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 430" width="960" height="430" role="img" aria-labelledby="titre-couches description-couches">
+  <title id="titre-couches">Les couches traversées par une requête, du client à la base</title>
+  <desc id="description-couches">Une requête part du client, traverse la route FastAPI, la validation Pydantic, les règles métier puis la persistance SQLModel, atteint la base SQLite, et la réponse remonte au client par la gauche.</desc>
+
+  <defs>
+    <marker id="pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5f6aa0"/>
+    </marker>
+  </defs>
+
+  <g font-family="Segoe UI, Noto Sans, sans-serif">
+    <!-- Cote client -->
+    <rect x="310" y="18" width="300" height="66" rx="10" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="2"/>
+    <text x="460" y="44" text-anchor="middle" font-size="19" font-weight="bold" fill="#1f2328">Client</text>
+    <text x="460" y="68" text-anchor="middle" font-size="15" fill="#1f2328">navigateur, curl, application</text>
+
+    <!-- Fleche de la requete -->
+    <line x1="460" y1="86" x2="460" y2="118" stroke="#5f6aa0" stroke-width="2" marker-end="url(#pointe)"/>
+    <text x="472" y="107" font-size="14" fill="#1f2328">requête HTTP</text>
+
+    <!-- Cote serveur, quatre couches -->
+    <rect x="60" y="122" width="205" height="96" rx="10" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="2"/>
+    <text x="162" y="150" text-anchor="middle" font-size="17" font-weight="bold" fill="#1f2328">Route</text>
+    <text x="162" y="174" text-anchor="middle" font-size="13" fill="#1f2328">FastAPI reconnaît</text>
+    <text x="162" y="192" text-anchor="middle" font-size="13" fill="#1f2328">l'adresse et la méthode</text>
+
+    <rect x="285" y="122" width="205" height="96" rx="10" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="2"/>
+    <text x="387" y="150" text-anchor="middle" font-size="17" font-weight="bold" fill="#1f2328">Validation</text>
+    <text x="387" y="174" text-anchor="middle" font-size="13" fill="#1f2328">Pydantic refuse</text>
+    <text x="387" y="192" text-anchor="middle" font-size="13" fill="#1f2328">ce qui ne passe pas : 422</text>
+
+    <rect x="510" y="122" width="205" height="96" rx="10" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="2"/>
+    <text x="612" y="150" text-anchor="middle" font-size="17" font-weight="bold" fill="#1f2328">Métier</text>
+    <text x="612" y="174" text-anchor="middle" font-size="13" fill="#1f2328">les quatre refus,</text>
+    <text x="612" y="192" text-anchor="middle" font-size="13" fill="#1f2328">une enveloppe : 409</text>
+
+    <rect x="735" y="122" width="205" height="96" rx="10" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="2"/>
+    <text x="837" y="150" text-anchor="middle" font-size="17" font-weight="bold" fill="#1f2328">Persistance</text>
+    <text x="837" y="174" text-anchor="middle" font-size="13" fill="#1f2328">SQLModel : session,</text>
+    <text x="837" y="192" text-anchor="middle" font-size="13" fill="#1f2328">requête, commit</text>
+
+    <!-- Fleches entre les couches -->
+    <line x1="266" y1="170" x2="283" y2="170" stroke="#5f6aa0" stroke-width="2" marker-end="url(#pointe)"/>
+    <line x1="491" y1="170" x2="508" y2="170" stroke="#5f6aa0" stroke-width="2" marker-end="url(#pointe)"/>
+    <line x1="716" y1="170" x2="733" y2="170" stroke="#5f6aa0" stroke-width="2" marker-end="url(#pointe)"/>
+
+    <!-- Descente vers la base -->
+    <path d="M 837 218 L 837 268 L 620 268 L 620 328" fill="none" stroke="#5f6aa0" stroke-width="2" marker-end="url(#pointe)"/>
+
+    <!-- La base -->
+    <rect x="310" y="332" width="300" height="66" rx="10" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="2"/>
+    <text x="460" y="358" text-anchor="middle" font-size="19" font-weight="bold" fill="#1f2328">Base</text>
+    <text x="460" y="382" text-anchor="middle" font-size="15" fill="#1f2328">SQLite, un fichier</text>
+
+    <!-- Remontee de la reponse, par la gauche -->
+    <path d="M 310 365 L 26 365 L 26 51 L 306 51" fill="none" stroke="#5f6aa0" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#pointe)"/>
+    <text x="38" y="215" font-size="14" fill="#1f2328" transform="rotate(-90 38 215)">réponse : statut et corps</text>
+  </g>
+</svg>

@@ -17,7 +17,7 @@ style: |
   table { font-size: 0.85em; }
   section img { max-height: 360px; }
   section pre { font-size: 0.9em; }
-  section .glossaire { position: absolute; left: 60px; right: 60px; bottom: 52px; font-size: 0.66em; color: #c8c4d0; border-top: 1px solid #3a3542; padding-top: 6px; }
+  section .glossaire { position: absolute; left: 150px; right: 90px; bottom: 31px; font-size: 0.6em; line-height: 1.2; color: #c8c4d0; text-align: center; }
   section tr, section td { background-color: transparent !important; }
   section th { background-color: #272133 !important; font-weight: bolder; }
   th { color: #8393f0; }
@@ -61,10 +61,24 @@ footer: "![height:20px](assets/Logo-diginamic-color-blk.png)"
 
 Le module travaille sur **une seule API**, celle de la réservation de salles, et ne la remplace jamais.
 
-- Deux ressources : `salle` (nom de 1 à 60 caractères, capacité de 1 à 500) et `reservation` (salle, début, fin, demandeur, effectif, unicité du couple salle et début).
-- Six routes, sans préfixe : deux sur les salles, trois sur les réservations, une sur la relation.
-- Quatre refus métier, une enveloppe `code` et `message` : `salle_deja_connue`, `salle_indisponible`, `capacite_depassee`, `annulation_tardive`.
+| Méthode | Route | Succès | Refus | Méthode | Route | Succès | Refus |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `GET` | `/salles` | `200` | - | `GET` | `/reservations/{id}` | `200` | `404` |
+| `POST` | `/salles` | `201` | `422` | `DELETE` | `/reservations/{id}` | `204` | `404`, `409` |
+| `POST` | `/reservations` | `201` | `404`, `409`, `422` | `GET` | `/salles/{id}/reservations` | `200` | `404` |
+
+Deux ressources sous contraintes : `salle` (nom de 1 à 60 caractères, capacité de 1 à 500), `reservation` (salle, début, fin, demandeur, effectif, unicité du couple salle et début).
+
+Quatre refus métier, sous une enveloppe `code` et `message` : `salle_deja_connue`, `salle_indisponible`, `capacite_depassee`, `annulation_tardive`.
+
+---
+
+## Les couches, du client à la base
+
+![Les couches traversées par une requête, du client à la base](assets/deck/ch00-couches.svg)
+
 - Chaque chapitre ajoute une couche, et le suivant suppose la précédente en place.
+- On part du client, on descend jusqu'à la base, puis la réponse remonte au client.
 
 ---
 
@@ -115,47 +129,20 @@ Une API est la partie d'un logiciel qu'un autre logiciel a le droit d'utiliser.
 | les paramètres qu'elles acceptent | comment elles sont traitées |
 | ce qu'elles rendent, et leurs échecs | ce qui se passe derrière |
 
-`sorted(notes)` : un itérable en entrée, une nouvelle liste en sortie, `TypeError` si les éléments ne se comparent pas.
+---
+
+## L'exemple de `sorted(notes)`
+
+- ce que l'appel demande : un itérable dont les éléments se comparent
+- ce que l'appel rend : une nouvelle liste, `notes` n'est pas modifiée
+- ce que l'appel refuse : `TypeError` quand les éléments ne se comparent pas
+- ce que l'appel laisse libre : la façon de trier, qui peut changer de version
+
+Ce qui reste caché, c'est comment le tri est fait.
 
 ---
 
-## II. Un appel, deux programmes, un contrat
-
-![Un client envoie une requête, le serveur répond, une ressource est lue ou écrite](assets/deck/ch01-contrat.svg)
-
-| Ce qui entre | Ce qui sort | Ce qui échoue |
-| --- | --- | --- |
-| `{"nom": "Atlantique", "capacite": 12}` | `{"id": 1, "nom": "Atlantique", "capacite": 12}` | `422` champ manquant, `409` nom déjà pris |
-
-- Le code appelant ne voit qu'une signature : derrière, tout peut changer.
-- Ce qui n'est pas dans la signature peut changer ; le reste est un **engagement**.
-
----
-
-## III. Quatre mots, et ce que le client ignore
-
-![Le client sait ce qu'il demande et ce qu'il reçoit ; le serveur seul sait comment il a trouvé la ressource](assets/deck/ch01-quatre-mots.svg)
-
-- Client : celui qui demande. Serveur : celui qui détient et décide.
-- Ressource : ce dont on parle, désignée par un nom stable.
-- Représentation : la forme envoyée de cette ressource, ici un document JSON.
-- Le client ignore comment le serveur l'a trouvée : c'est ce qui laisse le serveur libre de changer.
-<div class="glossaire"><strong>JSON</strong> : JavaScript Object Notation, format texte à six types de valeur que l'API échange.</div>
-
----
-
-## IV. Quatre choses que le réseau ajoute
-
-- La latence : la réponse arrive en millisecondes, ou pas du tout.
-- La panne partielle : le serveur a traité, la réponse s'est perdue.
-- Le décalage de version : le service évolue sans vous demander.
-- L'observabilité limitée : le client voit ce qu'on accepte de lui montrer.
-
-Ces quatre contraintes expliquent la suite : codes de statut, contrat documenté, tests, gestion des refus.
-
----
-
-## V. Trois niveaux sous le même mot
+## II. Trois niveaux sous le même mot
 
 | Niveau | Qui appelle qui | Ce qui circule | Ce qui peut échouer |
 | --- | --- | --- | --- |
@@ -167,18 +154,34 @@ La question de fond ne change pas : que fournit-on, que reçoit-on, que se passe
 
 ---
 
-## VI. Ressource, représentation, URI
+## III. Un appel, deux programmes, quatre mots
 
-- La salle A101 reste la même quelle que soit la façon de la demander.
-- Une représentation la décrit à un instant, dans un format : JSON, XML ou HTML.
-- Deux clients peuvent demander deux formats de la même ressource, les deux sont légitimes.
-- Une représentation est une photographie : rien ne garantit que la suivante sera identique.
-- Une URI identifie la ressource ; une URL dit en plus comment la joindre.
-<div class="glossaire"><strong>URI</strong> : Uniform Resource Identifier, identifiant d'une ressource ; l'URL en est une forme.</div>
+![Le client envoie une requête sur une ressource ; le serveur seul sait comment il l'a obtenue](assets/deck/ch01-echange.svg)
+
+- Client : celui qui demande. Serveur : celui qui détient et décide.
+- Ressource : ce dont on parle, désignée par un nom stable.
+- Représentation : la forme envoyée de cette ressource, ici un document JSON.
+- URI : identifiant uniforme de ressource. URL : comment la joindre.
+
+Ce qui n'est pas dans la signature peut changer ; le reste est un **engagement**.
+<div class="glossaire"><strong>JSON</strong> : JavaScript Object Notation, format texte à six types de valeur que l'API échange.</div>
 
 ---
 
-## VII. Trois familles d'API web
+## IV. Ce que le réseau ajoute, ce qu'une API ne garantit pas
+
+- De répondre à temps : la latence, ou une réponse perdue alors que le serveur a traité.
+- La stabilité du contrat : le service évolue sans vous, un champ peut disparaître.
+- La fraîcheur : une réponse peut venir d'un cache et dater de plusieurs minutes.
+- La vérité des données : l'API les rend disponibles, leur exactitude dépend de la base.
+- L'identité de l'appelant : sans authentification, n'importe quel programme appelle.
+- La documentation dit vrai : elle décrit une intention, seul un test constate.
+
+Ce qui n'est pas vérifié est supposé, et une supposition ne se transmet pas à un utilisateur.
+
+---
+
+## V. Trois familles d'API web
 
 | Famille | Principe | Où on la rencontre |
 | --- | --- | --- |
@@ -191,22 +194,9 @@ REST est retenu ici pour trois raisons : il s'appuie sur HTTP, il se documente a
 
 ---
 
-## VIII. Six choses qu'une API ne garantit pas
-
-- La vérité des données : elle les rend disponibles, leur exactitude dépend de la base.
-- L'identité de l'appelant : sans authentification, n'importe quel programme appelle.
-- La stabilité du contrat : un champ peut disparaître, d'où les versions.
-- La fraîcheur : une réponse peut venir d'un cache et dater de plusieurs minutes.
-- De répondre : le réseau, le serveur, un service interne peuvent faire défaut.
-- Que sa documentation dit vrai : elle décrit une intention, seul un test constate.
-
-Ce qui n'est pas vérifié est supposé, et une supposition ne se transmet pas à un utilisateur.
-
----
-
 <!-- _class: exercise -->
 
-## IX. Exercices du chapitre 01
+## VI. Exercices du chapitre 01
 
 Énoncés et corrigés : [exercices 1 et 2](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/01-ce-qu-est-une-api.md#01-exercices).
 
@@ -225,9 +215,13 @@ Ce qui n'est pas vérifié est supposé, et une supposition ne se transmet pas �
 
 ---
 
-## I. Un message, trois parties
+## La charpente d'un message
 
 ![La même charpente des deux côtés : une ligne de départ, des en-têtes, une ligne vide, un corps qui peut manquer](assets/deck/ch02-message.svg)
+
+---
+
+## I. Un message, trois parties
 
 - La ligne de départ porte la méthode, la cible et la version.
 - Les en-têtes décrivent le message, ils ne portent pas les données.
@@ -237,6 +231,8 @@ Ce qui n'est pas vérifié est supposé, et une supposition ne se transmet pas �
 
 ## II. La requête
 
+URL complète : `https://api.mediatheque.example/livres/42`
+
 ```http
 GET /livres/42 HTTP/1.1
 Host: api.mediatheque.example
@@ -244,9 +240,11 @@ Accept: application/json
 ```
 
 - `GET` est la méthode : l'intention, ici lire sans modifier.
-- `/livres/42` est la cible : le chemin de la ressource sur ce serveur.
+- L'URL dit tout : `https` et l'hôte donnent `Host`, le chemin est la cible.
 - `Host` est obligatoire en HTTP/1.1 : une adresse IP peut héberger plusieurs services.
 - `Accept` annonce le format que le client sait lire.
+
+<!-- Faire lire l'URL complète, puis le bloc, et demander où sont passés le schéma et l'hôte. Réponse attendue : le schéma disparaît, l'hôte passe dans `Host`, le chemin reste seul dans la ligne de départ. Faire refaire le trajet inverse, du bloc vers l'URL. Erreur courante : recopier l'URL entière dans la ligne de départ, alors que la cible n'y est que le chemin. -->
 
 ---
 
@@ -266,7 +264,38 @@ Content-Type: application/json
 
 ---
 
-## IV. Ce que la réponse ne dit pas
+## IV. Cinq classes, et qui doit agir
+
+| Classe | Sens | Qui agit | Classe | Sens | Qui agit |
+| --- | --- | --- | --- | --- | --- |
+| `1xx` | information | la pile réseau | `4xx` | requête en cause | le client |
+| `2xx` | succès | personne | `5xx` | serveur en cause | le serveur |
+| `3xx` | redirection | le client |  |  |  |
+
+Le code est le seul élément que tout client interprète, même écrit pour une autre API.
+
+---
+
+## V. Ce que le premier chiffre dit
+
+![Tout code se lit en deux temps : la classe dit qui doit agir, les deux chiffres suivants disent ce qui s'est passé](assets/deck/ch02-classes.svg)
+
+- `417` se traite sans connaître son nom : la classe suffit.
+- La frontière `4xx`/`5xx` dit **qui doit agir**, pas à quel point c'est grave.
+- Un `500` pour un identifiant mal formé envoie l'exploitant chercher une panne absente.
+- Un chat par code sur [http.cat](https://http.cat) : devinez la classe avant de lire le code.
+
+<!--
+Ouvrir http.cat en salle et afficher des codes sans les annoncer, un 301, un
+418, un 503 : le groupe devine la classe avant de lire le chiffre, puis on
+vérifie ensemble en cliquant sur le code. Le site ne sert qu'à l'oral, aucune
+de ses images n'est reprise dans le support : leurs licences ne sont pas
+vérifiables.
+-->
+
+---
+
+## VI. Ce que la réponse ne dit pas
 
 - Un `200` dit que la demande a été traitée ; pas que l'écriture est **durable**.
 - Sans réponse, le client ignore si l'opération a eu lieu.
@@ -275,7 +304,7 @@ Content-Type: application/json
 
 ---
 
-## V. L'anatomie d'une adresse
+## VII. L'anatomie d'une adresse
 
 ![Une adresse se lit de gauche à droite : protocole, hôte, chemin, paramètres, et une ancre qui ne part jamais](assets/deck/ch02-uri.svg)
 
@@ -284,7 +313,7 @@ Content-Type: application/json
 
 ---
 
-## VI. Découper une adresse
+## VIII. Découper une adresse
 
 ```python
 from urllib.parse import parse_qs, urlsplit
@@ -313,7 +342,7 @@ groupe : pourquoi parse_qs rend-il une liste plutôt qu'une seule valeur ?
 
 ---
 
-## VII. Les en-têtes de la requête
+## IX. Les en-têtes de la requête
 
 | En-tête | Ce qu'il dit |
 | --- | --- |
@@ -328,7 +357,7 @@ Ces trois-là sont écrits par le client : ils décrivent sa demande.
 
 ---
 
-## VIII. Les en-têtes de la réponse
+## X. Les en-têtes de la réponse
 
 | En-tête | Ce qu'il dit |
 | --- | --- |
@@ -341,7 +370,32 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ---
 
-## IX. Ce que le corps peut contenir
+## Ce que `curl -i` montre
+
+```bash
+curl -i -X POST https://api.mediatheque.example/livres \
+  -H "Content-Type: application/json" \
+  -d '{"titre": "Le Nom de la rose", "auteur": "Umberto Eco"}'
+```
+
+```http
+HTTP/1.1 201 Created
+Location: /livres/57
+Content-Type: application/json
+
+{"id": 57, "titre": "Le Nom de la rose", "auteur": "Umberto Eco", "disponible": true}
+```
+
+- `-i` imprime la ligne de statut et les en-têtes avant le corps.
+- `Location` donne l'adresse de la ressource créée, ici `/livres/57`.
+
+<!--
+Faire taper la commande telle quelle, sans la corriger à l'oral, et montrer que la sortie s'imprime dans le même terminal, sous la commande. Faire lire la sortie de haut en bas : le statut d'abord, les deux en-têtes ensuite, le corps en dernier, et faire nommer la ligne vide qui sépare les deux. Faire remarquer que `Location` porte une adresse relative, que le client résout contre l'adresse de la requête. Revenir sur la phrase de la diapositive précédente : ici `Content-Type` est écrit deux fois, une fois par le client qui émet le corps de la demande, une fois par le serveur qui émet celui de la réponse. Terminer en rejouant la même commande sans `-i`, pour montrer qu'il ne reste que le JSON et que les en-têtes deviennent invisibles.
+-->
+
+---
+
+## XI. Ce que le corps peut contenir
 
 | Ce qu'on envoie | `Content-Type` |
 | --- | --- |
@@ -353,7 +407,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ---
 
-## X. Quand il n'y a pas de corps
+## XII. Quand il n'y a pas de corps
 
 - Un `GET` n'a pas de corps : les filtres vont dans la chaîne de requête.
 - Un `204` n'a pas de corps : y écrire un document est une contradiction.
@@ -362,7 +416,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ---
 
-## XI. Cinq méthodes, deux adjectifs
+## XIII. Cinq méthodes, deux adjectifs
 
 | Méthode | Intention | Sûre | Idempotente | Méthode | Intention | Sûre | Idempotente |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -376,7 +430,7 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ---
 
-## XII. Qui choisit l'adresse
+## XIV. Qui choisit l'adresse
 
 ![Sur un POST le serveur attribue l'identifiant et le rend dans Location ; sur un PUT le client impose l'adresse](assets/deck/ch02-post-put.svg)
 
@@ -385,35 +439,13 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ---
 
-## XIII. Rejouer après une coupure
+## XV. Rejouer après une coupure
 
 ![Après une coupure la réponse manque : une méthode idempotente se rejoue, un POST se vérifie d'abord](assets/deck/ch02-rejeu.svg)
 
 - Rejouables sans vérification : `GET`, `PUT`, `DELETE`.
 - Un `POST` rejoué peut créer deux fois la même chose.
 - L'idempotence porte sur l'**effet**, pas sur la réponse : un second `DELETE` rend `404`.
-
----
-
-## XIV. Cinq classes, et qui doit agir
-
-| Classe | Sens | Qui agit | Classe | Sens | Qui agit |
-| --- | --- | --- | --- | --- | --- |
-| `1xx` | information | la pile réseau | `4xx` | requête en cause | le client |
-| `2xx` | succès | personne | `5xx` | serveur en cause | le serveur |
-| `3xx` | redirection | le client |  |  |  |
-
-Le code est le seul élément que tout client interprète, même écrit pour une autre API.
-
----
-
-## XV. Ce que le premier chiffre dit
-
-![Tout code se lit en deux temps : la classe dit qui doit agir, les deux chiffres suivants disent ce qui s'est passé](assets/deck/ch02-classes.svg)
-
-- `417` se traite sans connaître son nom : la classe suffit.
-- La frontière `4xx`/`5xx` dit **qui doit agir**, pas à quel point c'est grave.
-- Un `500` pour un identifiant mal formé envoie l'exploitant chercher une panne absente.
 
 ---
 
@@ -571,10 +603,6 @@ C'est cette propriété qui rend l'idempotence exploitable.
 ## XXVIII. Exercices du chapitre 02
 
 Énoncés et corrigés : [exercices 3 à 5](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/02-http-et-rest.md#02-exercices).
-
-- 3\. Lire un échange HTTP : qui écrit chaque en-tête, et ce qu'on peut rejouer.
-- 4\. Corriger méthode et code : six erreurs, une justification par ligne.
-- 5\. Les routes d'une médiathèque : idempotence, rejeu, routes écartées.
 
 ---
 
@@ -1569,11 +1597,11 @@ qu'une machine produit ou vérifie, jamais à du texte libre.
 from pydantic import BaseModel
 
 
-class Lache(BaseModel):
+class Loose(BaseModel):
     nom: str
 
 
-lache = Lache(nom="Amphi B", capacite=40)
+lache = Loose(nom="Amphi B", capacite=40)
 
 print(lache)
 print("capacite" in lache.model_dump())

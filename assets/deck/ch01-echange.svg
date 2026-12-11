@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-labelledby="titre-echange description-echange">
+  <title id="titre-echange">Un appel entre deux programmes : ce que le client sait, ce que le serveur seul sait</title>
+  <desc id="description-echange">Le client envoie une requête au serveur, qui lit ou écrit la ressource puis renvoie une réponse. Le client connaît l'adresse, la méthode et le corps envoyé, ainsi que le statut et le corps reçus. Le serveur seul sait comment il a trouvé la ressource.</desc>
+
+  <defs>
+    <marker id="pointe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5f6aa0"/>
+    </marker>
+  </defs>
+
+  <g font-family="Segoe UI, Noto Sans, sans-serif">
+    <text x="135" y="32" text-anchor="middle" font-size="15" font-style="italic" fill="#1f2328">ce que le client sait</text>
+    <text x="480" y="32" text-anchor="middle" font-size="15" font-style="italic" fill="#1f2328">ce que le serveur seul sait</text>
+
+    <rect x="30" y="48" width="210" height="128" rx="10" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="2"/>
+    <text x="135" y="76" text-anchor="middle" font-size="19" font-weight="bold" fill="#1f2328">Client</text>
+    <text x="135" y="102" text-anchor="middle" font-size="14" fill="#1f2328">navigateur, curl</text>
+    <text x="135" y="126" text-anchor="middle" font-size="14" fill="#1f2328">l'adresse, la méthode</text>
+    <text x="135" y="146" text-anchor="middle" font-size="14" fill="#1f2328">le corps envoyé</text>
+
+    <rect x="375" y="48" width="210" height="128" rx="10" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="2"/>
+    <text x="480" y="76" text-anchor="middle" font-size="19" font-weight="bold" fill="#1f2328">Serveur</text>
+    <text x="480" y="102" text-anchor="middle" font-size="14" fill="#1f2328">FastAPI</text>
+    <text x="480" y="126" text-anchor="middle" font-size="14" fill="#1f2328">comment il a trouvé</text>
+    <text x="480" y="146" text-anchor="middle" font-size="14" fill="#1f2328">la ressource : requête,</text>
+    <text x="480" y="166" text-anchor="middle" font-size="14" fill="#1f2328">cache, base</text>
+
+    <rect x="720" y="48" width="210" height="128" rx="10" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="2"/>
+    <text x="825" y="76" text-anchor="middle" font-size="19" font-weight="bold" fill="#1f2328">Ressource</text>
+    <text x="825" y="102" text-anchor="middle" font-size="14" fill="#1f2328">la salle A101</text>
+    <text x="825" y="126" text-anchor="middle" font-size="14" fill="#1f2328">un nom stable,</text>
+    <text x="825" y="146" text-anchor="middle" font-size="14" fill="#1f2328">plusieurs représentations</text>
+
+    <line x1="242" y1="90" x2="371" y2="90" stroke="#5f6aa0" stroke-width="2" marker-end="url(#pointe)"/>
+    <text x="306" y="80" text-anchor="middle" font-size="13" fill="#1f2328">requête</text>
+
+    <line x1="587" y1="90" x2="716" y2="90" stroke="#5f6aa0" stroke-width="2" marker-end="url(#pointe)"/>
+    <text x="651" y="80" text-anchor="middle" font-size="13" fill="#1f2328">lit ou écrit</text>
+
+    <path d="M 716 150 L 587 150" fill="none" stroke="#5f6aa0" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#pointe)"/>
+    <path d="M 371 150 L 242 150" fill="none" stroke="#5f6aa0" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#pointe)"/>
+    <text x="651" y="170" text-anchor="middle" font-size="13" fill="#1f2328">la ressource telle qu'elle est</text>
+    <text x="306" y="170" text-anchor="middle" font-size="13" fill="#1f2328">réponse</text>
+
+    <rect x="30" y="236" width="900" height="128" rx="10" fill="none" stroke="#7c5ce6" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="52" y="264" font-size="15" font-weight="bold" fill="#1f2328">Ce qui entre, ce qui sort, ce qui échoue</text>
+    <text x="52" y="292" font-size="14" fill="#1f2328">{"nom": "Atlantique", "capacite": 12}   →   {"id": 1, "nom": "Atlantique", "capacite": 12}</text>
+    <text x="52" y="318" font-size="14" fill="#1f2328">422 quand un champ manque, 409 quand le nom est déjà pris</text>
+    <text x="52" y="344" font-size="14" font-style="italic" fill="#1f2328">Ce qui reste caché au client, c'est la façon dont le serveur a obtenu la ressource, et elle peut changer sans qu'il le sache.</text>
+  </g>
+</svg>
