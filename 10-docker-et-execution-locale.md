@@ -318,7 +318,7 @@ Ces sujets arrivent dans le module de qualité et d'intégration continue pour l
 
 ## Exercices
 
-### Exercices 19 - Faire tourner l'API sur un fichier SQLite
+### Exercice 19 - Faire tourner l'API sur un fichier SQLite
 Vous partez de l'API du chapitre 09, dont la racine contient `app/`, `data/` et `requirements.txt`. Vous travaillez sans Docker, sur le poste.
 
 1. Créez le dossier `data/` à la racine du projet, puis ajoutez au `.gitignore` le fichier de base `data/*.db`, le fichier `.env` et le dossier `.venv/`.
@@ -336,7 +336,7 @@ Cochez ce que vous avez fait avant de regarder le corrigé :
 - [ ] le message d'erreur du dossier absent a été lu et sa cause comprise
 
 <details>
-<summary>Corrigé - Exercices 19</summary>
+<summary>Corrigé - Exercice 19</summary>
 
 1. Le dossier `data/` est créé à la main, une fois. SQLite ne crée pas l'arborescence : il ouvre un fichier.
 2. `python -m app.db.init` crée les tables : sans lui, la route de création rend `500` sur `no such table: reservation`, puisque rien ne crée le schéma au démarrage (chapitre 09). Le lancement se fait ensuite depuis la racine du projet, ce qui rend `./data/app.db` valide, et une requête de création depuis `/docs` écrit une ligne, donc une page dans le fichier.
@@ -353,8 +353,8 @@ Le fichier n'est pas en cause, c'est son dossier. L'erreur remonte au premier ac
 
 </details>
 
-### Exercices 20 - Construire l'image et exécuter l'API en conteneur
-Atelier. Vous produisez l'image de l'API de l'exercices 19 et vous l'exécutez dans un conteneur, avec la base sur un montage.
+### Exercice 20 - Construire l'image et exécuter l'API en conteneur
+Atelier. Vous produisez l'image de l'API de l'exercice 19 et vous l'exécutez dans un conteneur, avec la base sur un montage.
 
 Livrables attendus, à la racine du projet :
 
@@ -394,7 +394,7 @@ Cochez au fur et à mesure :
 - [ ] le dossier `data/` est toujours là après le nettoyage
 
 <details>
-<summary>Corrigé - Exercices 20</summary>
+<summary>Corrigé - Exercice 20</summary>
 
 **1. Le `.dockerignore`.** Il exclut ce qui est lourd, local ou sensible.
 
