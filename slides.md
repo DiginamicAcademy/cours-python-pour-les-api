@@ -1501,7 +1501,7 @@ la route décide quand valider.
 
 ## XIX. Exercices du chapitre 9
 
-Énoncés et corrigés : [exercices 23 et 24](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/09-configuration-structure-projet.md#09-exercices).
+Énoncés et corrigés : [exercices 17 et 18](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/09-configuration-structure-projet.md#09-exercices).
 
 - 23\. L'API d'un seul fichier réorganisée, et son `500` de création corrigé.
 - 24\. La configuration sortie dans l'environnement, le fichier d'exemple livré,
@@ -1767,7 +1767,7 @@ docker compose run --rm api python -m app.db.init
 
 ## XVII. Exercices du chapitre 10
 
-Énoncés et corrigés : [exercices 25 et 26](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/10-docker-et-execution-locale.md#10-exercices).
+Énoncés et corrigés : [exercices 19 et 20](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/10-docker-et-execution-locale.md#10-exercices).
 
 - 25\. L'API sur un fichier SQLite, la base renommée, et le message d'erreur lu puis expliqué.
 - 26\. L'image construite et l'API en conteneur, la base sur un montage, et le lancement documenté.

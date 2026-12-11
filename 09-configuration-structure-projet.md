@@ -859,7 +859,7 @@ exister avant qu'un incident ne le réclame.
 
 ## Exercices
 
-### Exercice 23 - Réorganiser l'API de réservation
+### Exercices 17 - Réorganiser l'API de réservation
 Voici l'API de réservation dans son état d'un seul fichier. Elle démarre, elle
 liste, elle lit ; un seul geste ne passe pas. `POST /reservations` rend `500` sur
 toute création, parce que la route reçoit la table `Reservation` comme modèle
@@ -950,14 +950,14 @@ def creer_reservation(reservation: Reservation):
 Dites enfin ce que vous n'avez pas créé, et pourquoi.
 
 <details>
-<summary>Corrigé - Exercice 23</summary>
+<summary>Corrigé - Exercices 17</summary>
 
 **1. Arborescence.** Cinq éléments sous `app/`, chacun avec sa phrase :
 
 ```text
 app/
 ├── main.py              # crée l'application et monte les routeurs
-├── conf/settings.py     # paramètres lus dans l'environnement (exercice 24)
+├── conf/settings.py     # paramètres lus dans l'environnement (exercices 18)
 ├── db/session.py        # moteur et dépendance de session
 ├── models/              # tables et schémas d'échange
 └── routers/             # routes HTTP
@@ -967,7 +967,7 @@ Plus `tests/`, `.env.example`, `.gitignore`, `requirements.txt` et
 `requirements-dev.txt` à la racine.
 
 `db/init.py` ne figure pas encore dans cette arborescence : l'exercice laisse
-`create_all` à l'import, et c'est l'exercice 24 qui le sort dans ce module. À
+`create_all` à l'import, et c'est l'exercices 18 qui le sort dans ce module. À
 partir de là, les tables se créent par `python -m app.db.init` (§ VI.C).
 
 **2 et 3. Les routeurs.** Le contenu de `app/routers/reservations.py` est celui du
@@ -1030,8 +1030,8 @@ règle métier est appelée par deux routes, la question se reposera.
 
 </details>
 
-### Exercice 24 - Lire la configuration et prouver un import sans connexion
-À partir du projet de l'exercice 23 :
+### Exercices 18 - Lire la configuration et prouver un import sans connexion
+À partir du projet de l'exercices 17 :
 
 1. Sortez dans l'environnement les trois valeurs `DATABASE_URL`, `SQL_ECHO` et
    `API_PREFIX`, avec les mêmes valeurs par défaut qu'aujourd'hui.
@@ -1043,7 +1043,7 @@ règle métier est appelée par deux routes, la question se reposera.
    passerait sans lui.
 
 <details>
-<summary>Corrigé - Exercice 24</summary>
+<summary>Corrigé - Exercices 18</summary>
 
 **1. Le module de configuration** est celui du § III.C : `load_dotenv()`, un
 utilitaire `_drapeau` pour les booléens, `DATABASE_URL` avec un repli SQLite,
