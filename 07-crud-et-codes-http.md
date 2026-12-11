@@ -1,4 +1,4 @@
-[← Chapitre précédent](05-pydantic-validation-serialisation.md) · [Sommaire](Readme.md) · [Chapitre suivant →](07-erreurs-validation-metier.md)
+[← Chapitre précédent](06-pydantic-validation-serialisation.md) · [Sommaire](Readme.md) · [Chapitre suivant →](08-erreurs-validation-metier.md)
 
 # 06 - Construire un CRUD et choisir les codes HTTP
 
@@ -21,15 +21,15 @@ Un contrat qui refuse les mauvais corps ne fait encore rien. Ce chapitre assembl
 
 ## Sommaire
 
-- [I. Créer, lire, modifier, supprimer](#06-i-créer-lire-modifier-supprimer)
-- [II. Ressource unique et collection](#06-ii-ressource-unique-et-collection)
-- [III. 200, 201, 204, 400, 404, 409 et 422](#06-iii-200-201-204-400-404-409-et-422)
-- [IV. Identifiants et emplacement](#06-iv-identifiants-et-emplacement)
-- [V. Stockage en mémoire pour isoler le contrat](#06-v-stockage-en-mémoire-pour-isoler-le-contrat)
-- [VI. Premiers tests manuels reproductibles](#06-vi-premiers-tests-manuels-reproductibles)
-- [Exercices](#06-exercices)
+- [I. Créer, lire, modifier, supprimer](#07-i-créer-lire-modifier-supprimer)
+- [II. Ressource unique et collection](#07-ii-ressource-unique-et-collection)
+- [III. 200, 201, 204, 400, 404, 409 et 422](#07-iii-200-201-204-400-404-409-et-422)
+- [IV. Identifiants et emplacement](#07-iv-identifiants-et-emplacement)
+- [V. Stockage en mémoire pour isoler le contrat](#07-v-stockage-en-mémoire-pour-isoler-le-contrat)
+- [VI. Premiers tests manuels reproductibles](#07-vi-premiers-tests-manuels-reproductibles)
+- [Exercices](#07-exercices)
 
-<a id="06-i-créer-lire-modifier-supprimer"></a>
+<a id="07-i-créer-lire-modifier-supprimer"></a>
 
 ## I. Créer, lire, modifier, supprimer
 
@@ -169,7 +169,7 @@ Quatre remarques sur ce bloc.
 
 La dernière route ne rend aucun corps. On l'écrit avec une `Response` vide plutôt qu'en annotant la fonction `-> None`, et la différence se mesure : la version `-> None` laisse un en-tête `content-type: application/json` qui annonce un corps absent, là où la `Response` explicite n'envoie que `date` et `server`, sans `content-length`. Annoncer un type de retour qui produit un corps, comme un modèle, empêche carrément le démarrage : FastAPI refuse la déclaration avec `AssertionError: Status code 204 must not have a response body`.
 
-<a id="06-ii-ressource-unique-et-collection"></a>
+<a id="07-ii-ressource-unique-et-collection"></a>
 
 ## II. Ressource unique et collection
 
@@ -206,7 +206,7 @@ Un `307` est la variante de redirection qui préserve la méthode et le corps : 
 
 Deux conclusions pratiques. Côté client, écrivez l'adresse exactement comme la route la déclare, sans barre oblique finale, pour éviter un aller-retour inutile. Côté serveur, sachez que cette redirection existe : elle explique pourquoi certains clients voient deux requêtes là où vous n'en avez écrit qu'une.
 
-<a id="06-iii-200-201-204-400-404-409-et-422"></a>
+<a id="07-iii-200-201-204-400-404-409-et-422"></a>
 
 ## III. 200, 201, 204, 400, 404, 409 et 422
 
@@ -266,7 +266,7 @@ Ce tableau est la contribution du chapitre : il ne dit pas ce que chaque code si
 
 Une conséquence pratique, souvent découverte trop tard : la documentation automatique n'annonce que ce que vous déclarez. Mesuré sur cette application, la page `/docs` annonce `200`, `201`, `204` et `422`, et jamais `404`, alors que quatre routes en rendent un. Une route qui lève un `404` sans rien déclarer reste documentée comme une route qui rend toujours `200`. FastAPI permet d'annoncer ces réponses dans le décorateur, et c'est ce qui rend `/docs` utilisable par quelqu'un qui ne lira pas votre code.
 
-<a id="06-iv-identifiants-et-emplacement"></a>
+<a id="07-iv-identifiants-et-emplacement"></a>
 
 ## IV. Identifiants et emplacement
 
@@ -298,7 +298,7 @@ Le même silence s'applique à tout champ inconnu : un `POST` avec un champ `cou
 
 Une fois la ressource créée, son identifiant ne circule plus que dans le chemin : `/salles/2`. C'est ce qui rend une adresse copiable, partageable, et vérifiable dans un journal d'accès.
 
-<a id="06-v-stockage-en-mémoire-pour-isoler-le-contrat"></a>
+<a id="07-v-stockage-en-mémoire-pour-isoler-le-contrat"></a>
 
 ## V. Stockage en mémoire pour isoler le contrat
 
@@ -330,7 +330,7 @@ Ce qui changera tient à l'intérieur des fonctions. Une lecture deviendra une r
 
 C'est tout l'intérêt du détour. Le contrat est la partie stable, le stockage la partie remplaçable ; écrire le contrat d'abord, sur un stockage jetable, oblige à le traiter comme ce qu'il est.
 
-<a id="06-vi-premiers-tests-manuels-reproductibles"></a>
+<a id="07-vi-premiers-tests-manuels-reproductibles"></a>
 
 ## VI. Premiers tests manuels reproductibles
 
@@ -414,7 +414,7 @@ Il ne prouve rien d'autre, et il faut le savoir. Il ne laisse aucune trace : per
 
 Une séquence de ce genre ne devient une garantie qu'une fois rejouée par une machine, à chaque changement, avec un état de départ imposé et un verdict qui ne dépend pas de la fatigue de celui qui lit. C'est exactement ce qu'un test automatique ajoute, et rien de plus.
 
-<a id="06-exercices"></a>
+<a id="07-exercices"></a>
 
 ## Exercices
 
@@ -616,4 +616,4 @@ Ce que le client fait ensuite. Après la requête 5, il retient l'adresse donné
 
 ---
 
-[← Chapitre précédent](05-pydantic-validation-serialisation.md) · [Sommaire](Readme.md) · [Chapitre suivant →](07-erreurs-validation-metier.md)
+[← Chapitre précédent](06-pydantic-validation-serialisation.md) · [Sommaire](Readme.md) · [Chapitre suivant →](08-erreurs-validation-metier.md)

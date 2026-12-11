@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Ce que le reseau ajoute, ce qu'une API ne garantit pas.
+
+  Le propos n'est pas une liste mais une topologie : chaque limite nait a un
+  endroit precis du trajet d'un appel, entre votre programme et la base. Le
+  schema place les quatre acteurs de gauche a droite, puis rattache sous chacun
+  ce qui peut y faillir.
+
+  Lisibilite : tout texte est porte par une pastille claire (#f2f2f7, texte
+  #1f2328, contraste 13:1), de sorte que le schema se lise aussi bien sur le
+  fond sombre de la presentation que sur le fond blanc du PDF.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10.0 50.0 1100.0 374.0" role="img"
+     aria-labelledby="titre-limites">
+  <title id="titre-limites">Le trajet d'un appel et ce qui peut y faillir</title>
+
+  <defs>
+    <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5f6aa0"/>
+    </marker>
+    <style>
+      .boite   { fill: #f2f2f7; stroke: #7c5ce6; stroke-width: 2; }
+      .nom     { fill: #1f2328; font-family: Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+                 font-size: 21px; font-weight: 700; }
+      .precision { fill: #4a4a55; font-family: Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+                 font-size: 15px; }
+      .pastille { fill: #f2f2f7; stroke: #c8c4d0; stroke-width: 1.5; }
+      .limite  { fill: #1f2328; font-family: Inter, "Segoe UI", Helvetica, Arial, sans-serif;
+                 font-size: 17px; }
+      .lien    { stroke: #5f6aa0; stroke-width: 2; fill: none; }
+    </style>
+  </defs>
+
+  <!-- Les quatre acteurs du trajet -->
+  <rect class="boite" x="20" y="60" width="240" height="78" rx="10"/>
+  <text class="nom" x="140" y="93" text-anchor="middle">Votre programme</text>
+  <text class="precision" x="140" y="118" text-anchor="middle">ce que vous écrivez</text>
+
+  <rect class="boite" x="300" y="60" width="240" height="78" rx="10"/>
+  <text class="nom" x="420" y="93" text-anchor="middle">Le réseau</text>
+  <text class="precision" x="420" y="118" text-anchor="middle">ce que vous ne voyez pas</text>
+
+  <rect class="boite" x="580" y="60" width="240" height="78" rx="10"/>
+  <text class="nom" x="700" y="93" text-anchor="middle">Le serveur</text>
+  <text class="precision" x="700" y="118" text-anchor="middle">ce qu'il décide</text>
+
+  <rect class="boite" x="860" y="60" width="240" height="78" rx="10"/>
+  <text class="nom" x="980" y="93" text-anchor="middle">La base</text>
+  <text class="precision" x="980" y="118" text-anchor="middle">ce qu'elle contient</text>
+
+  <line class="lien" x1="262" y1="99" x2="294" y2="99" marker-end="url(#fleche)"/>
+  <line class="lien" x1="542" y1="99" x2="574" y2="99" marker-end="url(#fleche)"/>
+  <line class="lien" x1="822" y1="99" x2="854" y2="99" marker-end="url(#fleche)"/>
+
+  <!-- Ce qui peut faillir, sous l'endroit ou cela nait -->
+  <rect class="pastille" x="20" y="176" width="240" height="62" rx="8"/>
+  <text class="limite" x="140" y="202" text-anchor="middle">Personne ne sait</text>
+  <text class="limite" x="140" y="224" text-anchor="middle">qui appelle</text>
+
+  <rect class="pastille" x="300" y="176" width="240" height="62" rx="8"/>
+  <text class="limite" x="420" y="202" text-anchor="middle">Latence, ou réponse</text>
+  <text class="limite" x="420" y="224" text-anchor="middle">perdue</text>
+
+  <rect class="pastille" x="300" y="252" width="240" height="62" rx="8"/>
+  <text class="limite" x="420" y="278" text-anchor="middle">Un cache répond</text>
+  <text class="limite" x="420" y="300" text-anchor="middle">à sa place</text>
+
+  <rect class="pastille" x="580" y="176" width="240" height="62" rx="8"/>
+  <text class="limite" x="700" y="202" text-anchor="middle">Le contrat change</text>
+  <text class="limite" x="700" y="224" text-anchor="middle">sans vous</text>
+
+  <rect class="pastille" x="860" y="176" width="240" height="62" rx="8"/>
+  <text class="limite" x="980" y="202" text-anchor="middle">Les données peuvent</text>
+  <text class="limite" x="980" y="224" text-anchor="middle">être fausses</text>
+
+  <!-- La documentation, qui n'est sur aucun maillon -->
+  <rect class="pastille" x="20" y="352" width="1080" height="62" rx="8"/>
+  <text class="limite" x="560" y="378" text-anchor="middle">La documentation décrit une intention.</text>
+  <text class="limite" x="560" y="400" text-anchor="middle">Seul un test dit ce que le serveur fait vraiment.</text>
+</svg>

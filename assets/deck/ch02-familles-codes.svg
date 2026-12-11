@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 200" role="img" aria-label="Les cinq familles de codes de statut, colorées : 1xx et 3xx en gris, 2xx en vert, 4xx et 5xx en rouge, avec pour chacune qui agit et où chercher la cause">
+  <g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+
+    <rect x="9" y="0" width="210" height="196" rx="10" fill="#f2f2f7" stroke="#6b6b76" stroke-width="3"/>
+    <text x="114" y="38" text-anchor="middle" font-size="25" font-weight="700" fill="#6b6b76">1xx</text>
+    <text x="114" y="62" text-anchor="middle" font-size="15" fill="#4a4a55">information</text>
+    <path d="M32 76 L196 76" stroke="#c8c4d0" stroke-width="1"/>
+    <text x="114" y="100" text-anchor="middle" font-size="14" fill="#6b6b76">la pile réseau</text>
+    <text x="114" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">provisoire</text>
+    <text x="114" y="154" text-anchor="middle" font-size="14" fill="#1f2328">attends la suite</text>
+
+    <rect x="232" y="0" width="210" height="196" rx="10" fill="#f2f2f7" stroke="#1e7a46" stroke-width="3"/>
+    <text x="337" y="38" text-anchor="middle" font-size="25" font-weight="700" fill="#1e7a46">2xx</text>
+    <text x="337" y="62" text-anchor="middle" font-size="15" fill="#4a4a55">succès</text>
+    <path d="M255 76 L419 76" stroke="#c8c4d0" stroke-width="1"/>
+    <text x="337" y="100" text-anchor="middle" font-size="14" fill="#6b6b76">personne</text>
+    <text x="337" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">l'appel est passé</text>
+    <text x="337" y="154" text-anchor="middle" font-size="14" fill="#1f2328">le corps porte</text>
+    <text x="337" y="174" text-anchor="middle" font-size="14" fill="#1f2328">ce que tu as demandé</text>
+
+    <rect x="455" y="0" width="210" height="196" rx="10" fill="#f2f2f7" stroke="#6b6b76" stroke-width="3"/>
+    <text x="560" y="38" text-anchor="middle" font-size="25" font-weight="700" fill="#6b6b76">3xx</text>
+    <text x="560" y="62" text-anchor="middle" font-size="15" fill="#4a4a55">redirection</text>
+    <path d="M478 76 L642 76" stroke="#c8c4d0" stroke-width="1"/>
+    <text x="560" y="100" text-anchor="middle" font-size="14" fill="#6b6b76">le client suit</text>
+    <text x="560" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">l'adresse a bougé</text>
+    <text x="560" y="154" text-anchor="middle" font-size="14" fill="#1f2328">vérifie l'URL,</text>
+    <text x="560" y="174" text-anchor="middle" font-size="14" fill="#1f2328">puis le cache</text>
+
+    <rect x="678" y="0" width="210" height="196" rx="10" fill="#f2f2f7" stroke="#b3261e" stroke-width="3"/>
+    <text x="783" y="38" text-anchor="middle" font-size="25" font-weight="700" fill="#b3261e">4xx</text>
+    <text x="783" y="62" text-anchor="middle" font-size="15" fill="#4a4a55">requête en cause</text>
+    <path d="M701 76 L865 76" stroke="#c8c4d0" stroke-width="1"/>
+    <text x="783" y="100" text-anchor="middle" font-size="14" fill="#6b6b76">le client corrige</text>
+    <text x="783" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">ton appel est fautif</text>
+    <text x="783" y="154" text-anchor="middle" font-size="14" fill="#1f2328">paramètres, jeton,</text>
+    <text x="783" y="174" text-anchor="middle" font-size="14" fill="#1f2328">identifiant, corps</text>
+
+    <rect x="901" y="0" width="210" height="196" rx="10" fill="#f2f2f7" stroke="#b3261e" stroke-width="3"/>
+    <text x="1006" y="38" text-anchor="middle" font-size="25" font-weight="700" fill="#b3261e">5xx</text>
+    <text x="1006" y="62" text-anchor="middle" font-size="15" fill="#4a4a55">serveur en cause</text>
+    <path d="M924 76 L1088 76" stroke="#c8c4d0" stroke-width="1"/>
+    <text x="1006" y="100" text-anchor="middle" font-size="14" fill="#6b6b76">le serveur répare</text>
+    <text x="1006" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#1f2328">lis les journaux</text>
+    <text x="1006" y="154" text-anchor="middle" font-size="14" fill="#1f2328">ton appel n'y est</text>
+    <text x="1006" y="174" text-anchor="middle" font-size="14" fill="#1f2328">pour rien</text>
+  </g>
+</svg>

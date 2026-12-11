@@ -17,20 +17,25 @@ développeur d'applications (CDA, RNCP37873).
 - **expliquer** ce qu'est une interface de programmation applicative (API) et reconnaître ses grandes familles ;
 - **modéliser** une base de données relationnelle avec SQLModel ;
 - **construire** une API REST avec FastAPI, du contrat OpenAPI aux codes de statut ;
-- **écrire** et exécuter des tests avec pytest et le client de test ;
 - **construire** une image simple et exécuter l'API avec sa base localement via Compose.
 
 ## Sommaire
 
 | # | Chapitre | # | Chapitre |
 | --- | --- | --- | --- |
-| 01 | [Ce qu'est une API](01-ce-qu-est-une-api.md) | 08 | [Modélisation relationnelle pour une API](08-modelisation-relationnelle.md) |
-| 02 | [HTTP et REST pour les API](02-http-et-rest.md) | 09 | [SQLModel : tables, relations et sessions](09-sqlmodel-tables-relations.md) |
-| 03 | [JSON et première API avec FastAPI](03-json-et-premiere-api-fastapi.md) | 10 | [CRUD persistant et requêtes](10-crud-persistant-requetes.md) |
-| 04 | [Routes, paramètres et documentation automatique](04-routes-parametres-et-documentation.md) | 11 | [Configuration et structure d'un projet d'API](11-configuration-structure-projet.md) |
-| 05 | [Pydantic : validation et sérialisation](05-pydantic-validation-serialisation.md) | 12 | [Tests de base avec pytest et TestClient](12-tests-de-base-pytest-testclient.md) |
-| 06 | [Construire un CRUD et choisir les codes HTTP](06-crud-et-codes-http.md) | 13 | [Rappel Docker et exécution locale](13-docker-et-execution-locale.md) |
-| 07 | [Erreurs, exceptions et validation métier](07-erreurs-validation-metier.md) | A | [Glossaire et ressources](A-Glossaire-et-ressources.md) |
+| 01 | [Ce qu'est une API](01-ce-qu-est-une-api.md) | 08 | [Erreurs, exceptions et validation métier](08-erreurs-validation-metier.md) |
+| 02 | [HTTP pour les API](02-http-pour-les-api.md) | 09 | [Modélisation relationnelle pour une API](09-modelisation-relationnelle.md) |
+| 03 | [Écrire une API REST](03-ecrire-une-api-rest.md) | 10 | [SQLModel : tables, relations et sessions](10-sqlmodel-tables-relations.md) |
+| 04 | [JSON et première API avec FastAPI](04-json-et-premiere-api-fastapi.md) | 11 | [CRUD persistant et requêtes](11-crud-persistant-requetes.md) |
+| 05 | [Documentation des routes](05-routes-parametres-et-documentation.md) | 12 | [Configuration et structure d'un projet d'API](12-configuration-structure-projet.md) |
+| 06 | [Pydantic : validation et sérialisation](06-pydantic-validation-serialisation.md) | 13 | [Rappel Docker et exécution locale](13-docker-et-execution-locale.md) |
+| 07 | [Construire un CRUD et choisir les codes HTTP](07-crud-et-codes-http.md) | A | [Glossaire et ressources](A-Glossaire-et-ressources.md) |
+
+### Travaux dirigés
+
+|  | Support |
+| --- | --- |
+| 📝 | [TD-01 - Concevoir une API](03-td-01-concevoir-une-api.md) : à faire après le chapitre 03 |
 
 ### Et après les chapitres
 

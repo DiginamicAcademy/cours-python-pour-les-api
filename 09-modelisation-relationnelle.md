@@ -1,4 +1,4 @@
-[← Chapitre précédent](07-erreurs-validation-metier.md) · [Sommaire](Readme.md) · [Chapitre suivant →](09-sqlmodel-tables-relations.md)
+[← Chapitre précédent](08-erreurs-validation-metier.md) · [Sommaire](Readme.md) · [Chapitre suivant →](10-sqlmodel-tables-relations.md)
 
 # 08 - Modélisation relationnelle pour une API
 
@@ -24,15 +24,15 @@ schéma en SQLModel ; ici, on reste sur le modèle lui-même.
 
 ## Sommaire
 
-- [I. Table, ligne, colonne et type](#08-i-table-ligne-colonne-et-type)
-- [II. Clé primaire et clé étrangère](#08-ii-clé-primaire-et-clé-étrangère)
-- [III. Un-à-plusieurs et plusieurs-à-plusieurs](#08-iii-un-à-plusieurs-et-plusieurs-à-plusieurs)
-- [IV. Table d'association](#08-iv-table-d-association)
-- [V. Contraintes et nullabilité](#08-v-contraintes-et-nullabilité)
-- [VI. Du schéma au contrat d'API](#08-vi-du-schéma-au-contrat-d-api)
-- [Exercices](#08-exercices)
+- [I. Table, ligne, colonne et type](#09-i-table-ligne-colonne-et-type)
+- [II. Clé primaire et clé étrangère](#09-ii-clé-primaire-et-clé-étrangère)
+- [III. Un-à-plusieurs et plusieurs-à-plusieurs](#09-iii-un-à-plusieurs-et-plusieurs-à-plusieurs)
+- [IV. Table d'association](#09-iv-table-d-association)
+- [V. Contraintes et nullabilité](#09-v-contraintes-et-nullabilité)
+- [VI. Du schéma au contrat d'API](#09-vi-du-schéma-au-contrat-d-api)
+- [Exercices](#09-exercices)
 
-<a id="08-i-table-ligne-colonne-et-type"></a>
+<a id="09-i-table-ligne-colonne-et-type"></a>
 
 ## I. Table, ligne, colonne et type
 
@@ -103,7 +103,7 @@ SELECT annee, typeof(annee) FROM mesuree;
 Le type reste utile : il documente l'intention, il guide l'outil qui vous écrit
 le code, et il décide de la façon dont SQLite compare et trie. Mais c'est votre
 code qui doit refuser `'douze'` à la frontière de l'API, là où Pydantic valide
-(chapitre 05).
+(chapitre 6).
 
 SQLite accepte une table **STRICT**, où le type est alors tenu. La même
 insertion est refusée :
@@ -142,9 +142,9 @@ la conception :
   la base (section V) ;
 - ce qui dépend d'une **décision du moment** : quinze jours de prêt, trois
   emprunts simultanés au maximum. Cela vit dans le code, avec un message lisible
-  pour l'appelant (chapitre 07).
+  pour l'appelant (chapitre 8).
 
-<a id="08-ii-clé-primaire-et-clé-étrangère"></a>
+<a id="09-ii-clé-primaire-et-clé-étrangère"></a>
 
 ## II. Clé primaire et clé étrangère
 
@@ -246,7 +246,7 @@ aux dépendances réelles, où l'enfant n'a aucun sens sans son parent. `SET NUL
 suppose une colonne nullable, donc une relation devenue facultative : à n'employer
 que si l'absence a un sens métier.
 
-<a id="08-iii-un-à-plusieurs-et-plusieurs-à-plusieurs"></a>
+<a id="09-iii-un-à-plusieurs-et-plusieurs-à-plusieurs"></a>
 
 ## III. Un-à-plusieurs et plusieurs-à-plusieurs
 
@@ -288,7 +288,7 @@ La question qui tranche entre les deux dernières lignes : **"peut-on avoir
 plusieurs parents à la fois ?"**. Si oui, une colonne ne suffira jamais, et il
 faut une table de plus.
 
-<a id="08-iv-table-d-association"></a>
+<a id="09-iv-table-d-association"></a>
 
 ## IV. Table d'association
 
@@ -362,7 +362,7 @@ route `/emprunts`. Le critère n'est pas "table" contre "pas table", mais
 "entité que l'appelant désigne" contre "détail d'une autre entité". La
 section VI en tire les conséquences.
 
-<a id="08-v-contraintes-et-nullabilité"></a>
+<a id="09-v-contraintes-et-nullabilité"></a>
 
 ## V. Contraintes et nullabilité
 
@@ -406,7 +406,7 @@ Chaque colonne reçoit une réponse à trois questions, au moment de la concepti
 
 Le cas à éviter est la colonne nullable qui ne signifie rien : celle qu'on laisse
 ouverte faute d'avoir tranché. Elle se propage dans le contrat d'API, où elle
-devient un champ optionnel que personne ne sait interpréter (chapitre 05).
+devient un champ optionnel que personne ne sait interpréter (chapitre 6).
 
 Une colonne nullable par choix se documente. Un commentaire dans le schéma, ou
 une ligne dans le modèle, qui dit "NULL = non rendu", vaut mieux qu'une
@@ -448,7 +448,7 @@ changer sur décision va dans le code, doublé d'un `CHECK` seulement quand la
 condition est stable. Une contrainte posée trop tôt coûte une migration, et une
 contrainte posée trop tard coûte des données incohérentes à nettoyer.
 
-<a id="08-vi-du-schéma-au-contrat-d-api"></a>
+<a id="09-vi-du-schéma-au-contrat-d-api"></a>
 
 ## VI. Du schéma au contrat d'API
 
@@ -506,8 +506,8 @@ une promesse floue.
 Les deux dernières lignes se paient. La base lève une erreur d'intégrité, et
 FastAPI ne la traduit pas en 409 ni en 404 : non traitée, elle remonte en 500,
 c'est-à-dire en "le serveur a échoué" alors que l'appelant a simplement fourni
-une valeur déjà prise. Le code de refus se choisit au chapitre 06 ; la trappe
-qui rattrape l'erreur d'intégrité et la rend en 409 s'écrit au chapitre 10,
+une valeur déjà prise. Le code de refus se choisit au chapitre 7 ; la trappe
+qui rattrape l'erreur d'intégrité et la rend en 409 s'écrit au chapitre 11,
 celui du CRUD persistant.
 
 ### C. Ce que le document ne reprend pas
@@ -517,7 +517,7 @@ l'identifiant technique d'une table d'association, une note interne, un champ de
 suivi. Le document se construit à partir de ce que l'appelant doit savoir, pas
 par recopie de la table.
 
-C'est le rôle du modèle de sortie du chapitre 05, et c'est une décision de
+C'est le rôle du modèle de sortie du chapitre 6, et c'est une décision de
 conception, pas un filtre appliqué après coup : un champ exposé par erreur se
 retire difficilement, un champ oublié s'ajoute sans douleur.
 
@@ -549,7 +549,7 @@ Une question mal posée produit une réponse fausse sans erreur. "Les livres
 disponibles" suppose de définir "disponible" : jamais emprunté, ou rendu à ce
 jour ? Le schéma ne tranche pas à votre place ; l'énoncé de la question, si.
 
-<a id="08-exercices"></a>
+<a id="09-exercices"></a>
 
 ## Exercices
 
@@ -765,4 +765,4 @@ requête.
 
 ---
 
-[← Chapitre précédent](07-erreurs-validation-metier.md) · [Sommaire](Readme.md) · [Chapitre suivant →](09-sqlmodel-tables-relations.md)
+[← Chapitre précédent](08-erreurs-validation-metier.md) · [Sommaire](Readme.md) · [Chapitre suivant →](10-sqlmodel-tables-relations.md)

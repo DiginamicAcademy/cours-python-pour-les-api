@@ -1,4 +1,4 @@
-[← Chapitre précédent](02-http-et-rest.md) · [Sommaire](Readme.md) · [Chapitre suivant →](04-routes-parametres-et-documentation.md)
+[← Chapitre précédent](03-ecrire-une-api-rest.md) · [Sommaire](Readme.md) · [Chapitre suivant →](05-routes-parametres-et-documentation.md)
 
 # 03 - JSON et première API avec FastAPI
 
@@ -18,14 +18,14 @@ Au chapitre précédent, l'échange HTTP était une grammaire à lire. Ici, vous
 
 ## Sommaire
 
-- [I. Types JSON et correspondance avec Python](#03-i-types-json-et-correspondance-avec-python)
-- [II. Créer une application FastAPI](#03-ii-créer-une-application-fastapi)
-- [III. Déclarer une route et un paramètre](#03-iii-déclarer-une-route-et-un-paramètre)
-- [IV. Lire la documentation automatique](#03-iv-lire-la-documentation-automatique)
-- [V. Lancer le serveur de développement](#03-v-lancer-le-serveur-de-développement)
-- [Exercices](#03-exercices)
+- [I. Types JSON et correspondance avec Python](#04-i-types-json-et-correspondance-avec-python)
+- [II. Créer une application FastAPI](#04-ii-créer-une-application-fastapi)
+- [III. Déclarer une route et un paramètre](#04-iii-déclarer-une-route-et-un-paramètre)
+- [IV. Lire la documentation automatique](#04-iv-lire-la-documentation-automatique)
+- [V. Lancer le serveur de développement](#04-v-lancer-le-serveur-de-développement)
+- [Exercices](#04-exercices)
 
-<a id="03-i-types-json-et-correspondance-avec-python"></a>
+<a id="04-i-types-json-et-correspondance-avec-python"></a>
 
 ## I. Types JSON et correspondance avec Python
 
@@ -106,9 +106,9 @@ print(json.dumps({"titre": "Café"}, ensure_ascii=False))  # {"titre": "Café"}
 - Les accents sont échappés par défaut (`ensure_ascii=True`). Le document reste juste, il devient seulement illisible pour une personne.
 - Certains types n'ont aucune représentation et lèvent une `TypeError` : un `set`, un objet `datetime`. À vous de les convertir avant l'appel.
 
-Retenez la formule : ce qui sort de Python et y revient n'est pas le même objet. C'est exactement la distinction entre ressource et représentation du chapitre 01, vue depuis le code.
+Retenez la formule : ce qui sort de Python et y revient n'est pas le même objet. C'est exactement la distinction entre ressource et représentation du chapitre 1, vue depuis le code.
 
-<a id="03-ii-créer-une-application-fastapi"></a>
+<a id="04-ii-créer-une-application-fastapi"></a>
 
 ## II. Créer une application FastAPI
 
@@ -136,7 +136,7 @@ Trois lignes, et une application existe : elle ne répond encore à rien, mais e
 
 Le nom du fichier compte aussi. Les outils de FastAPI cherchent par défaut un objet nommé `app` dans un fichier `main.py` ; c'est la convention que suivent tous les exemples ci-dessous.
 
-<a id="03-iii-déclarer-une-route-et-un-paramètre"></a>
+<a id="04-iii-déclarer-une-route-et-un-paramètre"></a>
 
 ## III. Déclarer une route et un paramètre
 
@@ -186,13 +186,13 @@ def lire_livre(id_livre: int) -> dict[str, int]:
 - Le nom du paramètre de la fonction reprend celui des accolades : c'est le seul lien entre l'adresse et le code, et les deux doivent s'écrire exactement pareil.
 - L'annotation `int` fait deux travaux. Elle convertit `"42"` en `42`, et elle refuse le reste : pour `/livres/sept`, FastAPI renvoie une réponse d'erreur de validation, de code 422, sans appeler la fonction.
 
-Cette route ne cherche encore rien dans `LIVRES` : elle rend ce qu'elle a reçu. C'est volontaire, et suffisant pour prouver que le paramètre arrive et qu'il est converti. La recherche dans la liste et la réponse 404 arrivent au chapitre 06 ; les paramètres de chemin sont repris en détail au début du chapitre suivant.
+Cette route ne cherche encore rien dans `LIVRES` : elle rend ce qu'elle a reçu. C'est volontaire, et suffisant pour prouver que le paramètre arrive et qu'il est converti. La recherche dans la liste et la réponse 404 arrivent au chapitre 7 ; les paramètres de chemin sont repris en détail au début du chapitre suivant.
 
 ### D. Ce que ces routes ne font pas encore
 
 Autant le dire maintenant, pour ne pas prendre l'application de ce chapitre pour une API finie. Aucun modèle de réponse n'est déclaré, donc le schéma décrit une intention plutôt qu'une forme vérifiée. Aucune règle métier n'est contrôlée, aucun code autre que 200 n'est produit, aucune donnée n'est conservée entre deux démarrages. Les chapitres 05 et 06 apportent les modèles, la validation et le CRUD (*Create, Read, Update, Delete*), c'est-à-dire la création, la lecture, la modification et la suppression.
 
-<a id="03-iv-lire-la-documentation-automatique"></a>
+<a id="04-iv-lire-la-documentation-automatique"></a>
 
 ## IV. Lire la documentation automatique
 
@@ -217,9 +217,9 @@ Le schéma est engendré par les déclarations. Il décrit donc ce que vous avez
 
 Il ne lit pas le corps de vos fonctions. Une route peut annoncer un paramètre entier et rendre un texte : sans modèle de réponse, rien ne l'arrête, et la documentation continuera d'afficher l'annonce. La page est un contrat, pas un constat d'exécution.
 
-La réserve du chapitre 01 s'applique ici mot pour mot : ce qui n'est pas vérifié est supposé, et une supposition ne se transmet pas à un utilisateur.
+La réserve du chapitre 1 s'applique ici mot pour mot : ce qui n'est pas vérifié est supposé, et une supposition ne se transmet pas à un utilisateur.
 
-<a id="03-v-lancer-le-serveur-de-développement"></a>
+<a id="04-v-lancer-le-serveur-de-développement"></a>
 
 ## V. Lancer le serveur de développement
 
@@ -278,7 +278,7 @@ Deux incidents fréquents, et leur cause.
 
 C'est un serveur de développement : une seule instance, un rechargement permanent, une écoute limitée à votre machine. Il sert à voir votre API répondre, rien de plus. Les pages de documentation qu'il expose sont d'ailleurs publiques pour quiconque atteint le port : un contrat lisible est un contrat lisible par tous, et c'est une raison de plus de le tenir à jour.
 
-<a id="03-exercices"></a>
+<a id="04-exercices"></a>
 
 ## Exercices
 
@@ -435,4 +435,4 @@ Le second cas mérite qu'on s'y arrête : le refus se produit avant votre code. 
 
 ---
 
-[← Chapitre précédent](02-http-et-rest.md) · [Sommaire](Readme.md) · [Chapitre suivant →](04-routes-parametres-et-documentation.md)
+[← Chapitre précédent](03-ecrire-une-api-rest.md) · [Sommaire](Readme.md) · [Chapitre suivant →](05-routes-parametres-et-documentation.md)

@@ -1,4 +1,4 @@
-[← Chapitre précédent](09-sqlmodel-tables-relations.md) · [Sommaire](Readme.md) · [Chapitre suivant →](11-configuration-structure-projet.md)
+[← Chapitre précédent](10-sqlmodel-tables-relations.md) · [Sommaire](Readme.md) · [Chapitre suivant →](12-configuration-structure-projet.md)
 
 # 10 - CRUD persistant et requêtes
 
@@ -37,15 +37,15 @@ même salle au même instant.
 
 ## Sommaire
 
-- [I. Remplacer le stockage mémoire](#10-i-remplacer-le-stockage-mémoire)
-- [II. Créer et lire](#10-ii-créer-et-lire)
-- [III. Modifier et supprimer](#10-iii-modifier-et-supprimer)
-- [IV. Filtres, tri et pagination simple](#10-iv-filtres-tri-et-pagination-simple)
-- [V. Gérer les doublons et les absences](#10-v-gérer-les-doublons-et-les-absences)
-- [VI. Requêtes paramétrées et limites de l'ORM](#10-vi-requêtes-paramétrées-et-limites-de-lorm)
-- [Exercices](#10-exercices)
+- [I. Remplacer le stockage mémoire](#11-i-remplacer-le-stockage-mémoire)
+- [II. Créer et lire](#11-ii-créer-et-lire)
+- [III. Modifier et supprimer](#11-iii-modifier-et-supprimer)
+- [IV. Filtres, tri et pagination simple](#11-iv-filtres-tri-et-pagination-simple)
+- [V. Gérer les doublons et les absences](#11-v-gérer-les-doublons-et-les-absences)
+- [VI. Requêtes paramétrées et limites de l'ORM](#11-vi-requêtes-paramétrées-et-limites-de-lorm)
+- [Exercices](#11-exercices)
 
-<a id="10-i-remplacer-le-stockage-mémoire"></a>
+<a id="11-i-remplacer-le-stockage-mémoire"></a>
 
 ## I. Remplacer le stockage mémoire
 
@@ -272,7 +272,7 @@ qui l'encadrent, l'unicité de l'instant et le refus d'annuler ce qui a commenc�
 s'appliquent alors au même endroit, au lieu d'être contournées par un `PATCH` qui
 déplacerait une réservation sans passer par elles.
 
-<a id="10-ii-créer-et-lire"></a>
+<a id="11-ii-créer-et-lire"></a>
 
 ## II. Créer et lire
 
@@ -438,7 +438,7 @@ prochaine = session.exec(statement).first()   # None si la salle n'a aucune rés
 Ici `.first()` est le bon choix : une salle sans réservation n'est pas une anomalie, et
 l'absence se traduit par `None`, que l'appelant décide de rendre ou non.
 
-<a id="10-iii-modifier-et-supprimer"></a>
+<a id="11-iii-modifier-et-supprimer"></a>
 
 ## III. Modifier et supprimer
 
@@ -599,7 +599,7 @@ Le reste du dépôt n'est pas à jeter : les schémas Pydantic qui séparent l'e
 sortie, la session injectée par `Depends`, les codes de statut explicites sur la création
 et la lecture sont de bonnes pratiques. Ce sont les requêtes et les commits qui datent.
 
-<a id="10-iv-filtres-tri-et-pagination-simple"></a>
+<a id="11-iv-filtres-tri-et-pagination-simple"></a>
 
 ## IV. Filtres, tri et pagination simple
 
@@ -737,7 +737,7 @@ chaque client à traiter un cas d'erreur qui n'en est pas un, et brouille la lec
 tableaux de bord. Mesuré sur une base neuve : `GET /salles` rend `200` et `[]`, et
 `GET /salles/1/reservations` rend `200` et `[]` dès que la salle 1 existe.
 
-<a id="10-v-gérer-les-doublons-et-les-absences"></a>
+<a id="11-v-gérer-les-doublons-et-les-absences"></a>
 
 ## V. Gérer les doublons et les absences
 
@@ -892,7 +892,7 @@ Les trois refus métier portent leur code et leur message, sans autre clé.
 Un exercice utile : pour chaque route du chapitre, se demander lequel des trois peut
 arriver. Une route qui ne peut produire aucun des trois n'a pas encore de contrat.
 
-<a id="10-vi-requêtes-paramétrées-et-limites-de-lorm"></a>
+<a id="11-vi-requêtes-paramétrées-et-limites-de-lorm"></a>
 
 ## VI. Requêtes paramétrées et limites de l'ORM
 
@@ -1020,13 +1020,13 @@ Le réflexe utile : lire la requête que l'ORM a réellement envoyée. `create_e
 echo=True)` l'affiche dans la console, et c'est souvent la première chose à faire quand
 une route est lente.
 
-<a id="10-exercices"></a>
+<a id="11-exercices"></a>
 
 ## Exercices
 
 ### Exercice 21 - Porter le CRUD de réservation sur SQLModel
 
-Voici le point de départ : les salles en mémoire, dans la forme du chapitre 06. Vous le
+Voici le point de départ : les salles en mémoire, dans la forme du chapitre 7. Vous le
 portez sur SQLModel, avec la table des salles, la table des réservations et sa clé
 étrangère.
 
@@ -1084,7 +1084,7 @@ commencée rend `409` avec le code `annulation_tardive`.
 <summary>Corrigé - Exercice 21</summary>
 
 Les deux premiers fichiers sont ceux du chapitre : `database.py` au point I.C et
-`erreurs.py` au chapitre 07, avec les trois sous-classes de `ErreurMetier` que l'énoncé
+`erreurs.py` au chapitre 8, avec les trois sous-classes de `ErreurMetier` que l'énoncé
 nomme. Le modèle et les schémas changent, puisque la réservation entre dans le domaine.
 
 ```python
@@ -1443,4 +1443,4 @@ l'état de la base fait partie de la réponse.
 
 ---
 
-[← Chapitre précédent](09-sqlmodel-tables-relations.md) · [Sommaire](Readme.md) · [Chapitre suivant →](11-configuration-structure-projet.md)
+[← Chapitre précédent](10-sqlmodel-tables-relations.md) · [Sommaire](Readme.md) · [Chapitre suivant →](12-configuration-structure-projet.md)

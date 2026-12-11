@@ -63,13 +63,13 @@ La formation se déroule sur 4 journées. Chaque journée va de 9h00 à 12h30 et
 | Horaire | Phase |
 | --- | --- |
 | 9h00-9h15 | Accueil, présentation des objectifs et positionnement |
-| 9h15-10h30 | Chapitre 01 - Ce qu'est une API |
+| 9h15-10h30 | Chapitre 1 - Ce qu'est une API |
 | 10h30-10h45 | Pause |
-| 10h45-12h30 | Chapitre 02 - HTTP et REST pour les API |
+| 10h45-12h30 | Chapitre 2 - HTTP et REST pour les API |
 | 12h30-13h30 | Pause déjeuner |
-| 13h30-14h45 | Chapitre 03 - JSON et première API avec FastAPI |
+| 13h30-14h45 | Chapitre 4 - JSON et première API avec FastAPI |
 | 14h45-15h00 | Pause |
-| 15h00-16h15 | Chapitre 04 - Routes, paramètres et documentation automatique |
+| 15h00-16h15 | Chapitre 5 - Routes, paramètres et documentation automatique |
 | 16h15-17h00 | Exercices des chapitres 01 à 04 et synthèse de la journée |
 
 ### Journée 2 - Validation, CRUD et refus
@@ -77,39 +77,39 @@ La formation se déroule sur 4 journées. Chaque journée va de 9h00 à 12h30 et
 | Horaire | Phase |
 | --- | --- |
 | 9h00-9h15 | Reprise, questions et rappel des objectifs |
-| 9h15-10h45 | Chapitre 05 - Pydantic : validation et sérialisation |
+| 9h15-10h45 | Chapitre 6 - Pydantic : validation et sérialisation |
 | 10h45-11h00 | Pause |
-| 11h00-12h30 | Chapitre 06 - Construire un CRUD et choisir les codes HTTP, première partie |
+| 11h00-12h30 | Chapitre 7 - Construire un CRUD et choisir les codes HTTP, première partie |
 | 12h30-13h30 | Pause déjeuner |
-| 13h30-14h30 | Chapitre 06, suite et exercices |
+| 13h30-14h30 | Chapitre 7, suite et exercices |
 | 14h30-14h45 | Pause |
-| 14h45-16h15 | Chapitre 07 - Erreurs, exceptions et validation métier |
-| 16h15-17h00 | Exercices du chapitre 07 et synthèse de la journée |
+| 14h45-16h15 | Chapitre 8 - Erreurs, exceptions et validation métier |
+| 16h15-17h00 | Exercices du chapitre 8 et synthèse de la journée |
 
 ### Journée 3 - Modèle relationnel et persistance
 
 | Horaire | Phase |
 | --- | --- |
 | 9h00-9h15 | Reprise, questions et rappel des objectifs |
-| 9h15-10h30 | Chapitre 08 - Modélisation relationnelle pour une API |
+| 9h15-10h30 | Chapitre 9 - Modélisation relationnelle pour une API |
 | 10h30-10h45 | Pause |
-| 10h45-12h30 | Chapitre 09 - SQLModel : tables, relations et sessions |
+| 10h45-12h30 | Chapitre 10 - SQLModel : tables, relations et sessions |
 | 12h30-13h30 | Pause déjeuner |
-| 13h30-15h00 | Chapitre 10 - CRUD persistant et requêtes, première partie |
+| 13h30-15h00 | Chapitre 11 - CRUD persistant et requêtes, première partie |
 | 15h00-15h15 | Pause |
-| 15h15-16h30 | Chapitre 10, suite et exercices |
+| 15h15-16h30 | Chapitre 11, suite et exercices |
 | 16h30-17h00 | Synthèse et préparation du TP-01 |
 
 ### Journée 4 - Structure, tests, exécution locale et TP
 
 | Horaire | Phase |
 | --- | --- |
-| 9h00-10h15 | Chapitre 11 - Configuration et structure d'un projet d'API |
+| 9h00-10h15 | Chapitre 12 - Configuration et structure d'un projet d'API |
 | 10h15-10h30 | Pause |
-| 10h30-11h45 | Chapitre 12 - Tests de base avec pytest et TestClient |
-| 11h45-12h30 | Chapitre 13 - Rappel Docker et exécution locale, première partie |
+| 10h30-11h45 | Chapitre 13 - Tests de base avec pytest et TestClient |
+| 11h45-12h30 | Chapitre 14 - Rappel Docker et exécution locale, première partie |
 | 12h30-13h30 | Pause déjeuner |
-| 13h30-14h30 | Chapitre 13, suite et exercices |
+| 13h30-14h30 | Chapitre 14, suite et exercices |
 | 14h30-14h45 | Pause |
 | 14h45-17h00 | TP-01 - API de réservation |
 
@@ -152,31 +152,31 @@ Les personnes en situation de handicap peuvent signaler leurs besoins à l'organ
 
 Les ressources ci-dessous sont les chapitres, le TP et l'annexe du cours. Chaque entrée indique ce qu'elle apporte et les objectifs pédagogiques qu'elle sert.
 
-**Chapitre 01 - Ce qu'est une API.** Le chapitre pose le vocabulaire du contrat d'interface, distingue un appel de fonction, une bibliothèque et une API web, puis décrit un échange client-serveur avec les notions de ressource et de représentation. Portée pédagogique : objectif 1, en donnant les mots et les distinctions nécessaires à la lecture de tout le parcours.
+**Chapitre 1 - Ce qu'est une API.** Le chapitre pose le vocabulaire du contrat d'interface, distingue un appel de fonction, une bibliothèque et une API web, puis décrit un échange client-serveur avec les notions de ressource et de représentation. Portée pédagogique : objectif 1, en donnant les mots et les distinctions nécessaires à la lecture de tout le parcours.
 
-**Chapitre 02 - HTTP et REST pour les API.** Il détaille la requête et la réponse HTTP, l'emplacement des informations dans l'adresse, les en-têtes et le corps, les méthodes et l'idempotence, les familles de codes de statut, les conventions REST et l'absence d'état côté serveur. Portée pédagogique : objectifs 1 et 3, en reliant le contrat d'API aux règles du protocole qui rendent une API REST prévisible.
+**Chapitre 2 - HTTP et REST pour les API.** Il détaille la requête et la réponse HTTP, l'emplacement des informations dans l'adresse, les en-têtes et le corps, les méthodes et l'idempotence, les familles de codes de statut, les conventions REST et l'absence d'état côté serveur. Portée pédagogique : objectifs 1 et 3, en reliant le contrat d'API aux règles du protocole qui rendent une API REST prévisible.
 
-**Chapitre 03 - JSON et première API avec FastAPI.** Il traduit les types JSON en structures Python, crée une application FastAPI minimale, déclare des routes de lecture et montre la documentation automatique et le serveur de développement. Portée pédagogique : objectif 3, en faisant passer de la lecture d'un échange à l'écriture d'un service qui répond.
+**Chapitre 4 - JSON et première API avec FastAPI.** Il traduit les types JSON en structures Python, crée une application FastAPI minimale, déclare des routes de lecture et montre la documentation automatique et le serveur de développement. Portée pédagogique : objectif 3, en faisant passer de la lecture d'un échange à l'écriture d'un service qui répond.
 
-**Chapitre 04 - Routes, paramètres et documentation automatique.** Il traite les paramètres de chemin, de requête et de corps, les contraintes de forme, la lecture d'un schéma OpenAPI et l'organisation des routes dans un routeur. Portée pédagogique : objectif 3, en apprenant à placer chaque information et à confronter l'implémentation au contrat publié.
+**Chapitre 5 - Routes, paramètres et documentation automatique.** Il traite les paramètres de chemin, de requête et de corps, les contraintes de forme, la lecture d'un schéma OpenAPI et l'organisation des routes dans un routeur. Portée pédagogique : objectif 3, en apprenant à placer chaque information et à confronter l'implémentation au contrat publié.
 
-**Chapitre 05 - Pydantic : validation et sérialisation.** Il construit des modèles Pydantic, contraint les champs, distingue les valeurs par défaut et l'optionalité, sépare les modèles d'entrée et de sortie et rend les erreurs de validation exploitables. Portée pédagogique : objectif 3, en installant la validation et la maîtrise de ce qui sort de l'API.
+**Chapitre 6 - Pydantic : validation et sérialisation.** Il construit des modèles Pydantic, contraint les champs, distingue les valeurs par défaut et l'optionalité, sépare les modèles d'entrée et de sortie et rend les erreurs de validation exploitables. Portée pédagogique : objectif 3, en installant la validation et la maîtrise de ce qui sort de l'API.
 
-**Chapitre 06 - Construire un CRUD et choisir les codes HTTP.** Il assemble les quatre opérations d'un CRUD, distingue une ressource de sa collection, choisit les codes 200, 201, 204, 400, 404, 409 et 422, et rejoue une séquence d'appels reproductible. Portée pédagogique : objectif 3, en reliant les routes, les méthodes et les réponses attendues.
+**Chapitre 7 - Construire un CRUD et choisir les codes HTTP.** Il assemble les quatre opérations d'un CRUD, distingue une ressource de sa collection, choisit les codes 200, 201, 204, 400, 404, 409 et 422, et rejoue une séquence d'appels reproductible. Portée pédagogique : objectif 3, en reliant les routes, les méthodes et les réponses attendues.
 
-**Chapitre 07 - Erreurs, exceptions et validation métier.** Il sépare l'erreur de validation de l'erreur métier, écrit des exceptions dédiées, enregistre des gestionnaires, stabilise le corps d'erreur et journalise les refus sans exposer les données du client. Portée pédagogique : objectif 3, en donnant à l'API des refus lisibles et cohérents.
+**Chapitre 8 - Erreurs, exceptions et validation métier.** Il sépare l'erreur de validation de l'erreur métier, écrit des exceptions dédiées, enregistre des gestionnaires, stabilise le corps d'erreur et journalise les refus sans exposer les données du client. Portée pédagogique : objectif 3, en donnant à l'API des refus lisibles et cohérents.
 
-**Chapitre 08 - Modélisation relationnelle pour une API.** Il décrit les tables, les colonnes et leurs types, place les clés primaires et étrangères, distingue les cardinalités, décide de la nullabilité et confronte le schéma aux questions que l'API devra servir. Portée pédagogique : objectif 2, en préparant un modèle de données avant toute écriture de code.
+**Chapitre 9 - Modélisation relationnelle pour une API.** Il décrit les tables, les colonnes et leurs types, place les clés primaires et étrangères, distingue les cardinalités, décide de la nullabilité et confronte le schéma aux questions que l'API devra servir. Portée pédagogique : objectif 2, en préparant un modèle de données avant toute écriture de code.
 
-**Chapitre 09 - SQLModel : tables, relations et sessions.** Il traduit le schéma en classes SQLModel, met en place un moteur et une session, crée les tables dans une base SQLite jetable, écrit les relations et décrit le cycle de vie d'une session. Portée pédagogique : objectif 2, en faisant le lien entre le modèle relationnel et le code Python.
+**Chapitre 10 - SQLModel : tables, relations et sessions.** Il traduit le schéma en classes SQLModel, met en place un moteur et une session, crée les tables dans une base SQLite jetable, écrit les relations et décrit le cycle de vie d'une session. Portée pédagogique : objectif 2, en faisant le lien entre le modèle relationnel et le code Python.
 
-**Chapitre 10 - CRUD persistant et requêtes.** Il remplace le stockage en mémoire par des requêtes SQLModel, injecte la session dans les routes, relie deux tables, filtre, trie et pagine les collections, et distingue absence, conflit et erreur de validation. Portée pédagogique : objectif 2, en transformant une démonstration en API qui conserve ses données.
+**Chapitre 11 - CRUD persistant et requêtes.** Il remplace le stockage en mémoire par des requêtes SQLModel, injecte la session dans les routes, relie deux tables, filtre, trie et pagine les collections, et distingue absence, conflit et erreur de validation. Portée pédagogique : objectif 2, en transformant une démonstration en API qui conserve ses données.
 
-**Chapitre 11 - Configuration et structure d'un projet d'API.** Il organise l'arborescence, découpe l'application en routeurs, lit la configuration dans l'environnement, documente un fichier `.env.example`, injecte la session avec `Depends` et évite les effets de bord à l'import. Portée pédagogique : objectifs 3 et 5, en rendant le projet lisible, configurable et prêt à être testé puis exécuté localement.
+**Chapitre 12 - Configuration et structure d'un projet d'API.** Il organise l'arborescence, découpe l'application en routeurs, lit la configuration dans l'environnement, documente un fichier `.env.example`, injecte la session avec `Depends` et évite les effets de bord à l'import. Portée pédagogique : objectifs 3 et 5, en rendant le projet lisible, configurable et prêt à être testé puis exécuté localement.
 
-**Chapitre 12 - Tests de base avec pytest et TestClient.** Il explique le test de fumée, la découverte des tests et les assertions pytest, appelle une route avec le client de test, vérifie un succès et un refus, et branche les tests sur une base isolée. Portée pédagogique : objectif 4, en installant un premier filet de sécurité automatique.
+**Chapitre 13 - Tests de base avec pytest et TestClient.** Il explique le test de fumée, la découverte des tests et les assertions pytest, appelle une route avec le client de test, vérifie un succès et un refus, et branche les tests sur une base isolée. Portée pédagogique : objectif 4, en installant un premier filet de sécurité automatique.
 
-**Chapitre 13 - Rappel Docker et exécution locale.** Il situe le fichier SQLite, distingue image, conteneur et volume, écrit un Dockerfile minimal, passe la configuration par variables d'environnement, publie un port, lit les journaux et arrête proprement les conteneurs, avec un fichier Compose. Portée pédagogique : objectif 5, en rendant l'environnement d'exécution reproductible sans introduire le déploiement sur serveur.
+**Chapitre 14 - Rappel Docker et exécution locale.** Il situe le fichier SQLite, distingue image, conteneur et volume, écrit un Dockerfile minimal, passe la configuration par variables d'environnement, publie un port, lit les journaux et arrête proprement les conteneurs, avec un fichier Compose. Portée pédagogique : objectif 5, en rendant l'environnement d'exécution reproductible sans introduire le déploiement sur serveur.
 
 **TP-01 - API de réservation.** Le TP demande de lire un contrat, d'implémenter deux ressources liées par une relation un-à-plusieurs, de valider les entrées, de distinguer les refus métier, d'exécuter l'API sur un fichier SQLite, d'écrire deux tests de fumée et de remettre un dépôt lançable. Portée pédagogique : objectifs 1 à 5, avec une mise en œuvre complète des objectifs 3, 4 et 5.
 

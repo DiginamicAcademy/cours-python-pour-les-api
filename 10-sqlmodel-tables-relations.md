@@ -1,4 +1,4 @@
-[← Chapitre précédent](08-modelisation-relationnelle.md) · [Sommaire](Readme.md) · [Chapitre suivant →](10-crud-persistant-requetes.md)
+[← Chapitre précédent](09-modelisation-relationnelle.md) · [Sommaire](Readme.md) · [Chapitre suivant →](11-crud-persistant-requetes.md)
 
 # 09 - SQLModel : tables, relations et sessions
 
@@ -16,19 +16,19 @@ Le chapitre précédent a écrit un schéma sur le papier : des tables, des colo
 
 > 📖 Vocabulaire et acronymes : [glossaire du cours](A-Glossaire-et-ressources.md).
 
-Les sorties citées dans ce chapitre viennent d'exécutions réelles, sur la pile fixée par le `requirements.txt` du chapitre 11 : SQLModel 0.0.50, SQLAlchemy 2.1, Pydantic 2. Les messages d'erreur appartiennent à ces bibliothèques : une version différente peut les formuler autrement.
+Les sorties citées dans ce chapitre viennent d'exécutions réelles, sur la pile fixée par le `requirements.txt` du chapitre 12 : SQLModel 0.0.50, SQLAlchemy 2.1, Pydantic 2. Les messages d'erreur appartiennent à ces bibliothèques : une version différente peut les formuler autrement.
 
 ## Sommaire
 
-- [I. Modèle de table et modèle de données](#09-i-modèle-de-table-et-modèle-de-données)
-- [II. Moteur et session](#09-ii-moteur-et-session)
-- [III. Créer les tables dans un environnement jetable](#09-iii-créer-les-tables-dans-un-environnement-jetable)
-- [IV. Relations et clés étrangères](#09-iv-relations-et-clés-étrangères)
-- [V. Cycle de vie d'une session](#09-v-cycle-de-vie-d-une-session)
-- [VI. SQLModel, SQLAlchemy et Pydantic](#09-vi-sqlmodel-sqlalchemy-et-pydantic)
-- [Exercices](#09-exercices)
+- [I. Modèle de table et modèle de données](#10-i-modèle-de-table-et-modèle-de-données)
+- [II. Moteur et session](#10-ii-moteur-et-session)
+- [III. Créer les tables dans un environnement jetable](#10-iii-créer-les-tables-dans-un-environnement-jetable)
+- [IV. Relations et clés étrangères](#10-iv-relations-et-clés-étrangères)
+- [V. Cycle de vie d'une session](#10-v-cycle-de-vie-d-une-session)
+- [VI. SQLModel, SQLAlchemy et Pydantic](#10-vi-sqlmodel-sqlalchemy-et-pydantic)
+- [Exercices](#10-exercices)
 
-<a id="09-i-modèle-de-table-et-modèle-de-données"></a>
+<a id="10-i-modèle-de-table-et-modèle-de-données"></a>
 
 ## I. Modèle de table et modèle de données
 
@@ -52,7 +52,7 @@ Trois choses se lisent dans ces six lignes.
 
 **Le nom de la table** est le nom de la classe passé en minuscules : `Livre` donne `livre`. Pour en choisir un autre, on l'écrit dans la classe : `__tablename__ = "livres"`. C'est ce nom-là que la base connaîtra, et celui qu'il faudra citer dans une clé étrangère.
 
-**Chaque attribut annoté est une colonne.** `titre: str` donne une colonne `titre` non nullable ; `annee: int | None = None` donne une colonne nullable, qui vaut NULL tant qu'on ne lui donne rien. La nullabilité se lit dans l'annotation, et nulle part ailleurs : c'est exactement la décision du chapitre 08, écrite ici en Python.
+**Chaque attribut annoté est une colonne.** `titre: str` donne une colonne `titre` non nullable ; `annee: int | None = None` donne une colonne nullable, qui vaut NULL tant qu'on ne lui donne rien. La nullabilité se lit dans l'annotation, et nulle part ailleurs : c'est exactement la décision du chapitre 9, écrite ici en Python.
 
 **`id: int | None` avec `primary_key=True`** est nullable dans le code et non nullable dans la base. La nuance est utile : la valeur est attribuée par la base au moment de l'insertion, donc avant, elle n'existe pas. Écrire `id: int` obligerait à fournir un identifiant à la construction, ce que personne ne peut faire.
 
@@ -98,9 +98,9 @@ class AuteurRead(AuteurBase):
     id: int
 ```
 
-Mesuré sur ce bloc : la table `auteur` porte `nom VARCHAR(80) NOT NULL`, `annee_naissance INTEGER NULL`, puis `id INTEGER NOT NULL`, dans cet ordre. `AuteurBase` n'a pas de `__table__` : c'est un modèle de données, pas une table. Le chapitre 10 reprend cette composition pour les schémas d'échange d'une API.
+Mesuré sur ce bloc : la table `auteur` porte `nom VARCHAR(80) NOT NULL`, `annee_naissance INTEGER NULL`, puis `id INTEGER NOT NULL`, dans cet ordre. `AuteurBase` n'a pas de `__table__` : c'est un modèle de données, pas une table. Le chapitre 11 reprend cette composition pour les schémas d'échange d'une API.
 
-<a id="09-ii-moteur-et-session"></a>
+<a id="10-ii-moteur-et-session"></a>
 
 ## II. Moteur et session
 
@@ -151,7 +151,7 @@ with Session(engine) as session:
 
 Le `with` ferme la session en sortie, y compris si une exception traverse le bloc. Cette fermeture n'est pas une formalité : c'est elle qui rend les objets inutilisables ensuite (section V.C).
 
-Une session n'est pas partagée. La documentation de SQLAlchemy lui consacre une question explicite : elle n'est pas conçue pour être utilisée par deux fils d'exécution à la fois. Un moteur, oui ; une session, non. Le chapitre 10 en tire la conséquence côté HTTP, avec une session par requête.
+Une session n'est pas partagée. La documentation de SQLAlchemy lui consacre une question explicite : elle n'est pas conçue pour être utilisée par deux fils d'exécution à la fois. Un moteur, oui ; une session, non. Le chapitre 11 en tire la conséquence côté HTTP, avec une session par requête.
 
 ### C. Interroger
 
@@ -178,9 +178,9 @@ Ce qu'ils rendent, mesuré :
 | `session.exec(...).first()` | `None` |
 | `session.exec(...).one()` | `NoResultFound` |
 
-`session.exec` rend un objet de résultat, pas une liste. C'est lui qui offre `all`, `first` et `one`, et c'est pour cela qu'on ne trouvera jamais `session.exec(...)[0]`. `session.query()`, héritée de SQLAlchemy, existe toujours mais SQLModel l'a marquée obsolète et émet un `DeprecationWarning` à l'usage ; `session.execute()` reste l'API courante de SQLAlchemy 2.0 et n'émet aucun avertissement. Le chapitre 10 revient sur le choix entre `first`, `one` et `one_or_none` selon le contrat de la route.
+`session.exec` rend un objet de résultat, pas une liste. C'est lui qui offre `all`, `first` et `one`, et c'est pour cela qu'on ne trouvera jamais `session.exec(...)[0]`. `session.query()`, héritée de SQLAlchemy, existe toujours mais SQLModel l'a marquée obsolète et émet un `DeprecationWarning` à l'usage ; `session.execute()` reste l'API courante de SQLAlchemy 2.0 et n'émet aucun avertissement. Le chapitre 11 revient sur le choix entre `first`, `one` et `one_or_none` selon le contrat de la route.
 
-<a id="09-iii-créer-les-tables-dans-un-environnement-jetable"></a>
+<a id="10-iii-créer-les-tables-dans-un-environnement-jetable"></a>
 
 ## III. Créer les tables dans un environnement jetable
 
@@ -228,7 +228,7 @@ engine = create_engine(f"sqlite:///{fichier}")
 
 Deux propriétés en découlent : on peut supprimer le fichier pour repartir d'un schéma neuf (`fichier.unlink()`), et il ne traîne pas dans le dépôt. La seconde compte : le `.gitignore` de ce dépôt n'ignore pas `*.db`, donc une base laissée à la racine peut être committée par mégarde. Un fichier temporaire supprimé en fin de script ferme la question.
 
-Le chapitre 08 a mesuré qu'une clé étrangère SQLite n'est pas appliquée sans réglage. Ce réglage se pose là où le programme branche sa session, c'est-à-dire sur le moteur :
+Le chapitre 9 a mesuré qu'une clé étrangère SQLite n'est pas appliquée sans réglage. Ce réglage se pose là où le programme branche sa session, c'est-à-dire sur le moteur :
 
 ```python
 from sqlalchemy import event
@@ -283,13 +283,13 @@ emprunt livre_id -> livre id RESTRICT
 
 `SQLModel.metadata.sorted_tables` est le même ordre que celui employé par `create_all`. Si une colonne manque ici, elle ne sera pas dans le fichier ; inutile de chercher plus loin.
 
-Une réserve sur les types : `VARCHAR(80)` est une déclaration, pas une garantie. Mesuré, SQLite accepte et conserve une chaîne de 200 caractères dans une colonne déclarée `VARCHAR(80)`. Le chapitre 08 a décrit ce comportement, l'affinité de type. La borne ne protège que si quelque chose la vérifie, et ce quelque chose n'est pas la base (section VI.D).
+Une réserve sur les types : `VARCHAR(80)` est une déclaration, pas une garantie. Mesuré, SQLite accepte et conserve une chaîne de 200 caractères dans une colonne déclarée `VARCHAR(80)`. Le chapitre 9 a décrit ce comportement, l'affinité de type. La borne ne protège que si quelque chose la vérifie, et ce quelque chose n'est pas la base (section VI.D).
 
-<a id="09-iv-relations-et-clés-étrangères"></a>
+<a id="10-iv-relations-et-clés-étrangères"></a>
 
 ## IV. Relations et clés étrangères
 
-Le chapitre 08 a décidé **où** placer les clés. SQLModel écrit cette décision, puis offre en plus une navigation en Python.
+Le chapitre 9 a décidé **où** placer les clés. SQLModel écrit cette décision, puis offre en plus une navigation en Python.
 
 ### A. La clé étrangère est une colonne
 
@@ -304,7 +304,7 @@ class Livre(SQLModel, table=True):
 Quatre lectures.
 
 - **`foreign_key="auteur.id"`** nomme une table et une colonne, séparées par un point. Le nom de table est celui de la base : `__tablename__` s'il a été fixé, le nom de classe en minuscules sinon.
-- **L'annotation décide de la nullabilité.** `auteur_id: int` donne `NOT NULL` ; `int | None` donnerait une colonne nullable. C'est la décision du chapitre 08, transférée telle quelle.
+- **L'annotation décide de la nullabilité.** `auteur_id: int` donne `NOT NULL` ; `int | None` donnerait une colonne nullable. C'est la décision du chapitre 9, transférée telle quelle.
 - **`ondelete` s'écrit dans le même `Field`** et part dans le DDL. Mesuré : la contrainte du modèle rend `ondelete='RESTRICT'`, et la base refuse la suppression quand le contrôle des clés étrangères est actif.
 - **`ondelete="SET NULL"` sur une colonne non nullable est refusé à la définition de la classe**, avec `RuntimeError: ondelete="SET NULL" requires nullable=True`. Le refus arrive avant la base, ce qui est préférable : la déclaration était contradictoire.
 
@@ -330,7 +330,7 @@ class Livre(SQLModel, table=True):
 
 L'annotation qui cite une classe écrite plus bas se met entre guillemets : `list["Livre"]`, puisque `Livre` n'existe pas encore quand `Auteur` est défini. Quand la classe existe déjà, comme `Auteur` pour `Livre`, l'annotation s'écrit normalement. Un piège mesuré : `auteur: "Auteur | None"` échoue au premier objet construit, sur `InvalidRequestError: ... expression 'Auteur | None' failed to locate a name`. Les guillemets doivent entourer le nom de classe seul, `Optional["Auteur"]`, ou disparaître quand la classe est déjà connue. Mettre l'union entière entre guillemets ne veut rien dire pour SQLAlchemy, qui cherche une classe de ce nom.
 
-`passive_deletes="all"` accompagne ici la relation : il indique à l'ORM de ne pas s'occuper des enfants au moment d'une suppression, et de laisser la base trancher. Ce que ce levier décide exactement, et comment il se combine avec `ondelete`, est l'objet du chapitre 10.
+`passive_deletes="all"` accompagne ici la relation : il indique à l'ORM de ne pas s'occuper des enfants au moment d'une suppression, et de laisser la base trancher. Ce que ce levier décide exactement, et comment il se combine avec `ondelete`, est l'objet du chapitre 11.
 
 Dans une session, la navigation est immédiate :
 
@@ -342,7 +342,7 @@ with Session(engine) as session:
 
 ### C. Plusieurs-à-plusieurs : `link_model`
 
-Une relation plusieurs-à-plusieurs n'a pas de colonne pour la porter : le chapitre 08 l'a réglée avec une table d'association. SQLModel la déclare en trois morceaux, la table de liaison d'abord :
+Une relation plusieurs-à-plusieurs n'a pas de colonne pour la porter : le chapitre 9 l'a réglée avec une table d'association. SQLModel la déclare en trois morceaux, la table de liaison d'abord :
 
 ```python
 class LivreEtiquette(SQLModel, table=True):
@@ -372,11 +372,11 @@ class Etiquette(SQLModel, table=True):
 
 Trois points.
 
-**La table de liaison n'a pas d'identifiant propre.** Sa clé primaire est le couple des deux clés étrangères, exactement comme au chapitre 08. Une même paire ne peut donc pas exister deux fois : mesuré, insérer deux fois le couple lève `UNIQUE constraint failed: livreetiquette.livre_id, livreetiquette.etiquette_id`. Le nom `livreetiquette` est le nom de classe passé en minuscules, faute de `__tablename__`.
+**La table de liaison n'a pas d'identifiant propre.** Sa clé primaire est le couple des deux clés étrangères, exactement comme au chapitre 9. Une même paire ne peut donc pas exister deux fois : mesuré, insérer deux fois le couple lève `UNIQUE constraint failed: livreetiquette.livre_id, livreetiquette.etiquette_id`. Le nom `livreetiquette` est le nom de classe passé en minuscules, faute de `__tablename__`.
 
 **Les deux côtés citent `link_model`**, et les deux déclarent `back_populates`. Une seule des deux déclarations ne suffit pas à rendre la navigation symétrique.
 
-**La table de liaison peut porter des données propres.** Rien n'oblige à s'en tenir aux deux clés : un emprunt de médiathèque est une liaison entre un livre et un adhérent qui retient en plus une date de retour. Elle devient alors une entité à part entière, ce que le chapitre 08 avait déjà nommé. En SQLModel, elle reste utilisable comme `link_model` tant qu'elle porte les deux clés.
+**La table de liaison peut porter des données propres.** Rien n'oblige à s'en tenir aux deux clés : un emprunt de médiathèque est une liaison entre un livre et un adhérent qui retient en plus une date de retour. Elle devient alors une entité à part entière, ce que le chapitre 9 avait déjà nommé. En SQLModel, elle reste utilisable comme `link_model` tant qu'elle porte les deux clés.
 
 Retirer une étiquette d'un livre ne supprime ni le livre ni l'étiquette, seulement la ligne de liaison :
 
@@ -403,7 +403,7 @@ IntegrityError: FOREIGN KEY constraint failed
 
 La `Relationship` propage la clé du parent dans l'enfant et sert à naviguer dans le graphe d'objets. L'ordre des `INSERT`, lui, vient de la dépendance que la clé étrangère déclare entre les tables. Écrire l'enfant et le parent dans une même session, sans `flush` entre les deux, suffit à l'ordre.
 
-<a id="09-v-cycle-de-vie-d-une-session"></a>
+<a id="10-v-cycle-de-vie-d-une-session"></a>
 
 ## V. Cycle de vie d'une session
 
@@ -480,7 +480,7 @@ C'est l'erreur la plus fréquente au début : un objet rendu par une route aprè
 2. **passer `expire_on_commit=False`** à l'ouverture, `Session(engine, expire_on_commit=False)`, qui garde les valeurs déjà chargées. Mesuré : l'attribut reste lisible après fermeture, alors qu'une relation, elle, lève toujours. C'est un confort, pas une correction, puisque les valeurs peuvent être périmées ;
 3. **rouvrir une session** pour relire, ce qui coûte une requête de plus.
 
-Le chapitre 10 montre le cas des relations, dont le chargement est différé par défaut, et pourquoi il rend le problème plus visible encore.
+Le chapitre 11 montre le cas des relations, dont le chargement est différé par défaut, et pourquoi il rend le problème plus visible encore.
 
 ### D. Une session par travail
 
@@ -490,9 +490,9 @@ Trois règles, qui découlent de ce qui précède.
 - **Jamais une session partagée entre deux fils d'exécution.** La documentation de SQLAlchemy le dit explicitement. Le moteur, lui, se partage sans réserve.
 - **Une session par unité de travail**, bornée par un `with`, fermée à la sortie.
 
-Côté HTTP, l'unité de travail est la requête : le chapitre 10 écrit cette dépendance, et le chapitre 11 la range dans la structure du projet.
+Côté HTTP, l'unité de travail est la requête : le chapitre 11 écrit cette dépendance, et le chapitre 12 la range dans la structure du projet.
 
-<a id="09-vi-sqlmodel-sqlalchemy-et-pydantic"></a>
+<a id="10-vi-sqlmodel-sqlalchemy-et-pydantic"></a>
 
 ## VI. SQLModel, SQLAlchemy et Pydantic
 
@@ -554,7 +554,7 @@ La conséquence pratique, en une phrase : **une borne déclarée sur un modèle 
 
 Les bornes se posent donc sur les modèles de données, à l'entrée de l'API. Le modèle de table peut les répéter, à titre de documentation ; il ne faut pas en attendre une garantie.
 
-<a id="09-exercices"></a>
+<a id="10-exercices"></a>
 
 ## Exercices
 
@@ -693,7 +693,7 @@ Une précision sur l'ordre des colonnes : il est celui de la déclaration. Si vo
 
 L'ordre suit les dépendances : `auteur` avant `livre`, `livre` avant `emprunt`. Une table ne se crée pas avant celle qu'elle cite, et `create_all` s'en charge sans qu'on ait à trier les appels soi-même.
 
-**Les dates.** `date_emprunt: date` déclare une colonne `DATE`. SQLite n'a pas de type date à lui : il range un texte au format `AAAA-MM-JJ`. Mesuré, `typeof(date_emprunt)` rend `text`, et l'ordre alphabétique reste l'ordre chronologique. C'est le même rangement que le chapitre 08 décrivait en `TEXT`, déclaré autrement ; à la relecture, l'attribut redevient un `datetime.date`.
+**Les dates.** `date_emprunt: date` déclare une colonne `DATE`. SQLite n'a pas de type date à lui : il range un texte au format `AAAA-MM-JJ`. Mesuré, `typeof(date_emprunt)` rend `text`, et l'ordre alphabétique reste l'ordre chronologique. C'est le même rangement que le chapitre 9 décrivait en `TEXT`, déclaré autrement ; à la relecture, l'attribut redevient un `datetime.date`.
 
 **Questions 5 et 6, les données et les deux refus.** Le script importe `Session` et `select` de `sqlmodel`, et `IntegrityError` de `sqlalchemy.exc`.
 
@@ -756,7 +756,7 @@ with Session(engine) as session:
 {'nom': 'Calvino', 'prenom': 'Italo', 'annee_naissance': 1923, 'id': 1}
 ```
 
-**Ce que l'exercice enseigne.** Le schéma du chapitre 08 se traduit ligne pour ligne, sans décision nouvelle. Les deux seules décisions qui restent sont celles que SQLModel ajoute : où placer la relation, et où placer la validation. La première ne change pas le schéma, la seconde non plus ; les deux changent le code qui s'en sert.
+**Ce que l'exercice enseigne.** Le schéma du chapitre 9 se traduit ligne pour ligne, sans décision nouvelle. Les deux seules décisions qui restent sont celles que SQLModel ajoute : où placer la relation, et où placer la validation. La première ne change pas le schéma, la seconde non plus ; les deux changent le code qui s'en sert.
 
 </details>
 
@@ -901,7 +901,7 @@ Le `commit` a expiré les attributs ; la session est fermée, donc le `SELECT` d
 UNIQUE constraint failed: livreetiquette.livre_id, livreetiquette.etiquette_id
 ```
 
-Le refus vient de la clé primaire composée, pas d'une vérification dans le code. C'est la même garantie que celle décrite au chapitre 08, et elle vaut même si deux processus écrivent en même temps, ce qu'un `if` en Python ne saurait pas faire.
+Le refus vient de la clé primaire composée, pas d'une vérification dans le code. C'est la même garantie que celle décrite au chapitre 9, et elle vaut même si deux processus écrivent en même temps, ce qu'un `if` en Python ne saurait pas faire.
 
 **Ce que l'exercice enseigne.** Une session n'est pas un cache ni un miroir de la base. C'est un carnet de travail : ce que l'objet porte en mémoire, ce que la base contient, et ce que la transaction a validé sont trois états distincts, et les confondre produit des identifiants fantômes et des objets détachés. Les quatre affirmations de la question 4 sont toutes fausses pour la même raison, lue sous quatre angles.
 
@@ -913,4 +913,4 @@ Le projet du parcours, lui, est une API de réservation de salles : une salle, u
 
 ---
 
-[← Chapitre précédent](08-modelisation-relationnelle.md) · [Sommaire](Readme.md) · [Chapitre suivant →](10-crud-persistant-requetes.md)
+[← Chapitre précédent](09-modelisation-relationnelle.md) · [Sommaire](Readme.md) · [Chapitre suivant →](11-crud-persistant-requetes.md)

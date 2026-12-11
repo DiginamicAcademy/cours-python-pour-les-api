@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 160" role="img" aria-label="Diagramme entite-association entre SALLE et RESERVATION, cles seules, et les adresses REST qui se lisent sur chaque entite et sur leur lien">
+  <g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+
+    <rect x="60" y="0" width="330" height="96" rx="10" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="2.5"/>
+    <rect x="60" y="0" width="330" height="36" rx="10" fill="#e6e2f5" stroke="#7c5ce6" stroke-width="2.5"/>
+    <text x="225" y="25" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2328">SALLE</text>
+    <text x="82" y="62" font-size="15" fill="#1f2328">id</text>
+    <text x="118" y="62" font-size="13" fill="#5a5a66">clef primaire</text>
+
+    <rect x="730" y="0" width="330" height="96" rx="10" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="2.5"/>
+    <rect x="730" y="0" width="330" height="36" rx="10" fill="#e6e2f5" stroke="#7c5ce6" stroke-width="2.5"/>
+    <text x="895" y="25" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2328">RESERVATION</text>
+    <text x="752" y="62" font-size="15" fill="#1f2328">id</text>
+    <text x="788" y="62" font-size="13" fill="#5a5a66">clef primaire</text>
+    <text x="752" y="86" font-size="15" fill="#1f2328">salle_id</text>
+    <text x="828" y="86" font-size="13" fill="#5a5a66">clef etrangere</text>
+
+    <path d="M390 48 L730 48" stroke="#8d86b8" stroke-width="2.5"/>
+    <rect x="404" y="30" width="96" height="34" rx="8" fill="#f2f2f7" stroke="#5f6aa0" stroke-width="2"/>
+    <text x="452" y="54" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2328">1</text>
+    <rect x="620" y="30" width="96" height="34" rx="8" fill="#f2f2f7" stroke="#5f6aa0" stroke-width="2"/>
+    <text x="668" y="54" text-anchor="middle" font-size="18" font-weight="700" fill="#1f2328">N</text>
+
+    <rect x="60" y="106" width="330" height="54" rx="8" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="1.5"/>
+    <text x="225" y="128" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2328">/salles</text>
+    <text x="225" y="148" text-anchor="middle" font-size="13" fill="#5a5a66">la collection des salles</text>
+
+    <rect x="730" y="106" width="330" height="54" rx="8" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="1.5"/>
+    <text x="895" y="128" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2328">/reservations</text>
+    <text x="895" y="148" text-anchor="middle" font-size="13" fill="#5a5a66">la collection des reservations</text>
+
+    <rect x="410" y="106" width="300" height="54" rx="8" fill="#f2f2f7" stroke="#1e7a46" stroke-width="2"/>
+    <text x="560" y="128" text-anchor="middle" font-size="16" font-weight="700" fill="#1e7a46">/salles/{id}/reservations</text>
+    <text x="560" y="148" text-anchor="middle" font-size="13" fill="#5a5a66">la relation, lue comme une collection</text>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-[← Chapitre précédent](12-tests-de-base-pytest-testclient.md) · [Sommaire](Readme.md) · [Chapitre suivant →](14-TP-01-api-crud.md)
+[← Chapitre précédent](12-configuration-structure-projet.md) · [Sommaire](Readme.md) · [Chapitre suivant →](14-TP-01-api-crud.md)
 
 # 13 - Rappel Docker et exécution locale
 
@@ -38,7 +38,7 @@ SQLite n'est pas un serveur de bases de données : c'est une bibliothèque, livr
 
 ### A. Lire l'adresse de la base dans l'environnement
 
-L'adresse est une variable d'environnement, avec une valeur par défaut pour le poste de développement. Le chapitre 11 a posé le principe ; voici sa forme minimale pour SQLite.
+L'adresse est une variable d'environnement, avec une valeur par défaut pour le poste de développement. Le chapitre 12 a posé le principe ; voici sa forme minimale pour SQLite.
 
 ```python
 import os
@@ -83,7 +83,6 @@ data/*.db
 .env
 .venv/
 __pycache__/
-.pytest_cache/
 ```
 
 Le fichier `.env.example`, lui, est versionné : il documente les variables attendues, sans leur valeur.
@@ -151,11 +150,10 @@ WORKDIR /app
 
 RUN mkdir -p /app/data
 
-COPY requirements.txt requirements-dev.txt ./
-RUN pip install --no-cache-dir -r requirements-dev.txt -r requirements.txt
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
-COPY tests ./tests
 
 EXPOSE 8000
 
@@ -172,15 +170,15 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 | `EXPOSE` | déclaration du port que l'application écoute, à titre documentaire |
 | `CMD` | la commande lancée au démarrage du conteneur |
 
-L'image installe `requirements-dev.txt`, donc les outils de développement en plus des dépendances de l'application : c'est une image de travail, faite pour construire, lancer et tester. C'est ce qui permet à l'atelier d'y exécuter les tests, et le chapitre 12 le dit dans ces termes. Une image de production, qui n'embarquerait ni pytest ni httpx, n'est pas l'objet de ce chapitre.
+L'image n'installe que les dépendances de l'application : c'est une image de travail, faite pour lancer l'API et la faire répondre, pas pour exécuter une suite de tests. Une image de production n'embarquerait pas davantage d'outils de développement ; ce chapitre ne traite ni l'une ni l'autre, il traite le fait de faire tourner l'API dans un conteneur.
 
-La ligne `RUN mkdir -p /app/data` applique la section I : SQLite ne crée pas les dossiers, et celui de la base n'est pas dans l'image puisque `.dockerignore` exclut `data`. Sans elle, le premier accès à la base échoue sur `unable to open database file`, le message vu plus haut. Les tables, elles, ne se créent pas au démarrage : depuis le chapitre 11, `create_all` vit dans `app/db/init.py` et s'appelle par `python -m app.db.init`, en local comme dans le conteneur. L'atelier de la fin du chapitre le lance avant le premier appel.
+La ligne `RUN mkdir -p /app/data` applique la section I : SQLite ne crée pas les dossiers, et celui de la base n'est pas dans l'image puisque `.dockerignore` exclut `data`. Sans elle, le premier accès à la base échoue sur `unable to open database file`, le message vu plus haut. Les tables, elles, ne se créent pas au démarrage : depuis le chapitre 12, `create_all` vit dans `app/db/init.py` et s'appelle par `python -m app.db.init`, en local comme dans le conteneur. L'atelier de la fin du chapitre le lance avant le premier appel.
 
-Les chemins `app` et `tests` sont ceux du projet de ce module ; si votre arborescence diffère, ce sont les deux lignes `COPY` qu'il faut adapter, pas le reste.
+Le chemin `app` est celui du projet de ce module ; si votre arborescence diffère, c'est la ligne `COPY` qui l'installe qu'il faut adapter, pas le reste.
 
 ### A. L'ordre des instructions n'est pas cosmétique
 
-Les deux fichiers de dépendances sont copiés, puis installés, **avant** la copie du code. Ce n'est pas une manie : tant qu'ils ne changent pas, Docker réutilise la couche d'installation. Copier tout le projet d'abord ferait réinstaller toutes les dépendances à chaque correction d'une virgule dans le code.
+Le fichier de dépendances est copié, puis installé, **avant** la copie du code. Ce n'est pas une manie : tant qu'il ne change pas, Docker réutilise la couche d'installation. Copier tout le projet d'abord ferait réinstaller toutes les dépendances à chaque correction d'une virgule dans le code.
 
 Les deux variables `ENV` ont chacune une raison précise. `PYTHONDONTWRITEBYTECODE` évite de semer des fichiers `.pyc` dans une image qui n'en a pas besoin. `PYTHONUNBUFFERED` empêche Python de retenir sa sortie standard quand elle n'est pas un terminal : sans elle, les messages de l'application arrivent en retard, ou pas du tout avant l'arrêt. La section V en dépend directement.
 
@@ -203,12 +201,11 @@ Le contexte de construction est envoyé au démon Docker, puis filtré par `.doc
 .venv
 __pycache__
 *.pyc
-.pytest_cache
 .env
 data
 ```
 
-`tests` n'y figure pas : l'atelier exécute les tests dans le conteneur, ils doivent donc être dans l'image.
+Ni `tests` ni les fichiers de développement n'ont à entrer dans l'image : elle sert à faire tourner l'API, et rien d'autre n'y est copié.
 
 ### E. Construire et lancer
 
@@ -219,7 +216,7 @@ docker run --rm -p 8000:8000 reservation-api:0.1
 
 Le point final de `docker build` est le contexte : le dossier envoyé au démon, `.dockerignore` appliqué. `-t` donne un nom et une étiquette à l'image. `-p 8000:8000` publie le port, sous la forme `hôte:conteneur`. `--rm` supprime le conteneur à son arrêt, ce qui évite d'accumuler des conteneurs morts pendant les essais.
 
-> 💡 Si Docker n'est pas disponible sur votre poste : `docker version` échoue, ou `docker run --rm hello-world` ne rend rien. Le chapitre reste faisable. L'API s'exécute alors dans un environnement virtuel classique, avec `uvicorn app.main:app --reload --port 8000` et les tests par `python -m pytest`, et les livrables attendus sont les mêmes, sans l'image. Les sections I, IV et V gardent tout leur sens : le fichier SQLite est toujours un fichier, la configuration passe toujours par l'environnement, les journaux sont ceux du terminal.
+> 💡 Si Docker n'est pas disponible sur votre poste : `docker version` échoue, ou `docker run --rm hello-world` ne rend rien. Le chapitre reste faisable. L'API s'exécute alors dans un environnement virtuel classique, avec `uvicorn app.main:app --reload --port 8000`, et les livrables attendus sont les mêmes, sans l'image. Les sections I, IV et V gardent tout leur sens : le fichier SQLite est toujours un fichier, la configuration passe toujours par l'environnement, les journaux sont ceux du terminal.
 
 <a id="13-iv-variables-denvironnement-et-reseau-local"></a>
 
@@ -307,16 +304,16 @@ docker compose down -v
 ### C. Lancer une commande ponctuelle
 
 ```bash
-docker compose run --rm api python -m pytest
+docker compose run --rm api python -m app.db.init
 ```
 
-`run` démarre un conteneur neuf à partir du même service, y exécute une commande, puis le supprime grâce à `--rm`. C'est la façon de lancer les tests dans l'environnement de l'image plutôt que dans celui du poste : mêmes dépendances, même système, même résultat, puisque l'image installe `requirements-dev.txt` (section III).
+`run` démarre un conteneur neuf à partir du même service, y exécute une commande, puis le supprime grâce à `--rm`. C'est la façon de lancer une commande dans l'environnement de l'image plutôt que dans celui du poste : mêmes dépendances, même système, même résultat.
 
 <a id="13-vi-ce-qui-reste-hors-perimetre"></a>
 
 ## VI. Ce qui reste hors périmètre
 
-L'image construite ici est une image de développement, qui installe `requirements-dev.txt`, et plusieurs sujets qui comptent en production en sont absents par décision, pas par oubli.
+L'image construite ici est une image de développement, qui n'installe que les dépendances de l'application, et plusieurs sujets qui comptent en production en sont absents par décision, pas par oubli.
 
 - **Le build multi-stage** : construire les dépendances dans une étape, puis ne copier que le nécessaire dans une image finale plus petite.
 - **L'image de production** : plusieurs processus de serveur, un utilisateur non privilégié, une commande sans rechargement automatique.
@@ -333,8 +330,8 @@ Ces sujets arrivent dans le module de qualité et d'intégration continue pour l
 
 ## Exercices
 
-### Exercice 27 - Faire tourner l'API sur un fichier SQLite
-Vous partez de l'API du chapitre 12, dont la racine contient `app/`, `tests/` et `requirements.txt`. Vous travaillez sans Docker, sur le poste.
+### Exercice 25 - Faire tourner l'API sur un fichier SQLite
+Vous partez de l'API du chapitre 12, dont la racine contient `app/`, `data/` et `requirements.txt`. Vous travaillez sans Docker, sur le poste.
 
 1. Créez le dossier `data/` à la racine du projet, puis ajoutez au `.gitignore` le fichier de base `data/*.db`, le fichier `.env` et le dossier `.venv/`.
 2. Initialisez les tables avec `python -m app.db.init`, lancez l'API avec `uvicorn app.main:app --port 8000`, créez une ressource depuis `/docs`, puis arrêtez le serveur avec `Ctrl+C`.
@@ -351,10 +348,10 @@ Cochez ce que vous avez fait avant de regarder le corrigé :
 - [ ] le message d'erreur du dossier absent a été lu et sa cause comprise
 
 <details>
-<summary>Corrigé - Exercice 27</summary>
+<summary>Corrigé - Exercice 25</summary>
 
 1. Le dossier `data/` est créé à la main, une fois. SQLite ne crée pas l'arborescence : il ouvre un fichier.
-2. `python -m app.db.init` crée les tables : sans lui, la route de création rend `500` sur `no such table: reservation`, puisque rien ne crée le schéma au démarrage (chapitre 11). Le lancement se fait ensuite depuis la racine du projet, ce qui rend `./data/app.db` valide, et une requête de création depuis `/docs` écrit une ligne, donc une page dans le fichier.
+2. `python -m app.db.init` crée les tables : sans lui, la route de création rend `500` sur `no such table: reservation`, puisque rien ne crée le schéma au démarrage (chapitre 12). Le lancement se fait ensuite depuis la racine du projet, ce qui rend `./data/app.db` valide, et une requête de création depuis `/docs` écrit une ligne, donc une page dans le fichier.
 3. Le fichier existe et pèse quelques kilooctets. Sa taille n'est pas un indicateur fiable de son contenu : SQLite écrit par pages, et un fichier de quelques kilooctets peut ne contenir qu'une ligne.
 4. Le message est celui de la section I :
 
@@ -368,8 +365,8 @@ Le fichier n'est pas en cause, c'est son dossier. L'erreur remonte au premier ac
 
 </details>
 
-### Exercice 28 - Construire l'image et exécuter l'API en conteneur
-Atelier. Vous produisez l'image de l'API de l'exercice 27 et vous l'exécutez dans un conteneur, avec la base sur un montage.
+### Exercice 26 - Construire l'image et exécuter l'API en conteneur
+Atelier. Vous produisez l'image de l'API de l'exercice 25 et vous l'exécutez dans un conteneur, avec la base sur un montage.
 
 Livrables attendus, à la racine du projet :
 
@@ -385,7 +382,7 @@ Contraintes, à respecter telles quelles.
 - service nommé `api`, port publié `8000` sur `8000` ;
 - base SQLite écrite dans `/app/data/app.db` dans le conteneur, montée depuis le dossier `data/` du projet ;
 - configuration par la variable `DATABASE_URL` dans le fichier Compose, jamais dans le Dockerfile ;
-- l'image contient `app/` et `tests/`.
+- l'image contient `app/`, et rien qui n'y serve ;
 
 Déroulé.
 
@@ -393,7 +390,7 @@ Déroulé.
 2. Lancez le conteneur seul, vérifiez que `/docs` répond, arrêtez-le. Constatez ce que devient la base.
 3. Passez au fichier Compose. Initialisez les tables une fois avec `docker compose run --rm api python -m app.db.init`, puis lancez le service, créez une ressource, et vérifiez que la base survit à un `down` suivi d'un `up`.
 4. Lisez les journaux du service et repérez la ligne de démarrage d'uvicorn : l'adresse d'écoute doit être `0.0.0.0`.
-5. Exécutez les deux tests de fumée du chapitre 12 dans le conteneur.
+5. Depuis le poste, appelez une route du conteneur avec `curl`, puis créez une ressource depuis `/docs` : c'est la preuve que l'image sert à quelque chose.
 6. Arrêtez et nettoyez, sans supprimer le dossier `data/`.
 
 Repli si Docker est indisponible : exécutez les étapes 2 et 5 dans un environnement virtuel, produisez quand même le `Dockerfile`, le `.dockerignore`, le fichier Compose et la section du `README.md`, et notez dans ce `README.md` la commande qui aurait été lancée. Le livrable est le même, l'exécution diffère.
@@ -405,20 +402,19 @@ Cochez au fur et à mesure :
 - [ ] `docker compose run --rm api python -m app.db.init` a créé les tables avant la première création
 - [ ] la base créée dans le conteneur réapparaît après un `down` puis un `up`
 - [ ] la ligne de démarrage affiche `0.0.0.0`
-- [ ] les deux tests passent dans le conteneur, ou dans l'environnement virtuel en repli
+- [ ] une route répond depuis le poste, appelée avec `curl`
 - [ ] le dossier `data/` est toujours là après le nettoyage
 
 <details>
-<summary>Corrigé - Exercice 28</summary>
+<summary>Corrigé - Exercice 26</summary>
 
-**1. Le `.dockerignore`.** Il exclut ce qui est lourd, local ou sensible, et garde `tests` puisque l'étape 5 s'exécute dans le conteneur.
+**1. Le `.dockerignore`.** Il exclut ce qui est lourd, local ou sensible.
 
 ```text
 .git
 .venv
 __pycache__
 *.pyc
-.pytest_cache
 .env
 data
 ```
@@ -437,11 +433,10 @@ WORKDIR /app
 
 RUN mkdir -p /app/data
 
-COPY requirements.txt requirements-dev.txt ./
-RUN pip install --no-cache-dir -r requirements-dev.txt -r requirements.txt
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
-COPY tests ./tests
 
 EXPOSE 8000
 
@@ -455,7 +450,7 @@ docker build -t reservation-api:0.1 .
 docker run --rm -p 8000:8000 -e DATABASE_URL=sqlite:///./data/app.db reservation-api:0.1
 ```
 
-À ce stade, la base s'écrit dans `/app/data/app.db`, dans la couche du conteneur. Au `Ctrl+C`, le conteneur est supprimé par `--rm` et la base avec lui : c'est le comportement attendu d'un conteneur sans volume, et c'est précisément ce que l'étape 3 corrige. Une création depuis `/docs` échouerait de toute façon ici : les tables ne sont pas créées, faute d'initialisation (chapitre 11). C'est l'étape 3 qui la pose.
+À ce stade, la base s'écrit dans `/app/data/app.db`, dans la couche du conteneur. Au `Ctrl+C`, le conteneur est supprimé par `--rm` et la base avec lui : c'est le comportement attendu d'un conteneur sans volume, et c'est précisément ce que l'étape 3 corrige. Une création depuis `/docs` échouerait de toute façon ici : les tables ne sont pas créées, faute d'initialisation (chapitre 12). C'est l'étape 3 qui la pose.
 
 **3. Le fichier Compose.** Un seul service, un montage, une variable.
 
@@ -488,21 +483,21 @@ docker compose logs api
 
 La ligne de démarrage doit annoncer une écoute sur `0.0.0.0:8000`. Si elle annonce `127.0.0.1`, le serveur n'accepte que la boucle locale du conteneur et rien n'arrivera depuis le poste, malgré la publication du port. La correction est dans le `CMD`, pas dans le fichier Compose.
 
-**5. Les tests dans le conteneur.**
+**5. Une route qui répond depuis le conteneur.**
 
 ```bash
-docker compose run --rm api python -m pytest
+curl -s http://localhost:8000/salles
 ```
 
-Cette commande démarre un conteneur neuf sur le même service, y lance `python -m pytest`, puis le supprime. Les deux tests de fumée du chapitre 12 s'exécutent dans l'environnement de l'image, pas dans celui du poste : c'est le seul moyen de savoir que l'image est réellement utilisable. L'image installe `requirements-dev.txt`, pytest et httpx compris, donc les tests y trouvent leurs outils comme l'application trouve ses dépendances.
+La réponse vient de l'API exécutée dans l'image, pas de celle du poste : c'est le seul moyen de savoir que l'image est réellement utilisable. Une création depuis `/docs` complète la vérification. L'image n'installe que les dépendances de l'application, donc tout ce qui tourne dans le conteneur est exactement ce que le conteneur embarque.
 
 En repli, sans Docker :
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
+pip install -r requirements.txt
 python -m app.db.init
-python -m pytest
+curl -s http://localhost:8000/salles
 ```
 
 **6. Nettoyage.**
@@ -519,4 +514,4 @@ Le dossier `data/` est intact, et c'est vérifiable par `ls data/`. Pour tout ef
 
 ---
 
-[← Chapitre précédent](12-tests-de-base-pytest-testclient.md) · [Sommaire](Readme.md) · [Chapitre suivant →](14-TP-01-api-crud.md)
+[← Chapitre précédent](12-configuration-structure-projet.md) · [Sommaire](Readme.md) · [Chapitre suivant →](14-TP-01-api-crud.md)

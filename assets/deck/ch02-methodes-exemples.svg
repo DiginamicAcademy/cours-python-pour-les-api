@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 248" role="img" aria-label="Chaque méthode HTTP avec un exemple d'appel sur la ressource des salles, l'effet obtenu et son caractère idempotent">
+  <g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+
+    <rect x="4" y="0" width="1112" height="40" rx="8" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="1.5"/>
+    <text x="20" y="27" font-size="18" font-weight="700" fill="#1f2328">GET</text>
+    <text x="110" y="27" font-size="15" fill="#3a3a45">GET /salles/12</text>
+    <text x="300" y="27" font-size="15" fill="#1f2328">rend la salle, ne change rien</text>
+    <text x="700" y="27" font-size="15" font-weight="700" fill="#1f2328">sûre et idempotente</text>
+
+    <rect x="4" y="52" width="1112" height="40" rx="8" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="1.5"/>
+    <text x="20" y="79" font-size="18" font-weight="700" fill="#1f2328">POST</text>
+    <text x="110" y="79" font-size="15" fill="#3a3a45">POST /salles</text>
+    <text x="300" y="79" font-size="15" fill="#1f2328">crée, rend 201 et l'adresse du nouveau</text>
+    <text x="700" y="79" font-size="15" font-weight="700" fill="#b3261e">ni sûre ni idempotente</text>
+
+    <rect x="4" y="104" width="1112" height="40" rx="8" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="1.5"/>
+    <text x="20" y="131" font-size="18" font-weight="700" fill="#1f2328">PUT</text>
+    <text x="110" y="131" font-size="15" fill="#3a3a45">PUT /salles/12</text>
+    <text x="300" y="131" font-size="15" fill="#1f2328">remplace tout, ou crée à cette adresse</text>
+    <text x="700" y="131" font-size="15" font-weight="700" fill="#1e7a46">idempotente</text>
+
+    <rect x="4" y="156" width="1112" height="40" rx="8" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="1.5"/>
+    <text x="20" y="183" font-size="18" font-weight="700" fill="#1f2328">PATCH</text>
+    <text x="110" y="183" font-size="15" fill="#3a3a45">PATCH /salles/12</text>
+    <text x="300" y="183" font-size="15" fill="#1f2328">ne change que les champs envoyés</text>
+    <text x="700" y="183" font-size="15" font-weight="700" fill="#b3261e">pas garantie</text>
+
+    <rect x="4" y="208" width="1112" height="40" rx="8" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="1.5"/>
+    <text x="20" y="235" font-size="18" font-weight="700" fill="#1f2328">DELETE</text>
+    <text x="110" y="235" font-size="15" fill="#3a3a45">DELETE /salles/12</text>
+    <text x="300" y="235" font-size="15" fill="#1f2328">supprime, rend 204 ; rejouer rend 404</text>
+    <text x="700" y="235" font-size="15" font-weight="700" fill="#1e7a46">idempotente</text>
+  </g>
+</svg>

@@ -1,4 +1,4 @@
-[← Chapitre précédent](03-json-et-premiere-api-fastapi.md) · [Sommaire](Readme.md) · [Chapitre suivant →](05-pydantic-validation-serialisation.md)
+[← Chapitre précédent](04-json-et-premiere-api-fastapi.md) · [Sommaire](Readme.md) · [Chapitre suivant →](06-pydantic-validation-serialisation.md)
 
 # 04 - Routes, paramètres et documentation automatique
 
@@ -24,15 +24,15 @@ faire relire ses choix par le document que FastAPI produit tout seul.
 
 ## Sommaire
 
-- [I. Paramètres de chemin](#04-i-paramètres-de-chemin)
-- [II. Paramètres de requête](#04-ii-paramètres-de-requête)
-- [III. Corps de requête](#04-iii-corps-de-requête)
-- [IV. Contraintes de base](#04-iv-contraintes-de-base)
-- [V. OpenAPI comme contrat lisible](#04-v-openapi-comme-contrat-lisible)
-- [VI. Organiser un premier routeur](#04-vi-organiser-un-premier-routeur)
-- [Exercices](#04-exercices)
+- [I. Paramètres de chemin](#05-i-paramètres-de-chemin)
+- [II. Paramètres de requête](#05-ii-paramètres-de-requête)
+- [III. Corps de requête](#05-iii-corps-de-requête)
+- [IV. Contraintes de base](#05-iv-contraintes-de-base)
+- [V. OpenAPI comme contrat lisible](#05-v-openapi-comme-contrat-lisible)
+- [VI. Organiser un premier routeur](#05-vi-organiser-un-premier-routeur)
+- [Exercices](#05-exercices)
 
-<a id="04-i-paramètres-de-chemin"></a>
+<a id="05-i-paramètres-de-chemin"></a>
 
 ## I. Paramètres de chemin
 
@@ -121,7 +121,7 @@ Un paramètre de chemin **identifie** une chose unique. Il ne filtre pas une
 liste, il ne trie pas, il ne transporte pas une fiche. Un besoin de sélection se
 dit autrement, et c'est l'objet de la section suivante.
 
-<a id="04-ii-paramètres-de-requête"></a>
+<a id="05-ii-paramètres-de-requête"></a>
 
 ## II. Paramètres de requête
 
@@ -183,7 +183,7 @@ désigne encore la même chose ? Retirer `/12` de `/salles/12` ne désigne plus 
 salle, c'est un identifiant. Retirer `?capacite_min=10` laisse la collection des
 salles intacte, seulement plus large, c'est un filtre.
 
-<a id="04-iii-corps-de-requête"></a>
+<a id="05-iii-corps-de-requête"></a>
 
 ## III. Corps de requête
 
@@ -245,7 +245,7 @@ C'est la règle de lecture à garder : **le nom et le type de chaque paramètre
 décident de son origine**. Aucune déclaration supplémentaire n'est nécessaire,
 et aucune ne doit venir contredire cette lecture.
 
-<a id="04-iv-contraintes-de-base"></a>
+<a id="05-iv-contraintes-de-base"></a>
 
 ## IV. Contraintes de base
 
@@ -332,7 +332,7 @@ valeur hors du jeu rend une 422.
   l'existence. C'est toute la distance entre ce que l'interface garantit et ce
   que le service doit tenir.
 
-<a id="04-v-openapi-comme-contrat-lisible"></a>
+<a id="05-v-openapi-comme-contrat-lisible"></a>
 
 ## V. OpenAPI comme contrat lisible
 
@@ -443,7 +443,7 @@ Il ne prouve pas pour autant que l'API tient ses promesses.
 Une documentation décrit une intention ; seule une exécution constate un
 comportement.
 
-<a id="04-vi-organiser-un-premier-routeur"></a>
+<a id="05-vi-organiser-un-premier-routeur"></a>
 
 ## VI. Organiser un premier routeur
 
@@ -514,7 +514,7 @@ Cette arborescence est un point de départ, pas un modèle complet. La séparati
 des schémas, des services et de la configuration, l'injection de dépendances,
 les variables d'environnement et la base de données viennent après.
 
-<a id="04-exercices"></a>
+<a id="05-exercices"></a>
 
 ## Exercices
 
@@ -798,4 +798,4 @@ les trouve.
 
 ---
 
-[← Chapitre précédent](03-json-et-premiere-api-fastapi.md) · [Sommaire](Readme.md) · [Chapitre suivant →](05-pydantic-validation-serialisation.md)
+[← Chapitre précédent](04-json-et-premiere-api-fastapi.md) · [Sommaire](Readme.md) · [Chapitre suivant →](06-pydantic-validation-serialisation.md)

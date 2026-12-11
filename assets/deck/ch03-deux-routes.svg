@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 216" role="img" aria-label="Deux routes decoupees segment par segment : une lecture avec filtres, une modification avec identifiant dans le chemin et body hors de l'adresse">
+  <g font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif">
+
+    <rect x="4" y="4" width="96" height="52" rx="8" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="1.5"/>
+    <text x="52" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2328">GET</text>
+    <text x="52" y="46" text-anchor="middle" font-size="12" fill="#5a5a66">méthode</text>
+
+    <rect x="110" y="4" width="150" height="52" rx="8" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="1.5"/>
+    <text x="185" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2328">/salles</text>
+    <text x="185" y="46" text-anchor="middle" font-size="12" fill="#5a5a66">le chemin</text>
+
+    <rect x="270" y="4" width="290" height="52" rx="8" fill="#f2f2f7" stroke="#1e7a46" stroke-width="1.5"/>
+    <text x="415" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#1e7a46">?capacite=20&amp;tri=nom</text>
+    <text x="415" y="46" text-anchor="middle" font-size="12" fill="#5a5a66">query param : filtre et tri</text>
+
+    <text x="586" y="26" font-size="14" fill="#5a5a66">sans body : on ne demande rien, on lit</text>
+    <text x="586" y="46" font-size="14" fill="#5a5a66">et la collection reste entière si on retire le ?</text>
+
+    <rect x="4" y="76" width="96" height="52" rx="8" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="1.5"/>
+    <text x="52" y="100" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2328">PATCH</text>
+    <text x="52" y="118" text-anchor="middle" font-size="12" fill="#5a5a66">méthode</text>
+
+    <rect x="110" y="76" width="150" height="52" rx="8" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="1.5"/>
+    <text x="185" y="100" text-anchor="middle" font-size="16" font-weight="700" fill="#1f2328">/salles</text>
+    <text x="185" y="118" text-anchor="middle" font-size="12" fill="#5a5a66">le chemin</text>
+
+    <rect x="270" y="76" width="96" height="52" rx="8" fill="#f2f2f7" stroke="#b3261e" stroke-width="1.5"/>
+    <text x="318" y="100" text-anchor="middle" font-size="16" font-weight="700" fill="#b3261e">/12</text>
+    <text x="318" y="118" text-anchor="middle" font-size="12" fill="#5a5a66">path param</text>
+
+    <text x="390" y="98" font-size="14" fill="#5a5a66">le body porte les champs à changer,</text>
+    <text x="390" y="118" font-size="14" fill="#5a5a66">et il ne fait jamais partie de l'adresse</text>
+
+    <rect x="4" y="152" width="1112" height="60" rx="8" fill="#f2f2f7" stroke="#7c5ce6" stroke-width="2"/>
+    <text x="20" y="176" font-size="14" font-weight="700" fill="#1f2328">body de la requête PATCH</text>
+    <text x="20" y="198" font-size="16" fill="#1f2328">{"nom": "Amphi B", "capacite": 20}</text>
+    <text x="520" y="186" font-size="14" fill="#5a5a66">seuls ces deux champs changent, les autres restent intacts</text>
+  </g>
+</svg>

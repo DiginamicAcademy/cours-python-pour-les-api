@@ -1,40 +1,40 @@
-[← Chapitre précédent](10-crud-persistant-requetes.md) · [Sommaire](Readme.md) · [Chapitre suivant →](12-tests-de-base-pytest-testclient.md)
+[← Chapitre précédent](11-crud-persistant-requetes.md) · [Sommaire](Readme.md) · [Chapitre suivant →](13-docker-et-execution-locale.md)
 
 # 11 - Configuration et structure d'un projet d'API
 
 **Le modèle évolue.** Ce chapitre n'ajoute aucune route, mais il change ce que le
-chapitre 10 laissait hors de la base. Autant le dire avant de lire le code, sinon le
+chapitre 11 laissait hors de la base. Autant le dire avant de lire le code, sinon le
 travail du chapitre précédent semble avoir disparu. Trois écarts, et une colonne qui
 change de nature.
 
-- **La salle devient une table.** Le chapitre 10 renvoyait à une salle par un
+- **La salle devient une table.** Le chapitre 11 renvoyait à une salle par un
   identifiant, sans rien persister de la salle elle-même : `salle_id` y était un
   entier ordinaire, qu'aucune contrainte ne reliait à quoi que ce soit. Les salles
-  du chapitre 06, elles, vivent encore dans le dictionnaire `SALLES`. `Salle`
+  du chapitre 7, elles, vivent encore dans le dictionnaire `SALLES`. `Salle`
   rejoint ici `Reservation` dans la base, avec son nom et sa capacité, et
   `salle_id` devient une clé étrangère déclarée vers `salle.id`. Déclarée, pas
   encore garantie : SQLite ne fait respecter une clé étrangère qu'avec
-  `PRAGMA foreign_keys=ON`, comme le rappelle le § VI.C du chapitre 10 ;
+  `PRAGMA foreign_keys=ON`, comme le rappelle le § VI.C du chapitre 11 ;
 - **la réservation gagne sa fin.** `debut` et `duree_minutes` cèdent la place à
   `debut` et `fin`. La réservation porte ses deux bornes, et la durée se calcule au
   lieu de se stocker ;
-- **l'unicité ne bouge pas, ce qu'elle compare si.** La contrainte du chapitre 10
+- **l'unicité ne bouge pas, ce qu'elle compare si.** La contrainte du chapitre 11
   portait sur le couple `(salle_id, debut)` ; elle est reprise à l'identique au
   § II.C, sur la même paire de colonnes. Ce qui change n'est pas la paire, c'est ce
   que `salle_id` désigne : un entier comparé devient une référence à une ligne de
   `salle`.
 
-Les quatre colonnes de la réservation restent celles du chapitre 10 : la salle, les
+Les quatre colonnes de la réservation restent celles du chapitre 11 : la salle, les
 deux bornes, le demandeur et l'effectif. Seule la façon de désigner la salle change.
 
-Le `409` du chapitre 10 reste donc juste : il traduisait la violation de cette
+Le `409` du chapitre 11 reste donc juste : il traduisait la violation de cette
 contrainte, et la violation existe toujours, sur les deux mêmes colonnes. Ce qui
 change, c'est ce que la base compare, pas le raisonnement qui rattrape l'erreur. La
 route du § II.A ne la rattrape pas, en revanche : raccourcie pour la lecture, elle
-laisse remonter un `500` sur un doublon. La trappe `IntegrityError` du chapitre 10
+laisse remonter un `500` sur un doublon. La trappe `IntegrityError` du chapitre 11
 s'y recolle telle quelle le jour où l'on y tient.
 
-La base du chapitre 10, `reservations.db`, n'a pas de table `salle`, et sa table
+La base du chapitre 11, `reservations.db`, n'a pas de table `salle`, et sa table
 `reservation` n'a pas de colonne `fin` : ce chapitre part d'un fichier neuf,
 `data/app.db` (§ III.B), plutôt que de convertir l'ancien. Convertir une base qui
 contient déjà des lignes est une migration, et elle n'est pas au programme de ce
@@ -61,15 +61,15 @@ tests.
 
 ## Sommaire
 
-- [I. Arborescence minimale](#11-i-arborescence-minimale)
-- [II. Routeurs, schémas, modèles et services](#11-ii-routeurs-schémas-modèles-et-services)
-- [III. Configuration par variables d'environnement](#11-iii-configuration-par-variables-denvironnement)
-- [IV. Valeurs de développement non sensibles](#11-iv-valeurs-de-développement-non-sensibles)
-- [V. Dépendance de session](#11-v-dépendance-de-session)
-- [VI. Éviter les effets de bord à l'import](#11-vi-éviter-les-effets-de-bord-à-limport)
-- [Exercices](#11-exercices)
+- [I. Arborescence minimale](#12-i-arborescence-minimale)
+- [II. Routeurs, schémas, modèles et services](#12-ii-routeurs-schémas-modèles-et-services)
+- [III. Configuration par variables d'environnement](#12-iii-configuration-par-variables-denvironnement)
+- [IV. Valeurs de développement non sensibles](#12-iv-valeurs-de-développement-non-sensibles)
+- [V. Dépendance de session](#12-v-dépendance-de-session)
+- [VI. Éviter les effets de bord à l'import](#12-vi-éviter-les-effets-de-bord-à-limport)
+- [Exercices](#12-exercices)
 
-<a id="11-i-arborescence-minimale"></a>
+<a id="12-i-arborescence-minimale"></a>
 
 ## I. Arborescence minimale
 
@@ -160,7 +160,7 @@ httpx
 
 `requirements-dev.txt` reprend le premier par `-r requirements.txt`, puis ajoute ce
 qui ne sert qu'à développer : `pytest`, et `httpx`, dont le client de test de
-FastAPI a besoin (chapitre 12). Une installation de travail tient donc en une
+FastAPI a besoin (chapitre 13). Une installation de travail tient donc en une
 commande, `pip install -r requirements-dev.txt`, qui couvre les deux fichiers.
 
 L'épingle `sqlmodel==0.0.50` n'est pas décorative : c'est la pile du banc
@@ -211,10 +211,10 @@ donc on en crée six. Le critère est ailleurs.
   il grossit jusqu'à devenir le dossier qu'on n'ose plus ouvrir. Nommez le besoin
   (`dates.py`, `pagination.py`) ou laissez le code où il sert.
 
-Le chapitre 10 a déjà montré qu'un CRUD persistant tient dans un fichier. La
+Le chapitre 11 a déjà montré qu'un CRUD persistant tient dans un fichier. La
 structure ajoute ce qui manque quand deux personnes y touchent : des frontières.
 
-<a id="11-ii-routeurs-schémas-modèles-et-services"></a>
+<a id="12-ii-routeurs-schémas-modèles-et-services"></a>
 
 ## II. Routeurs, schémas, modèles et services
 
@@ -351,9 +351,9 @@ class ReservationRead(ReservationBase):
     id: int
 ```
 
-La contrainte d'unicité du chapitre 10 est reprise ici, sur le même couple
+La contrainte d'unicité du chapitre 11 est reprise ici, sur le même couple
 `(salle_id, debut)` : elle est créée avec la table, et c'est elle que la trappe
-`IntegrityError` du chapitre 10 traduisait en `409`. La paire de colonnes n'a pas
+`IntegrityError` du chapitre 11 traduisait en `409`. La paire de colonnes n'a pas
 bougé ; ce que `salle_id` désigne, si : une ligne de `salle`, et non plus un entier
 comparé.
 
@@ -364,7 +364,7 @@ ligne serait créée avec son numéro, ou la requête rendrait `500` avec
 une mise à jour : `session.add()` prépare un `INSERT`, c'est `session.merge()` qui
 met à jour une ligne existante. `ReservationCreate` ne contient que les champs que
 le client choisit ; `ReservationRead` ajoute ce que le serveur décide. Le chapitre
-05 a posé le principe, l'arborescence lui donne un fichier.
+6 a posé le principe, l'arborescence lui donne un fichier.
 
 `app/models/salle.py` suit la même forme, un cran plus court :
 
@@ -422,7 +422,7 @@ routeur d'un côté, redescendre dans le repository de l'autre.
 Le repère pratique : le jour où la même règle apparaît une deuxième fois, on
 l'extrait. Pas avant, et pas par principe.
 
-<a id="11-iii-configuration-par-variables-denvironnement"></a>
+<a id="12-iii-configuration-par-variables-denvironnement"></a>
 
 ## III. Configuration par variables d'environnement
 
@@ -455,7 +455,7 @@ SQL_ECHO=true
 API_PREFIX=
 ```
 
-Le chemin `./data/app.db` remplace le `reservations.db` que le chapitre 10 écrivait à la
+Le chemin `./data/app.db` remplace le `reservations.db` que le chapitre 11 écrivait à la
 racine du projet : en passant au paquet `app/`, la base se range dans un dossier `data/`,
 à créer une fois, et que le `.gitignore` exclut. Un chemin relatif se résout depuis le
 répertoire où vous lancez la commande, pas depuis le fichier qui le contient.
@@ -560,7 +560,7 @@ La règle de lecture : un repli quand la valeur par défaut est sans danger (une
 base SQLite locale, un préfixe d'API), une erreur franche quand aucune valeur par
 défaut n'est acceptable (l'adresse d'une base de production).
 
-<a id="11-iv-valeurs-de-développement-non-sensibles"></a>
+<a id="12-iv-valeurs-de-développement-non-sensibles"></a>
 
 ## IV. Valeurs de développement non sensibles
 
@@ -638,7 +638,7 @@ Pour le module, la question ne se pose pas : SQLite ne prend ni utilisateur ni m
 de passe. C'est aussi pourquoi il est un bon premier terrain, et pourquoi les
 identifiants arrivent avec le module de sécurité, en fin de parcours.
 
-<a id="11-v-dépendance-de-session"></a>
+<a id="12-v-dépendance-de-session"></a>
 
 ## V. Dépendance de session
 
@@ -712,7 +712,7 @@ après le corps et les paramètres de chemin.
 ### C. Ce que la dépendance garantit, et ce qu'elle ne garantit pas
 
 Elle garantit trois choses : une session par requête, une fermeture systématique,
-et un point unique à remplacer dans les tests (chapitre 12).
+et un point unique à remplacer dans les tests (chapitre 13).
 
 Elle ne garantit rien sur la transaction. `commit()` reste à votre charge, dans la
 route ou dans un service, au moment où l'écriture est complète. Une dépendance de
@@ -747,7 +747,7 @@ veut rien savoir de la base : générateur de documentation, outil de typage,
 collecte des tests. Le serveur refuse alors de démarrer pour une raison qui
 n'appartient pas à la commande lancée.
 
-<a id="11-vi-éviter-les-effets-de-bord-à-limport"></a>
+<a id="12-vi-éviter-les-effets-de-bord-à-limport"></a>
 
 ## VI. Éviter les effets de bord à l'import
 
@@ -857,7 +857,7 @@ Cette vérification est courte, reproductible, et elle ne demande aucune
 connaissance de l'intérieur de FastAPI. C'est le genre de contrôle qui devrait
 exister avant qu'un incident ne le réclame.
 
-<a id="11-exercices"></a>
+<a id="12-exercices"></a>
 
 ## Exercices
 
@@ -1096,4 +1096,4 @@ sens et fait échouer la connexion.
 
 ---
 
-[← Chapitre précédent](10-crud-persistant-requetes.md) · [Sommaire](Readme.md) · [Chapitre suivant →](12-tests-de-base-pytest-testclient.md)
+[← Chapitre précédent](11-crud-persistant-requetes.md) · [Sommaire](Readme.md) · [Chapitre suivant →](13-docker-et-execution-locale.md)

@@ -1,4 +1,4 @@
-[← Chapitre précédent](04-routes-parametres-et-documentation.md) · [Sommaire](Readme.md) · [Chapitre suivant →](06-crud-et-codes-http.md)
+[← Chapitre précédent](05-routes-parametres-et-documentation.md) · [Sommaire](Readme.md) · [Chapitre suivant →](07-crud-et-codes-http.md)
 
 # 05 - Pydantic : validation et sérialisation
 
@@ -27,15 +27,15 @@ ces trois choses, aux deux bords de l'échange.
 
 ## Sommaire
 
-- [I. Modèle de données et annotations](#05-i-modèle-de-données-et-annotations)
-- [II. Validation des champs](#05-ii-validation-des-champs)
-- [III. Valeurs par défaut et optionalité](#05-iii-valeurs-par-défaut-et-optionalité)
-- [IV. Modèles d'entrée et de sortie](#05-iv-modèles-dentrée-et-de-sortie)
-- [V. response_model et exposition minimale](#05-v-response_model-et-exposition-minimale)
-- [VI. Messages d'erreur lisibles](#05-vi-messages-derreur-lisibles)
-- [Exercices](#05-exercices)
+- [I. Modèle de données et annotations](#06-i-modèle-de-données-et-annotations)
+- [II. Validation des champs](#06-ii-validation-des-champs)
+- [III. Valeurs par défaut et optionalité](#06-iii-valeurs-par-défaut-et-optionalité)
+- [IV. Modèles d'entrée et de sortie](#06-iv-modèles-dentrée-et-de-sortie)
+- [V. response_model et exposition minimale](#06-v-response_model-et-exposition-minimale)
+- [VI. Messages d'erreur lisibles](#06-vi-messages-derreur-lisibles)
+- [Exercices](#06-exercices)
 
-<a id="05-i-modèle-de-données-et-annotations"></a>
+<a id="06-i-modèle-de-données-et-annotations"></a>
 
 ## I. Modèle de données et annotations
 
@@ -108,7 +108,7 @@ Un modèle Pydantic n'est pas non plus une table. Il ne connaît ni clé primair
 ni contrainte de base, ni transaction. Une valeur qu'il accepte peut encore être
 refusée par le stockage, et c'est au stockage de le dire.
 
-<a id="05-ii-validation-des-champs"></a>
+<a id="06-ii-validation-des-champs"></a>
 
 ## II. Validation des champs
 
@@ -256,7 +256,7 @@ sur `nom`, `greater_than_equal` sur `capacite`, `extra_forbidden` sur `prix`.
 C'est ce qui permet à un client de corriger son formulaire en une passe au lieu
 de découvrir les défauts un par un.
 
-<a id="05-iii-valeurs-par-défaut-et-optionalité"></a>
+<a id="06-iii-valeurs-par-défaut-et-optionalité"></a>
 
 ## III. Valeurs par défaut et optionalité
 
@@ -347,7 +347,7 @@ envoyé écrase une valeur que personne n'a demandé d'effacer. Toute écriture 
 applique un modèle partiel à une donnée existante doit donc lire
 `exclude_unset=True`, jamais le dictionnaire complet.
 
-<a id="05-iv-modèles-dentrée-et-de-sortie"></a>
+<a id="06-iv-modèles-dentrée-et-de-sortie"></a>
 
 ## IV. Modèles d'entrée et de sortie
 
@@ -430,7 +430,7 @@ Un modèle d'entrée ne sert jamais de modèle de sortie, et l'inverse est vrai
 aussi. La duplication de quelques lignes d'annotations est le prix de cette
 séparation, et elle se paie une fois.
 
-<a id="05-v-response_model-et-exposition-minimale"></a>
+<a id="06-v-response_model-et-exposition-minimale"></a>
 
 ## V. response_model et exposition minimale
 
@@ -543,7 +543,7 @@ de l'échange le contrat a cédé. Un `500` est ici le bon comportement : le ser
 a promis une forme et ne la tient pas. Mieux vaut une erreur visible qu'une
 réponse incomplète que le client interprétera de travers.
 
-<a id="05-vi-messages-derreur-lisibles"></a>
+<a id="06-vi-messages-derreur-lisibles"></a>
 
 ## VI. Messages d'erreur lisibles
 
@@ -660,7 +660,7 @@ Ce que la réponse ne doit jamais contenir : la trace d'exécution, le contenu
 complet de la requête, ni le message d'une exception interne. Le `422` de FastAPI
 s'arrête au détail des champs, et cette limite est la bonne.
 
-<a id="05-exercices"></a>
+<a id="06-exercices"></a>
 
 ## Exercices
 
@@ -844,4 +844,4 @@ mais à réparer le stock : une salle sans capacité n'est pas une salle, et
 
 ---
 
-[← Chapitre précédent](04-routes-parametres-et-documentation.md) · [Sommaire](Readme.md) · [Chapitre suivant →](06-crud-et-codes-http.md)
+[← Chapitre précédent](05-routes-parametres-et-documentation.md) · [Sommaire](Readme.md) · [Chapitre suivant →](07-crud-et-codes-http.md)

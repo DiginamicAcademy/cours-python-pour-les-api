@@ -6,7 +6,7 @@
 
 ## Objectifs
 
-Une salle, une réservation : deux ressources suffisent pour rencontrer tout ce que le module a posé, un contrat à tenir, des entrées à valider, des refus à distinguer, une relation à faire vivre et deux tests à écrire. Ce TP ne vous demande pas d'inventer une architecture : il vous demande de mener un contrat jusqu'au bout, sur une base qui survit au redémarrage du serveur.
+Une salle, une réservation : deux ressources suffisent pour rencontrer tout ce que le module a posé, un contrat à tenir, des entrées à valider, des refus à distinguer et une relation à faire vivre. Ce TP ne vous demande pas d'inventer une architecture : il vous demande de mener un contrat jusqu'au bout, sur une base qui survit au redémarrage du serveur.
 
 À l'issue de ce TP, vous serez capable de :
 
@@ -14,7 +14,6 @@ Une salle, une réservation : deux ressources suffisent pour rencontrer tout ce 
 - implémenter deux ressources liées par une relation un-à-plusieurs ;
 - distinguer un refus de validation d'un refus métier, et choisir le code de statut qui va avec ;
 - exécuter l'API sur un fichier SQLite et vérifier qu'une donnée écrite survit au redémarrage ;
-- écrire deux tests de fumée et lire leur verdict sans vous raconter d'histoire ;
 - remettre un dépôt que quelqu'un d'autre peut lancer sans vous demander comment.
 
 > 📖 Vocabulaire et acronymes : [glossaire du cours](A-Glossaire-et-ressources.md).
@@ -143,7 +142,7 @@ Ce qu'une route rend : la ressource créée, `id` compris, pour un `201` ; la li
 }
 ```
 
-Un `201` porte aussi l'en-tête `Location`, l'adresse de la ressource créée, comme au chapitre 06 : c'est ce qui permet à un client de la retrouver sans deviner son identifiant. Rendu pour cette même réservation : `/reservations/1`.
+Un `201` porte aussi l'en-tête `Location`, l'adresse de la ressource créée, comme au chapitre 7 : c'est ce qui permet à un client de la retrouver sans deviner son identifiant. Rendu pour cette même réservation : `/reservations/1`.
 
 ### C. Les refus attendus
 
@@ -163,7 +162,7 @@ Deux familles, à ne jamais confondre.
 | L'annulation vise une réservation dont le début est passé | `409` | `annulation_tardive` | votre code |
 | Le corps de la requête est invalide | `422` | `validation` | le modèle d'entrée |
 
-Les corps sont ceux du chapitre 07, et il n'y a qu'une enveloppe à retenir : `code` et `message`, avec `details` en plus pour la validation. Rendue par le socle de ce TP, une plage qui en recouvre une autre dans la même salle :
+Les corps sont ceux du chapitre 8, et il n'y a qu'une enveloppe à retenir : `code` et `message`, avec `details` en plus pour la validation. Rendue par le socle de ce TP, une plage qui en recouvre une autre dans la même salle :
 
 ```json
 {
@@ -174,7 +173,7 @@ Les corps sont ceux du chapitre 07, et il n'y a qu'une enveloppe à retenir : `c
 
 Le code fait partie du contrat, le message est libre. Un client programme sur le code ; un test qui affirme le message mot pour mot casse à la première reformulation sans rien apprendre sur le contrat.
 
-L'absence fait exception, et le chapitre 07 le dit explicitement : elle garde `detail`, parce qu'une adresse qui ne mène nulle part n'est pas un refus du domaine.
+L'absence fait exception, et le chapitre 8 le dit explicitement : elle garde `detail`, parce qu'une adresse qui ne mène nulle part n'est pas un refus du domaine.
 
 ```json
 {"detail": "La salle 99 est inconnue."}
@@ -199,7 +198,7 @@ Six morceaux, dans cet ordre, et un septième facultatif. Le contrat de la parti
 
 ### A. Les routes
 
-Les six routes du tableau, aux chemins exacts. Si votre code des ateliers en porte déjà une partie, ce TP ne vous demande pas de la réécrire : il demande que l'ensemble tienne debout sur une base fichier et passe vos tests. Les noms de fonctions et de fichiers restent libres ; les chemins, les méthodes et les codes sont imposés.
+Les six routes du tableau, aux chemins exacts. Si votre code des ateliers en porte déjà une partie, ce TP ne vous demande pas de la réécrire : il demande que l'ensemble tienne debout sur une base fichier. Les noms de fonctions et de fichiers restent libres ; les chemins, les méthodes et les codes sont imposés.
 
 Un point de méthode : dès qu'une route rend une ressource, elle déclare son modèle de réponse. Sans cette déclaration, la documentation automatique perd le contrat, et la réponse se met à suivre la forme de la table plutôt que celle du contrat.
 
@@ -209,11 +208,11 @@ Toutes les bornes de la partie I.B se déclarent dans les modèles d'entrée, ja
 
 Séparez le modèle de table du modèle d'échange. La table décrit ce que la base stocke ; le modèle d'entrée décrit ce qu'un client a le droit d'envoyer, et c'est lui qui porte les bornes. La différence n'est pas cosmétique : sans elle, une route de création accepte un `id`, et une colonne interne devient un champ public.
 
-Le refus de validation ne s'écrit pas dans la route : il sort du modèle, et il sort tout seul. Tout au plus le ramène-t-on à l'enveloppe du chapitre 07, dans un gestionnaire unique qui vaut pour toutes les routes. Ne le transformez pas en `400` : le statut est juste, c'est le corps qu'il fallait aligner.
+Le refus de validation ne s'écrit pas dans la route : il sort du modèle, et il sort tout seul. Tout au plus le ramène-t-on à l'enveloppe du chapitre 8, dans un gestionnaire unique qui vaut pour toutes les routes. Ne le transformez pas en `400` : le statut est juste, c'est le corps qu'il fallait aligner.
 
 ### C. Les trois erreurs métier
 
-Trois règles, toutes en `409`, chacune avec son code. Ce sont celles du chapitre 07.
+Trois règles, toutes en `409`, chacune avec son code. Ce sont celles du chapitre 8.
 
 1. **Salle indisponible.** Deux réservations de la même salle ne se recouvrent pas. Code `salle_indisponible`.
 2. **Capacité dépassée.** L'effectif d'une réservation ne dépasse pas la capacité de la salle qu'elle occupe. Code `capacite_depassee`.
@@ -245,7 +244,7 @@ uvicorn app.main:app --reload
 
 Le chemin du fichier se règle par la variable d'environnement `DATABASE_URL`, avec une valeur de développement par défaut du genre `sqlite:///./data/app.db`. `.env.example` la documente ; le fichier de base lui-même n'est jamais versionné. Attention au chemin relatif : `./data/app.db` se cherche depuis le répertoire où vous lancez `uvicorn`, pas depuis le dossier du module. Lancez depuis la racine du projet, avec le dossier `data/` créé.
 
-Le schéma ne se crée pas à l'import d'un module. Le geste reste explicite : `python -m app.db.init` lancé à la main, ou un `lifespan` exécuté au démarrage. Le chapitre 11 donne les deux et dit pourquoi le premier est préféré. Sans cette étape, les tables n'existent pas : la première route qui touche la base rend `500` sur `no such table`.
+Le schéma ne se crée pas à l'import d'un module. Le geste reste explicite : `python -m app.db.init` lancé à la main, ou un `lifespan` exécuté au démarrage. Le chapitre 12 donne les deux et dit pourquoi le premier est préféré. Sans cette étape, les tables n'existent pas : la première route qui touche la base rend `500` sur `no such table`.
 
 Trois vérifications, à faire dans cet ordre :
 
@@ -253,24 +252,11 @@ Trois vérifications, à faire dans cet ordre :
 2. Créer une salle et une réservation, puis **arrêter le serveur** et le relancer. Un `GET /salles` rend toujours la salle. Une base en mémoire ne survit pas à l'arrêt du processus : après relance, il ne reste que ce que le code sème au démarrage, et ce n'est pas votre donnée.
 3. Supprimer le fichier à la main pour repartir d'une base vide, puis relancer `python -m app.db.init` : le code n'a pas à prévoir un mode de remise à zéro, c'est le privilège du fichier.
 
-### F. Les deux tests de fumée
+### F. Docker, facultatif
 
-Deux tests, pas un de plus, dans `tests/test_reservations.py` et exécutés par `python -m pytest` depuis la racine du projet :
+Si le poste le permet, l'API se construit en image et répond depuis le conteneur, avec un montage du dossier `data/` de l'hôte pour le fichier SQLite (chapitre 14), sans quoi les données meurent avec le conteneur. Les commandes sont celles du chapitre 14 : ce TP n'en introduit aucune.
 
-1. **Une réservation valide rend `201`**, et le document rendu porte la salle et le demandeur demandés.
-2. **Un effectif nul rend `422`**. C'est le refus de validation, celui qui ne doit pas dépendre de votre code métier.
-
-Un test de fumée ne cherche pas la couverture : il vérifie que le service respire, par le chemin normal et par un refus. Les deux tests sont indépendants l'un de l'autre : chacun construit les données dont il a besoin, et l'ordre d'exécution ne change rien.
-
-La mécanique ne se réinvente pas. Le chapitre 12 remplace la dépendance de session par un moteur SQLite en mémoire, partagé par un `StaticPool`, et rend un client de test branché dessus. Reprenez cette fixture, le travail demandé ici est de l'appliquer à vos routes.
-
-Deux pièges qui coûtent des heures. Un test qui tape sur le fichier de développement laisse ses traces et échoue au deuxième passage, pour une raison qui n'a rien à voir avec votre code. Et les remplacements de dépendance se nettoient entre deux tests : sans quoi le suivant hérite d'un moteur que plus personne ne remplit.
-
-### G. Docker, facultatif
-
-Si le poste le permet, l'API se construit en image et répond depuis le conteneur, avec un montage du dossier `data/` de l'hôte pour le fichier SQLite (chapitre 13), sans quoi les données meurent avec le conteneur. Les commandes sont celles du chapitre 13 : ce TP n'en introduit aucune.
-
-Si Docker n'est pas disponible, le TP se rend quand même, en exécution locale, et le README le dit. Ce qui n'est jamais supprimé, c'est le reste : les routes, les refus, la relation et les deux tests.
+Si Docker n'est pas disponible, le TP se rend quand même, en exécution locale, et le README le dit. Ce qui n'est jamais supprimé, c'est le reste : les routes, les refus et la relation.
 
 <a id="tp-01-iv-le-livrable"></a>
 
@@ -289,28 +275,24 @@ mon-tp-api/
 │   ├── models/
 │   └── routers/
 ├── data/
-├── tests/
-│   └── test_reservations.py
 ├── .env.example
 ├── .gitignore
 ├── README.md
-├── requirements.txt
-└── requirements-dev.txt
+└── requirements.txt
 ```
 
-C'est l'ossature du chapitre 11. L'organisation interne de `app/` est la vôtre : routeurs, modèles, services, ce même chapitre en donne les raisons et les interdits. Ce que le rendu exige tient en trois commandes qui doivent fonctionner depuis la racine d'un clone neuf : `python -m app.db.init`, `uvicorn app.main:app` et `python -m pytest`.
+C'est l'ossature du chapitre 12. L'organisation interne de `app/` est la vôtre : routeurs, modèles, services, ce même chapitre en donne les raisons et les interdits. Ce que le rendu exige tient en deux commandes qui doivent fonctionner depuis la racine d'un clone neuf : `python -m app.db.init` et `uvicorn app.main:app`.
 
-`requirements.txt` liste les dépendances avec leurs versions, celles de vos ateliers ; `requirements-dev.txt` porte les outils de test, `pytest` et `httpx` (chapitre 12). `.gitignore` exclut le fichier de base et l'environnement virtuel.
+`requirements.txt` liste les dépendances avec leurs versions, celles de vos ateliers. `.gitignore` exclut le fichier de base et l'environnement virtuel.
 
 ### B. Le README de lancement
 
-Il se lit par quelqu'un qui n'a pas votre machine, et il répond à six questions :
+Il se lit par quelqu'un qui n'a pas votre machine, et il répond à cinq questions :
 
 - ce qu'est le projet, en trois lignes ;
 - comment installer les dépendances ;
 - comment lancer le serveur, et à quelle adresse s'ouvre la documentation ;
 - où se trouve le fichier de base de données et comment son chemin se règle ;
-- comment lancer les tests ;
 - ce qui est facultatif : Docker, et son état sur votre rendu.
 
 ### C. Le schéma relationnel et le tableau des routes
@@ -319,22 +301,15 @@ Les deux vivent dans le README, sous forme de tableaux : les deux tables avec le
 
 Aucune image n'est demandée. Un schéma en texte et deux tableaux se lisent dans un terminal, se diffent dans un commit, et ne vieillissent pas mal.
 
-### D. Les résultats des tests
-
-La sortie de `python -m pytest`, recopiée telle quelle, avec son compte de tests et son temps. Une sortie verte collée dans un README vaut mieux qu'une phrase qui affirme que les tests passent.
-
-Un test laissé en échec et recopié tel quel sera lu comme un test en échec : c'est le seul cas où la copie fidèle dessert son auteur.
-
-### E. Comment votre rendu sera relu
+### D. Comment votre rendu sera relu
 
 | Ce qui est regardé | Ce qui le montre |
 | --- | --- |
 | Le contrat | Les six routes existent, aux chemins du tableau, avec les codes annoncés |
 | La validation | Les bornes vivent dans les modèles d'entrée ; une entrée invalide rend `422` sans que la route s'exécute |
-| Les erreurs métier | Les trois règles produisent `409` avec leur code, l'absence `404`, et le corps suit le contrat d'erreur du chapitre 07 |
+| Les erreurs métier | Les trois règles produisent `409` avec leur code, l'absence `404`, et le corps suit le contrat d'erreur du chapitre 8 |
 | La relation | La relation est modélisée et lisible par sa route ; annuler une réservation libère sa plage |
 | L'exécution locale | L'API tourne sur un fichier, la donnée survit au redémarrage, la documentation liste les routes |
-| Les tests de fumée | Deux tests indépendants, verts, lancés par `python -m pytest` depuis la racine |
 | La documentation | Le README permet de lancer le projet sans aide, et porte le schéma et le tableau des routes |
 | Docker, facultatif | L'image se construit, une route répond depuis le conteneur, le fichier de base est dans un dossier monté |
 
@@ -346,7 +321,7 @@ Ces critères servent la relecture. La part de ce TP dans l'évaluation du modul
 
 Avant de rendre, cochez honnêtement. Une case cochée sans avoir été vérifiée ne trompe que vous.
 
-- [ ] Mon dépôt démarre depuis un clone neuf : `pip install -r requirements-dev.txt`, `python -m app.db.init`, puis `uvicorn app.main:app --reload`, et la documentation s'ouvre.
+- [ ] Mon dépôt démarre depuis un clone neuf : `pip install -r requirements.txt`, `python -m app.db.init`, puis `uvicorn app.main:app --reload`, et la documentation s'ouvre.
 - [ ] Les six routes répondent aux chemins du contrat, avec les codes de succès du tableau, et mes `201` portent l'en-tête `Location`.
 - [ ] Un `nom` vide, une `capacite` à `0`, une `fin` antérieure ou égale au `debut` et un `effectif` à `0` rendent `422`, sans que ma route soit exécutée.
 - [ ] Réserver une plage qui en recouvre une autre, dans la même salle, rend `409` avec le code `salle_indisponible` ; la même plage dans une autre salle rend `201`.
@@ -354,10 +329,9 @@ Avant de rendre, cochez honnêtement. Une case cochée sans avoir été vérifi�
 - [ ] Un effectif supérieur à la capacité de la salle rend `409` avec le code `capacite_depassee`.
 - [ ] Annuler une réservation dont le début est passé rend `409` avec le code `annulation_tardive`.
 - [ ] `/salles/999/reservations` et `/reservations/999` rendent `404` avec un corps à clé `detail`.
-- [ ] Mes deux tests passent, et passent encore quand je les relance deux fois de suite.
 - [ ] Mon fichier SQLite n'est pas versionné, et son chemin se règle par une variable d'environnement documentée dans `.env.example`.
 - [ ] J'ai arrêté le serveur, je l'ai relancé, et `GET /salles` rend toujours mes salles.
-- [ ] Mon README porte le schéma relationnel, le tableau des routes, la façon de lancer, l'emplacement de la base et la sortie de `python -m pytest`.
+- [ ] Mon README porte le schéma relationnel, le tableau des routes, la façon de lancer et l'emplacement de la base.
 - [ ] Si j'ai fait Docker : l'image se construit, une route répond depuis le conteneur, les données survivent à un redémarrage. Sinon, mon README le dit.
 
 ---

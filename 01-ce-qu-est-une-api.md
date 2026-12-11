@@ -1,4 +1,4 @@
-[Sommaire](Readme.md) · [Chapitre suivant →](02-http-et-rest.md)
+[Sommaire](Readme.md) · [Chapitre suivant →](02-http-pour-les-api.md)
 
 # 01 - Ce qu'est une API
 
@@ -25,7 +25,6 @@ et ce qu'elle ne promet jamais.
 - [II. API locale, bibliothèque et API web](#01-ii-api-locale-bibliothèque-et-api-web)
 - [III. Client, serveur, ressource et représentation](#01-iii-client-serveur-ressource-et-représentation)
 - [IV. Ce qu'une API ne garantit pas](#01-iv-ce-quune-api-ne-garantit-pas)
-- [Exercices](#01-exercices)
 
 <a id="01-i-un-programme-qui-appelle-un-autre-programme"></a>
 
@@ -141,7 +140,7 @@ Un échange d'API web met deux rôles en présence.
 
 Les rôles sont définis par l'échange, pas par la machine : votre script Python
 est client quand il interroge une API de paiement, et il sera serveur au
-chapitre 03, quand il exposera sa propre API.
+chapitre 4, quand il exposera sa propre API.
 
 ### A. La requête et la réponse
 
@@ -229,79 +228,6 @@ rencontrées en production, valent d'être posées dès maintenant.
 La dernière réserve est celle qui structure tout le parcours : ce qui n'est pas
 vérifié est supposé, et une supposition ne se transmet pas à un utilisateur.
 
-<a id="01-exercices"></a>
-
-## Exercices
-
-### Exercice 1 - Nommer entrées, sorties et erreurs
-Pour chacune de ces trois interfaces, écrivez le contrat en trois lignes : les
-entrées attendues, la sortie rendue, les cas d'échec.
-
-1. `sorted(notes)` en Python, sur une liste de nombres.
-2. `httpx.get(url)` en Python, pour joindre une API web.
-3. `GET /meteo/villes/{code_postal}` sur une API météo imaginaire.
-
-Classez ensuite les échecs en deux colonnes : ceux que votre code peut corriger,
-et ceux qui dépendent d'un autre système.
-
-<details>
-<summary>Corrigé - Exercice 1</summary>
-
-| Interface | Entrées | Sortie | Échecs |
-| --- | --- | --- | --- |
-| `sorted(notes)` | un itérable comparable | une nouvelle liste triée | `TypeError` si les éléments ne sont pas comparables |
-| `httpx.get(url)` | une URL valide | un objet réponse (statut, en-têtes, corps) | erreur de connexion, délai dépassé, statut d'erreur rendu par le serveur |
-| `GET /meteo/villes/{code_postal}` | un code postal | un document JSON (température, conditions) | code postal inconnu, service indisponible, réponse trop lente |
-
-Les deux colonnes :
-
-- **corrigeable par votre code** : une URL mal écrite, un code postal non
-  numérique, une liste de valeurs non comparables ;
-- **dépendant d'un autre système** : le réseau coupé, le service distant éteint,
-  une réponse lente.
-
-C'est la distinction qui décide où va le traitement : valider une entrée chez
-soi, prévoir une panne chez l'autre.
-
-</details>
-
-### Exercice 2 - Dessiner un échange client-serveur
-Sans outil, sur papier : une application mobile veut afficher la fiche du livre
-`42` d'une médiathèque.
-
-Écrivez les quatre étapes de l'échange (demande, traitement, réponse, affichage)
-et, pour chacune, ce que le client sait et ce qu'il ignore. Indiquez enfin une
-représentation possible de la réponse.
-
-<details>
-<summary>Corrigé - Exercice 2</summary>
-
-1. **Demande** : le client envoie `GET /livres/42`. Il sait l'adresse et la
-   méthode ; il ignore comment le serveur trouvera le livre.
-2. **Traitement** : le serveur interroge sa base, applique ses règles d'accès. Le
-   client n'en voit rien.
-3. **Réponse** : le serveur renvoie un code de statut et un document. Le client
-   sait lire le statut ; il ignore pourquoi le livre existe ou non.
-4. **Affichage** : le client met en forme les champs reçus. Le serveur ignore
-   l'apparence finale.
-
-Une représentation possible :
-
-```json
-{
-  "id": 42,
-  "titre": "Les Villes invisibles",
-  "auteur": "Italo Calvino",
-  "disponible": false
-}
-```
-
-Le point à retenir : chaque côté ne connaît que le contrat. Le client ne sait
-pas comment le livre est stocké, le serveur ne sait pas comment il sera affiché.
-Toute la solidité de l'échange tient dans cette ignorance partagée.
-
-</details>
-
 ---
 
-[Sommaire](Readme.md) · [Chapitre suivant →](02-http-et-rest.md)
+[Sommaire](Readme.md) · [Chapitre suivant →](02-http-pour-les-api.md)

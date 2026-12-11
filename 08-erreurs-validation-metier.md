@@ -1,4 +1,4 @@
-[← Chapitre précédent](06-crud-et-codes-http.md) · [Sommaire](Readme.md) · [Chapitre suivant →](08-modelisation-relationnelle.md)
+[← Chapitre précédent](07-crud-et-codes-http.md) · [Sommaire](Readme.md) · [Chapitre suivant →](09-modelisation-relationnelle.md)
 
 # 07 - Erreurs, exceptions et validation métier
 
@@ -6,7 +6,7 @@
 
 Une interface de programmation applicative (API) qui ne sait dire que oui n'est pas finie. Votre API accepte, lit, modifie et supprime ; il lui reste le geste qui décide de sa tenue en production : refuser. Un refus se juge sur trois choses, le code de statut envoyé, le message rendu au client et la trace gardée côté serveur.
 
-Ce chapitre sépare les deux familles d'erreurs, celle que Pydantic produit seul et celle que votre domaine décide, puis leur donne la même forme. Nous repartons des salles du chapitre 06, de leurs noms, de leurs capacités et de leur stockage en mémoire.
+Ce chapitre sépare les deux familles d'erreurs, celle que Pydantic produit seul et celle que votre domaine décide, puis leur donne la même forme. Nous repartons des salles du chapitre 7, de leurs noms, de leurs capacités et de leur stockage en mémoire.
 
 À l'issue de ce chapitre, vous serez capable de :
 
@@ -22,15 +22,15 @@ Ce chapitre sépare les deux familles d'erreurs, celle que Pydantic produit seul
 
 ## Sommaire
 
-- [I. Erreur de validation et erreur métier](#07-i-erreur-de-validation-et-erreur-métier)
-- [II. Exceptions métier dédiées](#07-ii-exceptions-métier-dédiées)
-- [III. Gestionnaires d'exceptions](#07-iii-gestionnaires-dexceptions)
-- [IV. Corps d'erreur stable et non bavard](#07-iv-corps-derreur-stable-et-non-bavard)
-- [V. Journalisation minimale côté serveur](#07-v-journalisation-minimale-côté-serveur)
-- [VI. Ne pas transformer toute erreur en 500](#07-vi-ne-pas-transformer-toute-erreur-en-500)
-- [Exercices](#07-exercices)
+- [I. Erreur de validation et erreur métier](#08-i-erreur-de-validation-et-erreur-métier)
+- [II. Exceptions métier dédiées](#08-ii-exceptions-métier-dédiées)
+- [III. Gestionnaires d'exceptions](#08-iii-gestionnaires-dexceptions)
+- [IV. Corps d'erreur stable et non bavard](#08-iv-corps-derreur-stable-et-non-bavard)
+- [V. Journalisation minimale côté serveur](#08-v-journalisation-minimale-côté-serveur)
+- [VI. Ne pas transformer toute erreur en 500](#08-vi-ne-pas-transformer-toute-erreur-en-500)
+- [Exercices](#08-exercices)
 
-<a id="07-i-erreur-de-validation-et-erreur-métier"></a>
+<a id="08-i-erreur-de-validation-et-erreur-métier"></a>
 
 ## I. Erreur de validation et erreur métier
 
@@ -44,7 +44,7 @@ Cette distinction n'est pas décorative, elle commande ce que le client fait ens
 
 ### B. Ce que le schéma décide seul
 
-Le corps attendu pour créer une salle tient en deux champs, et les bornes sont dans le schéma. Ces objets viennent du chapitre 06 ; ils sont rappelés ici parce que tout ce qui suit s'écrit dessus.
+Le corps attendu pour créer une salle tient en deux champs, et les bornes sont dans le schéma. Ces objets viennent du chapitre 7 ; ils sont rappelés ici parce que tout ce qui suit s'écrit dessus.
 
 ```python
 from itertools import count
@@ -106,7 +106,7 @@ Deux conséquences pratiques.
 
 Les définitions de ces deux codes sont dans la RFC 9110 (*Request for Comments*, le nom des documents de normalisation de l'Internet Engineering Task Force, l'IETF), <https://www.rfc-editor.org/rfc/rfc9110>.
 
-<a id="07-ii-exceptions-métier-dédiées"></a>
+<a id="08-ii-exceptions-métier-dédiées"></a>
 
 ## II. Exceptions métier dédiées
 
@@ -171,13 +171,13 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
     return salle
 ```
 
-Tout, dans cette route, vient du chapitre 06, à une ligne près : `verifier_nom_libre(donnees.nom)`. C'est la place exacte de la décision, juste avant l'écriture dans le magasin, et l'ordre des deux lignes n'est pas indifférent.
+Tout, dans cette route, vient du chapitre 7, à une ligne près : `verifier_nom_libre(donnees.nom)`. C'est la place exacte de la décision, juste avant l'écriture dans le magasin, et l'ordre des deux lignes n'est pas indifférent.
 
 Deux limites de ce contrôle méritent d'être dites, parce qu'elles décident de ce qu'on pourra lui demander plus tard. Une vérification en mémoire ne tient pas deux processus : deux serveurs lancés côte à côte accepteraient chacun la même salle, et la vraie réponse est une contrainte d'unicité en base, qui arrive avec la persistance. Et la comparaison se fait ici au caractère près : un nom suivi d'une espace passe le contrôle et crée un doublon déguisé, si bien que resserrer la comparaison est une décision à écrire, pas un détail de style.
 
 En l'état, cette exception n'est attrapée par personne. Le client ne reçoit ni 409, ni code, ni message : il reçoit un 500 `Internal Server Error`. C'est le sujet de la section suivante.
 
-<a id="07-iii-gestionnaires-dexceptions"></a>
+<a id="08-iii-gestionnaires-dexceptions"></a>
 
 ## III. Gestionnaires d'exceptions
 
@@ -218,9 +218,9 @@ Ce que le gestionnaire remplace n'est pas anodin. Sans lui, mesuré sur la même
 
 Une précision de vocabulaire : le gestionnaire d'exceptions ne remplace pas le contrôle. La règle est vérifiée avant la levée ; le gestionnaire ne fait que traduire une décision déjà prise en réponse HTTP. Un gestionnaire enregistré sur une règle qu'aucune route n'appelle ne refuse rien.
 
-Les exemples de ce chapitre complètent le module du chapitre 06. Trois autres symboles s'y ajoutent : `Request` (depuis `fastapi`), `JSONResponse` (depuis `fastapi.responses`) et `RequestValidationError` (depuis `fastapi.exceptions`).
+Les exemples de ce chapitre complètent le module du chapitre 7. Trois autres symboles s'y ajoutent : `Request` (depuis `fastapi`), `JSONResponse` (depuis `fastapi.responses`) et `RequestValidationError` (depuis `fastapi.exceptions`).
 
-<a id="07-iv-corps-derreur-stable-et-non-bavard"></a>
+<a id="08-iv-corps-derreur-stable-et-non-bavard"></a>
 
 ## IV. Corps d'erreur stable et non bavard
 
@@ -313,7 +313,7 @@ Ce qu'un corps d'erreur ne contient jamais : une trace d'exécution, un message 
 
 Dernier point de tenue : ces messages sont écrits en français dans ce cours. Une API publique les centralise dans un seul module et les traduit selon l'en-tête de langue de la requête, plutôt que de les écrire au fil des routes.
 
-<a id="07-v-journalisation-minimale-côté-serveur"></a>
+<a id="08-v-journalisation-minimale-côté-serveur"></a>
 
 ## V. Journalisation minimale côté serveur
 
@@ -365,7 +365,7 @@ Ce qui n'y figure pas compte autant.
 
 Il n'y a rien à écrire pour elles, et c'est volontaire : une exception non prévue sort de l'application, le serveur qui l'exécute écrit sa trace, et le client reçoit un 500. Pour le constater, lancez l'application avec `uvicorn`, provoquez une erreur dans une route, et regardez le terminal du serveur : la trace y est, avec le fichier et la ligne. Votre code n'a rien ajouté, et c'est le comportement souhaitable.
 
-<a id="07-vi-ne-pas-transformer-toute-erreur-en-500"></a>
+<a id="08-vi-ne-pas-transformer-toute-erreur-en-500"></a>
 
 ## VI. Ne pas transformer toute erreur en 500
 
@@ -418,7 +418,7 @@ Ce qu'il faut faire à la place tient en une règle : n'attrapez que ce que vous
 
 La dernière ligne du tableau n'est pas une coquille : le 500 y est correct. Ce qui ne l'est pas, c'est de l'obtenir pour les trois premières.
 
-<a id="07-exercices"></a>
+<a id="08-exercices"></a>
 
 ## Exercices
 
@@ -562,4 +562,4 @@ Le cas 6 est un défaut, pas un cas limite. Une route qui liste une collection n
 
 ---
 
-[← Chapitre précédent](06-crud-et-codes-http.md) · [Sommaire](Readme.md) · [Chapitre suivant →](08-modelisation-relationnelle.md)
+[← Chapitre précédent](07-crud-et-codes-http.md) · [Sommaire](Readme.md) · [Chapitre suivant →](09-modelisation-relationnelle.md)
