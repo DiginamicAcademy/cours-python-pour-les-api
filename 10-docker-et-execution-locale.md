@@ -1,4 +1,4 @@
-[← Chapitre précédent](09-configuration-structure-projet.md) · [Sommaire](Readme.md) · [Chapitre suivant →](TP-01-api-crud.md)
+[← Chapitre précédent](09-configuration-structure-projet.md) · [Sommaire](Readme.md) · [Chapitre suivant →](A-Glossaire-et-ressources.md)
 
 # 10 - Rappel Docker et exécution locale
 
@@ -502,4 +502,4 @@ Le dossier `data/` est intact, et c'est vérifiable par `ls data/`. Pour tout ef
 
 ---
 
-[← Chapitre précédent](09-configuration-structure-projet.md) · [Sommaire](Readme.md) · [Chapitre suivant →](TP-01-api-crud.md)
+[← Chapitre précédent](09-configuration-structure-projet.md) · [Sommaire](Readme.md) · [Chapitre suivant →](A-Glossaire-et-ressources.md)
