@@ -301,6 +301,16 @@ print(parse_qs(parties.query))  # {'disponible': ['false'], 'tri': ['titre']}
 
 - `parse_qs` rend des listes : `{'du': ['2026-12-01']}`, pas une chaîne.
 
+<!--
+Faire tourner ce script avant de le commenter : le groupe annonce chaque
+sortie, on compare, puis on corrige les pronostics faux. Deux erreurs
+reviennent : croire que l'ordre des paramètres porte un sens, et prendre
+parties.query pour un dictionnaire déjà découpé alors que c'est la chaîne
+brute que parse_qs transforme. Faire constater que le fragment resume ne part
+jamais au serveur, en relisant l'adresse côté client. Question à poser au
+groupe : pourquoi parse_qs rend-il une liste plutôt qu'une seule valeur ?
+-->
+
 ---
 
 ## VII. Les en-têtes de la requête
@@ -354,13 +364,11 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ## XI. Cinq méthodes, deux adjectifs
 
-| Méthode | Intention | Sûre | Idempotente |
-| --- | --- | --- | --- |
-| `GET` | lire | oui | oui |
-| `POST` | créer | non | non |
-| `PUT` | remplacer | non | oui |
-| `PATCH` | modifier | non | non garantie |
-| `DELETE` | supprimer | non | oui |
+| Méthode | Intention | Sûre | Idempotente | Méthode | Intention | Sûre | Idempotente |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `GET` | lire | oui | oui | `PATCH` | modifier | non | non garantie |
+| `POST` | créer | non | non | `DELETE` | supprimer | non | oui |
+| `PUT` | remplacer | non | oui |  |  |  |  |
 
 - Sûre : la requête ne modifie rien côté serveur.
 - Idempotente : rejouée, elle laisse le serveur dans le même état.
@@ -389,13 +397,11 @@ Le serveur les écrit, sauf `Content-Type`, écrit par celui qui émet le corps.
 
 ## XIV. Cinq classes, et qui doit agir
 
-| Classe | Sens | Qui agit |
-| --- | --- | --- |
-| `1xx` | information | la pile réseau |
-| `2xx` | succès | personne |
-| `3xx` | redirection | le client |
-| `4xx` | requête en cause | le client |
-| `5xx` | serveur en cause | le serveur |
+| Classe | Sens | Qui agit | Classe | Sens | Qui agit |
+| --- | --- | --- | --- | --- | --- |
+| `1xx` | information | la pile réseau | `4xx` | requête en cause | le client |
+| `2xx` | succès | personne | `5xx` | serveur en cause | le serveur |
+| `3xx` | redirection | le client |  |  |  |
 
 Le code est le seul élément que tout client interprète, même écrit pour une autre API.
 
@@ -426,16 +432,12 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 
 ## XVII. Les codes de refus
 
-| Code | Quand l'employer |
-| --- | --- |
-| `400` | requête malformée |
-| `401` | pas d'authentification |
-| `403` | authentifié, sans le droit |
-| `404` | la ressource n'existe pas |
-| `409` | la demande contredit l'état |
-| `415` | format du corps refusé |
-| `422` | contenu refusé |
-| `500` | erreur non prévue |
+| Code | Quand l'employer | Code | Quand l'employer |
+| --- | --- | --- | --- |
+| `400` | requête malformée | `404` | la ressource n'existe pas |
+| `401` | pas d'authentification | `409` | la demande contredit l'état |
+| `403` | authentifié, sans le droit | `415` | format du corps refusé |
+| `422` | contenu refusé | `500` | erreur non prévue |
 
 ---
 
@@ -469,13 +471,11 @@ Le code est le seul élément que tout client interprète, même écrit pour une
 
 ## XXI. Une ressource est un nom, pas un verbe
 
-| Adresse | Verdict | Pourquoi |
-| --- | --- | --- |
-| `/salles` | correct | une collection |
-| `/salles/12` | correct | un élément de la collection |
-| `/getSalle?id=12` | à éviter | le verbe est dans l'adresse |
-| `/salles/12/supprimer` | à éviter | `DELETE` dit déjà l'intention |
-| `/salles/12.json` | à éviter | le format se négocie par `Accept` |
+| Adresse | Verdict | Pourquoi | Adresse | Verdict | Pourquoi |
+| --- | --- | --- | --- | --- | --- |
+| `/salles` | correct | une collection | `/salles/12/supprimer` | à éviter | `DELETE` dit déjà l'intention |
+| `/salles/12` | correct | un élément de la collection | `/salles/12.json` | à éviter | le format se négocie par `Accept` |
+| `/getSalle?id=12` | à éviter | le verbe est dans l'adresse |  |  |  |
 
 La convention se choisit une fois et se relit dix fois : c'est le client qui gagne.
 
@@ -483,14 +483,11 @@ La convention se choisit une fois et se relit dix fois : c'est le client qui gag
 
 ## XXII. La table des routes d'une ressource
 
-| Intention | Méthode | Chemin | Succès | Échec courant |
-| --- | --- | --- | --- | --- |
-| lister | `GET` | `/salles` | `200` | `400` |
-| lire | `GET` | `/salles/12` | `200` | `404` |
-| créer | `POST` | `/salles` | `201` + `Location` | `409`, `422` |
-| remplacer | `PUT` | `/salles/12` | `200` ou `204` | `404`, `422` |
-| modifier | `PATCH` | `/salles/12` | `200` | `404`, `422` |
-| supprimer | `DELETE` | `/salles/12` | `204` | `404` |
+| Intention | Méthode | Chemin | Succès | Échec courant | Intention | Méthode | Chemin | Succès | Échec courant |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| lister | `GET` | `/salles` | `200` | `400` | remplacer | `PUT` | `/salles/12` | `200` ou `204` | `404`, `422` |
+| lire | `GET` | `/salles/12` | `200` | `404` | modifier | `PATCH` | `/salles/12` | `200` | `404`, `422` |
+| créer | `POST` | `/salles` | `201` + `Location` | `409`, `422` | supprimer | `DELETE` | `/salles/12` | `204` | `404` |
 
 Cette table se lit comme un contrat : connue pour une ressource, elle se devine pour les autres.
 
@@ -548,6 +545,15 @@ def prochain_numero() -> int:
 - Deux processus, deux compteurs ; après un redémarrage, il repart de zéro.
 - Ce qui doit survivre à une requête appartient à **la base**, ou au client.
 
+<!--
+Laisser le groupe lire le code et prédire ce que rend prochain_numero() aux
+trois premiers appels, puis au premier appel après un redémarrage. La
+démonstration passe sur un poste : c'est justement le piège, le résultat juste
+ne prouve rien. Faire lister ce qui se casse dès qu'un second processus sert
+des requêtes concurrentes. Question à poser : où cette valeur doit-elle vivre
+pour survivre au redémarrage ? La réponse attendue est la base, ou le client.
+-->
+
 ---
 
 ## XXVII. Ce que le sans état impose
@@ -593,14 +599,11 @@ C'est cette propriété qui rend l'idempotence exploitable.
 
 ## II. Six types de valeur, et rien d'autre
 
-| Type JSON | Exemple | Type Python après `json.loads()` |
-| --- | --- | --- |
-| objet | `{"id": 42}` | `dict`, dont les clés sont toujours des chaînes |
-| tableau | `[12, 17]` | `list` |
-| chaîne | `"Café"` | `str` |
-| nombre | `12`, `12.5` | `int` si l'écriture est entière, `float` sinon |
-| booléen | `true`, `false` | `bool` |
-| null | `null` | `None` |
+| Type JSON | Exemple | Type Python après `json.loads()` | Type JSON | Exemple | Type Python après `json.loads()` |
+| --- | --- | --- | --- | --- | --- |
+| objet | `{"id": 42}` | `dict`, dont les clés sont toujours des chaînes | nombre | `12`, `12.5` | `int` si l'écriture est entière, `float` sinon |
+| tableau | `[12, 17]` | `list` | booléen | `true`, `false` | `bool` |
+| chaîne | `"Café"` | `str` | null | `null` | `None` |
 
 Une salle, une réservation, un document entier : toujours une composition de ces six types.
 
@@ -729,6 +732,17 @@ def lister_salles() -> list[dict]:
 - Le nom de la fonction **ne sert pas au routage** : il apparaît dans la documentation.
 - La valeur de retour est le corps de la réponse, sérialisée en JSON, statut 200.
 
+<!--
+Faire voir que le fichier ne fait que s'allonger depuis la diapositive
+précédente : les trois lignes d'avant sont toujours là, deux blocs s'y ajoutent.
+Désigner le décorateur, puis faire nommer par le groupe ce qu'il reçoit : la
+méthode par son nom, le chemin par son argument. Poser la question qui prépare
+la suite : que reste-t-il du nom de la fonction si on le change, et qu'est-ce
+qui change alors dans /docs. Signaler le piège avant de lancer le serveur : ce
+que rend la fonction est le corps de la réponse, et le statut 200 n'est écrit
+nulle part dans le code.
+-->
+
 ---
 
 ## XII. Ce que le serveur fait d'une requête
@@ -764,6 +778,16 @@ def lire_salle(salle_id: int) -> dict[str, int]:
 - Les accolades désignent une portion variable du chemin.
 - Le nom entre accolades et le nom de l'argument doivent être identiques.
 - Deux routes qui se ressemblent se déclarent de la plus précise à la plus générale.
+
+<!--
+Le fichier grandit encore : la route de la diapositive précédente est toujours
+là, la seconde s'ajoute dessous. Faire lire à voix haute les deux noms côte à
+côte, celui des accolades et celui de l'argument, et laisser le groupe constater
+qu'ils sont identiques. Demander ce que le serveur rend pour /salles/deux, et à
+quel moment la fonction est appelée, sans trancher : la diapositive suivante y
+répond. Signaler le piège de lecture : cette route rend le paramètre qu'elle a
+reçu, elle ne cherche encore rien dans SALLES.
+-->
 
 ---
 
@@ -947,6 +971,16 @@ def remplacer_salle(salle_id: int, salle: SalleCreate, notifier: bool = False) -
 - `salle` est un modèle Pydantic : il vient du corps.
 - `notifier` n'est **ni l'un ni l'autre** : il devient paramètre de requête.
 
+<!--
+Écrire cette route au clavier devant le groupe, sans la projeter déjà remplie.
+Marquer un temps avant chaque paramètre pour demander d'où il vient, puis
+seulement lire la ligne qui l'annonce. Faire l'essai dans /docs, méthode PUT,
+adresse /salles/12?notifier=true avec un corps JSON, pour que les trois valeurs
+arrivent ensemble à l'écran. Signaler le piège du nom : l'accolade et le
+paramètre doivent s'écrire à l'identique, sinon l'identifiant d'adresse
+n'arrive jamais et un paramètre de requête prend sa place.
+-->
+
 ---
 
 ## IV. Une adresse fixe déclarée après le motif à variable
@@ -971,8 +1005,23 @@ CATALOGUE = {
     1: {"id": 1, "nom": "Atlantique", "capacite": 12},
     2: {"id": 2, "nom": "Boréale", "capacite": 6},
 }
+```
 
+- Un motif à variable accepte tout segment : les adresses fixes s'écrivent avant.
 
+<!--
+Poser le décor : cette diapositive n'est que le haut du fichier, les imports et
+le catalogue en mémoire. Faire constater que deux salles y sont inscrites et
+qu'aucune route n'existe encore. Annoncer que la diapositive suivante ajoute
+deux routes et que leur ordre d'écriture décidera de qui répond. Ne pas dire
+encore laquelle des deux attrape /salles/grandes.
+-->
+
+---
+
+## Les deux routes, dans l'ordre
+
+```python
 @app.get("/salles/grandes")
 def salles_grandes() -> list[dict]:
     return [salle for salle in CATALOGUE.values() if salle["capacite"] >= 12]
@@ -986,7 +1035,15 @@ def lire_salle(salle_id: int) -> dict:
 ```
 
 - Les routes sont comparées dans l'ordre de déclaration : la première qui correspond gagne.
-- Un motif à variable accepte tout segment : les adresses fixes s'écrivent avant.
+
+<!--
+Montrer les deux décorateurs l'un sous l'autre et faire lire l'ordre à voix
+haute avant tout commentaire. Demander ce que rend /salles/grandes si les deux
+blocs sont inversés, et laisser le groupe hésiter avant de trancher. Faire
+l'essai réel : l'appel tombe dans lire_salle, le segment grandes est converti
+en entier et le refus arrive sur path. Faire remarquer que la seconde route
+ignore l'existence de la première, rien ne les arbitre sinon l'ordre du fichier.
+-->
 
 ---
 
@@ -1032,6 +1089,15 @@ def lister_salles(
 - `ge`, `gt`, `le`, `lt`, `max_length` sont vérifiés **avant votre fonction**.
 - Le refus sort en `422`, avec le chemin du champ fautif.
 
+<!--
+Faire lire l'annotation avant le corps de la fonction : la borne est écrite là,
+pas dans un if. Demander ce que rendent page=0 puis page=101, et laisser le
+groupe annoncer le code de statut avant de montrer la réponse. Déplier dans
+/docs un refus de validation pour y lire le nom du champ fautif et sa borne.
+Signaler l'écart avec la forme ancienne, où la contrainte s'écrit en valeur par
+défaut de la signature : elle fonctionne encore, mais ne se produit plus.
+-->
+
 ---
 
 ## IX. La contrainte refuse avant d'appeler
@@ -1048,13 +1114,11 @@ def lister_salles(
 
 ## X. Ce qu'une contrainte produit
 
-| Ce qui arrive | Type d'erreur |
-| --- | --- |
-| un champ absent | `missing` |
-| une valeur sous la borne | `greater_than_equal` |
-| une valeur au-dessus de la borne | `less_than_equal` |
-| une chaîne trop longue | `string_too_long` |
-| une chaîne trop courte | `string_too_short` |
+| Ce qui arrive | Type d'erreur | Ce qui arrive | Type d'erreur |
+| --- | --- | --- | --- |
+| un champ absent | `missing` | une chaîne trop longue | `string_too_long` |
+| une valeur sous la borne | `greater_than_equal` | une chaîne trop courte | `string_too_short` |
+| une valeur au-dessus de la borne | `less_than_equal` |  |  |
 
 - Le refus arrive avant votre fonction : rien de ce qu'elle aurait écrit n'a eu lieu.
 - Une contrainte ne dit rien de l'existence de la ressource, ni de l'état du serveur.
@@ -1081,6 +1145,16 @@ def lister_salles(tri: Literal["nom", "capacite"] = "nom") -> dict:
 - Le schéma publie la liste des valeurs admises : le client n'a pas à la deviner.
 - Un tri libre vérifié dans le code laisse passer une valeur qui atteindra la base.
 - Pour un choix qui grandit, un `Enum` se déclare de la même façon.
+
+<!--
+Faire écrire l'annotation Literal devant le groupe, puis demander combien de
+valeurs le tri accepte. Provoquer le refus en envoyant une valeur hors de
+l'ensemble, et faire lire le type literal_error dans la réponse. Ouvrir /docs
+pour montrer que la liste des valeurs admises y est publiée, sans que le client
+ait à la deviner. Signaler que le chapitre écrit déclare ce même tri en StrEnum,
+l'autre façon de fermer l'ensemble, et que le refus tombe en 422 dans les deux
+cas.
+-->
 
 ---
 
@@ -1113,8 +1187,21 @@ from fastapi import FastAPI, HTTPException
 app = FastAPI(title="Catalogue des salles", version="0.1.0")
 
 CATALOGUE = {12: {"id": 12, "nom": "Cascade", "capacite": 30}}
+```
 
+<!--
+Cette diapositive n'est encore que le haut du fichier : l'application, ses deux
+réglages, et un catalogue d'une seule salle. Faire nommer par le groupe ce que
+title et version remplissent dans le schéma, puis le vérifier dans l'en-tête de
+/docs. Laisser ouverte la question de ce que devient ce titre côté client, la
+diapositive suivante y répond par la route elle-même.
+-->
 
+---
+
+## La route annotée, ligne par ligne
+
+```python
 @app.get(
     "/salles/{salle_id}",
     tags=["Salles"],
@@ -1130,6 +1217,15 @@ def lire_salle(salle_id: int) -> dict:
 
 - `tags` regroupe les routes sous une même étiquette dans l'interface.
 - La chaîne de documentation de la fonction devient la description longue.
+
+<!--
+Dérouler le décorateur de haut en bas, une ligne à la fois, en faisant dire au
+groupe ce que le lecteur du schéma y gagne. Montrer /docs avant puis après
+summary, pour que le changement se voie dans la liste des routes. Insister sur
+responses : c'est la seule ligne qui apprenne au client qu'un 404 est possible.
+Terminer en dépliant la docstring dans l'interface, elle y est rendue en
+Markdown.
+-->
 
 ---
 
@@ -1155,8 +1251,25 @@ from fastapi import APIRouter, HTTPException
 router = APIRouter(prefix="/salles", tags=["Salles"])
 CATALOGUE = {1: {"nom": "Atlantique", "capacite": 12},
              2: {"nom": "Boréale", "capacite": 6}}
+```
 
+- Un préfixe posé ici décale toutes les adresses du routeur.
+- Le contrat se lit alors à deux endroits : le préfixe et le chemin.
 
+<!--
+Faire ouvrir le fichier du routeur et nommer les deux réglages passés à la
+construction. Demander ce que devient le chemin /{salle_id} une fois le préfixe
+appliqué, et faire écrire l'adresse complète au tableau avant de la montrer
+dans /docs. Signaler que le contrat se lit désormais à deux endroits et que la
+relecture doit faire la somme. Laisser le catalogue en mémoire tel quel, il ne
+change pas de cette diapositive à la suivante.
+-->
+
+---
+
+## Les deux routes du routeur
+
+```python
 @router.get("/grandes")
 def salles_grandes() -> list[dict]:
     return [s for s in CATALOGUE.values() if s["capacite"] >= 12]
@@ -1169,9 +1282,15 @@ def lire_salle(salle_id: int) -> dict:
     return CATALOGUE[salle_id]
 ```
 
-- Un préfixe posé ici décale toutes les adresses du routeur.
-- Le contrat se lit alors à deux endroits : le préfixe et le chemin.
 - Et la règle d'ordre du chapitre vaut à l'intérieur du routeur.
+
+<!--
+Faire lire les deux routes en vérifiant que la fixe précède la variable, comme
+dans le fichier principal. Demander ce qui se passe si l'ordre est inversé ici
+alors qu'il était bon là-bas, et faire constater que la règle ne se transporte
+pas avec le décorateur. Montrer dans /docs les adresses obtenues, préfixe
+compris, et l'étiquette posée une seule fois pour les deux.
+-->
 
 ---
 
@@ -1190,6 +1309,14 @@ app.include_router(salles.router)
 - Un routeur déclaré et jamais monté n'existe pas, et **aucune erreur ne le signale**.
 - Les étiquettes ne changent rien à la réponse, seulement le classement.
 - `from app.routers import salles` est un import absolu, compté depuis la racine.
+
+<!--
+Projeter le fichier principal tel qu'il doit finir, puis le commenter du bas
+vers le haut. Demander ce que rend l'API si include_router est oublié, et
+laisser le groupe découvrir qu'aucune erreur ne le signale. Faire l'essai : le
+serveur démarre, /docs ne montre aucune route des salles. Signaler enfin que
+l'import se compte depuis la racine du projet, pas depuis app/.
+-->
 
 ---
 
@@ -1271,6 +1398,15 @@ nom='Amphi B' capacite=40
 
 - Pydantic convertit ce qui peut l'être, puis refuse le reste.
 
+<!--
+Taper le modèle devant le groupe, sans constructeur ni série de if : la seule
+annotation porte le contrat. Faire annoncer la sortie avant d'exécuter, en
+demandant ce que vaut type(salle.capacite) quand le corps envoie "40". Faire
+nommer ce que BaseModel apporte d'office : constructeur, affichage, égalité,
+sérialisation. Signaler le piège de lecture : une chaîne convertie n'est pas
+une chaîne acceptée, et "quarante" tombera sur la validation.
+-->
+
 ---
 
 ## III. Ce qui ne passe pas lève une exception
@@ -1300,6 +1436,15 @@ $ python essai_erreurs.py
 ```
 
 - L'échec est une exception, jamais un `None` : on la traite à un seul endroit.
+
+<!--
+Poser la question avant d'exécuter : que rend Salle(**{"nom": "Amphi B"}) ?
+Le groupe répond souvent None ou False, et c'est là que l'exception surprend.
+Exécuter les deux corps et faire lire les deux lignes de sortie : un champ
+manquant, puis un type inconvertible, tous deux pris par le même except. Faire
+remarquer que detail["msg"] est en anglais et dépend de la version : c'est le
+type qu'un programme compare, jamais le message.
+-->
 
 ---
 
@@ -1353,6 +1498,15 @@ $ python essai_bornes.py
 - Une borne porte le nom de l'inégalité : `ge` et `le` larges, `gt` et `lt` strictes.
 - Elle refuse une valeur que le type, lui, accepte.
 
+<!--
+Écrire les deux bornes sous les yeux du groupe, puis demander si 501 est un
+entier valide : oui pour le type, non pour le contrat, et c'est tout l'écart à
+faire entendre. Faire lire le nom des règles dans la sortie, string_too_short
+et less_than_equal, et rappeler que ge et le sont larges quand gt et lt sont
+strictes. Signaler le décalage d'une place qu'introduit gt=1. Ici un seul
+défaut par corps, d'où errors()[0] ; le cas de plusieurs erreurs vient après.
+-->
+
 ---
 
 ## VII. Un format que la machine vérifie
@@ -1380,6 +1534,15 @@ $ python essai_format.py
 
 - Un motif se réserve à un format qu'une machine produit ou vérifie.
 - Pour du texte libre, la longueur suffit : un nom de salle n'a pas de motif.
+
+<!--
+Montrer le motif puis faire tester un vrai numéro écrit avec ses espaces :
+"06 12 34 56 78" est lisible par un humain et refusé par ^0\d{9}$. Faire dire
+au groupe ce que le motif laisse passer et ce qu'il interdit, plutôt que de
+faire réciter la syntaxe. Poser la question du nom de salle : aucun motif
+possible, la longueur suffit. Signaler qu'un motif se réserve à un format
+qu'une machine produit ou vérifie, jamais à du texte libre.
+-->
 
 ---
 
@@ -1424,6 +1587,14 @@ False
 
 - Le champ est ignoré en silence, et absent du corps traité.
 
+<!--
+Exécuter l'appel et faire commenter le False : le champ est entré sans bruit
+et n'a laissé aucune trace dans le modèle. Faire raconter au groupe ce que le
+client croit avoir envoyé, puisqu'il reçoit un succès. Signaler la faute de
+frappe voisine, capaciter pour capacite, qui produit exactement ce silence.
+Annoncer que la diapositive suivante ferme cette porte.
+-->
+
 ---
 
 ## XI. Fermer la porte aux champs inconnus
@@ -1454,6 +1625,14 @@ $ python essai_strict.py
 - `model_config` remplace la classe `Config` de Pydantic 1.
 - Ce réglage se pose sur un corps d'écriture, jamais sur un modèle de lecture.
 
+<!--
+Comparer les deux réglages côte à côte : même classe, un attribut de classe en
+plus, et le troisième argument cesse d'être ignoré. Insister sur le
+remplacement de class Config par model_config, que le groupe rencontrera dans
+du code Pydantic 1 trouvé en ligne. Poser la question du modèle de lecture :
+y mettre forbid ferait échouer toute ligne qui porte une colonne de plus.
+-->
+
 ---
 
 ## XII. Toutes les erreurs d'un coup
@@ -1478,6 +1657,14 @@ except ValidationError as erreur:
 ```
 
 - Pydantic n'abandonne pas au premier défaut : il valide l'objet entier.
+
+<!--
+Faire écrire le modèle complet avant l'appel : des bornes sur deux champs, le
+refus des inconnus, une seule construction. Demander combien de défauts cet
+appel va lever, et laisser le groupe hésiter entre un et trois. Faire exécuter
+la diapositive suivante pour la sortie. Signaler ce que cela change côté
+client : une seule correction de formulaire au lieu de trois allers-retours.
+-->
 
 ---
 
@@ -1546,6 +1733,15 @@ courriel='a@example.org' langue='fr' telephone=None second_courriel=None
 
 - Sans défaut, un champ **reste obligatoire**, même pour y mettre `null`.
 
+<!--
+Faire lire les quatre lignes du modèle une par une, en demandant pour chacune
+si la clé peut manquer. Le groupe se trompe presque toujours sur
+second_courriel : null est accepté, l'absence ne l'est pas. Exécuter le script
+et montrer les deux temps, le refus puis la construction qui passe avec un
+null explicite. Énoncer la règle de rédaction : qui peut manquer porte = None,
+qui doit être fourni n'en porte pas.
+-->
+
 ---
 
 ## XVII. Un défaut est une décision de contrat
@@ -1585,6 +1781,15 @@ $ python essai_absent.py
 
 - Écrire `None` sur un champ que personne n'a envoyé **écrase une valeur**.
 
+<!--
+Lancer les trois affichages et faire comparer les deux dictionnaires : le
+premier rend langue et telephone, le second seulement les clés reçues. Faire
+nommer ce que model_fields_set apporte en plus, et pourquoi sorted() rend la
+comparaison lisible. Poser la question de la mise à jour partielle : laquelle
+des deux lectures écrirait None sur un champ que personne n'a touché ? Toute
+la diapositive tient dans cette réponse.
+-->
+
 ---
 
 ## XIX. Une valeur construite à chaque instance
@@ -1613,6 +1818,15 @@ $ python essai_factory.py
 
 - Une liste écrite en défaut est **recopiée** : deux objets ne la partagent jamais.
 - `default_factory` dit l'intention ; `= []` se réserve aux défauts constants.
+
+<!--
+Rappeler le piège de Python pur, où une liste en défaut est partagée par tous
+les appels, puis faire prédire la seconde ligne de sortie : le groupe parie
+souvent sur ["urgent"]. Montrer le [] et en tirer la règle : Pydantic recopie
+la valeur pour chaque instance, donc le piège ne joue pas ici. Faire dire
+alors pourquoi default_factory reste la bonne écriture : elle dit l'intention,
+là où = [] laisse croire à un défaut constant.
+-->
 
 ---
 
@@ -1647,8 +1861,23 @@ app = FastAPI()
 class SalleBase(BaseModel):
     nom: str = Field(min_length=1, max_length=60)
     capacite: int = Field(ge=1, le=500)
+```
 
+- Les modèles vivent dans `main.py`, le fichier que lit le serveur.
 
+<!--
+Situer le fichier : main.py est celui que lit le serveur, et c'est là que
+vivent les modèles dans ce chapitre. Faire nommer, parmi les noms importés,
+ceux qui serviront plus loin dans le fichier, ConfigDict et ValidationError.
+Demander pourquoi une base plutôt que trois classes indépendantes, et faire
+répondre qu'une borne écrite deux fois finit par diverger.
+-->
+
+---
+
+## L'entrée refuse, la sortie ajoute
+
+```python
 class SalleCreate(SalleBase):
     model_config = ConfigDict(extra="forbid")
 
@@ -1657,7 +1886,16 @@ class SalleRead(SalleBase):
     id: int
 ```
 
-- Les trois classes vivent dans `main.py`, le fichier que lit le serveur.
+- L'entrée refuse les champs inconnus, la sortie ajoute l'identifiant.
+
+<!--
+Faire comparer les deux classes filles ligne à ligne et nommer ce que chacune
+ajoute à la base : un réglage d'un côté, un champ de l'autre. Faire dire qui
+refuse un id envoyé par un client, et constater que ce n'est pas une règle
+écrite pour id mais le réglage posé sur SalleCreate. Signaler ce que la base
+garantit pour la suite : les bornes sont écrites une fois, et un champ ajouté
+demain y arrive dans les deux modèles sans copie.
+-->
 
 ---
 
@@ -1704,6 +1942,16 @@ $ python essai_identifiant.py
 
 - Le script importe le modèle du projet : aucun `id` n'entre par le corps.
 
+<!--
+Faire remarquer le premier import du genre dans le chapitre : le script ne
+redéfinit pas le modèle, il prend celui du projet, donc il vérifie le vrai
+contrat. Demander qui décide de l'identifiant, et pourquoi le client ne peut
+pas le proposer. Exécuter et faire lire extra_forbidden : le refus ne vient
+pas d'une règle écrite pour id, mais du réglage posé sur la classe fille.
+Signaler la contrainte pratique : le script se lance dans le dossier de
+main.py, sinon l'import échoue avant toute validation.
+-->
+
 ---
 
 ## XXV. Ce que response_model fait
@@ -1742,6 +1990,15 @@ $ python essai_filtre.py
 
 - `model_validate` rend la sous-classe inchangée : Pydantic ne filtre pas là.
 - FastAPI filtre à la sérialisation : la même route rend `{"id": 1, "nom": "Amphi B"}`.
+
+<!--
+Poser la prédiction avant de lancer : le groupe attend un dictionnaire sans
+capacite, et la sortie le garde. Faire constater que model_validate reconnaît
+une sous-classe et la rend inchangée, donc que Pydantic ne filtre pas là. En
+tirer qui filtre vraiment : FastAPI, au moment de sérialiser la réponse.
+Signaler le prolongement coûteux, le modèle d'entrée déclaré en sortie, qui
+perd l'identifiant sans qu'aucun journal n'en garde trace.
+-->
 
 ---
 
@@ -1797,6 +2054,14 @@ Le premier segment suffit à savoir de quel côté de l'échange le contrat a c�
 - Un client pointe le champ fautif sans analyser de texte libre.
 - Rien à écrire de votre côté : c'est le comportement par défaut.
 
+<!--
+Montrer le corps tel qu'il sort, sans l'avoir écrit : c'est le comportement
+par défaut de FastAPI. Faire lire loc de gauche à droite et faire désigner le
+champ fautif par le groupe, sans regarder msg. Signaler le réflexe coûteux,
+écrire un handler maison pour un 422 déjà exploitable. Rappeler que le premier
+segment, body, dit de quel côté de l'échange le contrat a cédé.
+-->
+
 ---
 
 ## XXX. La forme d'une erreur de validation
@@ -1839,6 +2104,15 @@ def phrases(erreur: ValidationError) -> list[str]:
 - La table s'indexe sur `type`, jamais sur `msg`.
 - Le `msg` d'origine sert de repli : un message en anglais vaut mieux qu'un muet.
 
+<!--
+Écrire la table devant le groupe en partant des types déjà croisés, puis
+demander sur quelle clé indexer, type ou msg. Faire justifier le choix : msg
+est en anglais et reformulable d'une version à l'autre. Faire lire la fonction
+en insistant sur le repli MESSAGES.get(type, msg), qui évite le message muet.
+Signaler que la table ne couvre que les cas rencontrés et que le repli assume
+le reste.
+-->
+
 ---
 
 ## XXXII. L'essayer sur une erreur réelle
@@ -1868,6 +2142,14 @@ $ python essai_phrases.py
 
 - Le second cas n'est pas dans la table : le message d'origine le couvre.
 
+<!--
+Lancer le script et faire lire les deux sorties ensemble : la première corrige
+trois champs en une passe, la seconde sort en anglais. Faire chercher pourquoi
+avant de l'expliquer : le type de la seconde erreur n'est pas dans la table.
+Faire constater que le repli tient, et poser la question du choix inverse,
+taire l'erreur, qui donnerait au client un message vide.
+-->
+
 ---
 
 <!-- _class: exercise -->
@@ -1894,14 +2176,11 @@ $ python essai_phrases.py
 
 ## I. Quatre intentions, et parfois moins
 
-| Intention | Route | Succès |
-| --- | --- | --- |
-| lire la collection | `GET /salles` | `200` |
-| lire un élément | `GET /salles/12` | `200` |
-| créer | `POST /salles` | `201`, `Location` |
-| remplacer | `PUT /salles/12` | `200` |
-| modifier | `PATCH /salles/12` | `200` |
-| supprimer | `DELETE /salles/12` | `204` |
+| Intention | Route | Succès | Intention | Route | Succès |
+| --- | --- | --- | --- | --- | --- |
+| lire la collection | `GET /salles` | `200` | remplacer | `PUT /salles/12` | `200` |
+| lire un élément | `GET /salles/12` | `200` | modifier | `PATCH /salles/12` | `200` |
+| créer | `POST /salles` | `201`, `Location` | supprimer | `DELETE /salles/12` | `204` |
 
 - Le CRUD est quatre intentions, **pas quatre routes obligatoires**.
 - Une réservation ne se modifie pas : elle s'annule et se refait.
@@ -1985,6 +2264,10 @@ def supprimer_salle(salle_id: int) -> Response:
 - Annoter la fonction `-> None` laisse un `content-type: application/json` sans corps.
 - Déclarer un modèle de retour **empêche le démarrage** : `204 must not have a response body`.
 
+<!--
+Faire ouvrir /docs sur la route de suppression avant de lire le code : le groupe y voit le 204 annoncé, et rien sur le corps. Demander ce que rendrait la même route si elle retournait la salle supprimée, puis faire tomber le démarrage en déclarant ce modèle de retour. Faire rejouer la suppression sur le même identifiant, et faire nommer la fonction qui produit alors le 404. Terminer en comparant les en-têtes des deux écritures, celle annotée None et celle qui rend une Response.
+-->
+
 ---
 
 ## VIII. Le code de la création, exécutable
@@ -2003,8 +2286,17 @@ class SalleCreate(BaseModel):
 
 class SalleRead(SalleCreate):
     id: int
+```
 
+<!--
+Poser le décor avant la route : ces treize lignes ne portent aucun traitement, seulement les contrats et les imports. Faire nommer les deux modèles, puis faire dire lequel des deux porte l'identifiant et pourquoi l'héritage va dans ce sens et pas dans l'autre. Question à poser au groupe : que se passerait-il si le client choisissait lui-même son identifiant. Annoncer que la route de la diapositive suivante tient en douze lignes, stockage compris.
+-->
 
+---
+
+## La route de création, ligne par ligne
+
+```python
 router = APIRouter(prefix="/salles")
 SALLES: dict[int, SalleRead] = {}
 COMPTEUR = count(1)
@@ -2022,6 +2314,10 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 - L'identifiant vient de `next(COMPTEUR)`, **jamais du client**.
 - `Location` porte l'adresse de la ressource : le client enchaîne sans deviner.
 - Une fois créée, la ressource ne circule plus que par son adresse : `/salles/2`.
+
+<!--
+Lire le décorateur à voix haute : le code de statut et le modèle de retour s'y trouvent, le corps de la fonction n'en décide pas. Dérouler ensuite les quatre lignes du corps dans l'ordre, en s'arrêtant sur l'affectation dans SALLES avant la pose de Location. Faire constater que l'adresse rendue est relative, et demander ce que cela change derrière un mandataire inverse. Signaler le piège du champ id envoyé dans le corps : Pydantic l'écarte sans le refuser, et rien ne le signale.
+-->
 
 ---
 
@@ -2060,14 +2356,11 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 
 ## XII. Six codes, et qui les pose
 
-| Code | Produit par | Déclencheur |
-| --- | --- | --- |
-| `200` | FastAPI, par défaut | lecture, remplacement, modification |
-| `201` | vous, `status_code=201` | création réussie |
-| `204` | vous, `status_code=204` | suppression réussie |
-| `404` | vous, `HTTPException` | identifiant absent |
-| `422` | FastAPI, automatiquement | corps ou paramètre non conforme |
-| `500` | FastAPI, automatiquement | exception non prévue |
+| Code | Produit par | Déclencheur | Code | Produit par | Déclencheur |
+| --- | --- | --- | --- | --- | --- |
+| `200` | FastAPI, par défaut | lecture, remplacement, modification | `404` | vous, `HTTPException` | identifiant absent |
+| `201` | vous, `status_code=201` | création réussie | `422` | FastAPI, automatiquement | corps ou paramètre non conforme |
+| `204` | vous, `status_code=204` | suppression réussie | `500` | FastAPI, automatiquement | exception non prévue |
 
 - `500` n'est pas un refus, c'est **un refus oublié** quelque part.
 
@@ -2126,6 +2419,10 @@ curl -s -i http://127.0.0.1:8000/salles/99
 
 - Les onze appels du chapitre rendent : `200`, `201`, `200`, `404`, `422`, `422`.
 - Puis `422`, `200`, `204`, `404`, et enfin `307`.
+
+<!--
+Les quatre appels affichés ne sont que le début : faire rejouer les onze du chapitre, dans l'ordre, dans un second terminal. Faire prédire le code avant chaque appel, en insistant sur la seconde suppression et sur l'adresse à barre oblique finale. S'arrêter sur le 422 rendu par un identifiant qui n'est pas un entier, et faire lire path dans loc pour montrer que le refus porte sur la forme. Terminer sur le 307, en demandant ce qu'un client doit en faire.
+-->
 
 ---
 
@@ -2251,6 +2548,10 @@ class SalleDejaConnue(ErreurMetier):
 - La sous-classe ne déclare que son code.
 - Elle n'hérite pas d'`HTTPException` : rien ne la confond avec le transport.
 
+<!--
+Faire lire la diapositive à l'envers, en commençant par SalleDejaConnue, et demander ce qui manque : rien n'y décide le statut. La réponse est sur la classe de base, et c'est le point de la diapositive : le 409 est décidé une fois pour toutes les règles du chapitre. Poser ensuite la question du __init__ qui recopie le message, et faire dire ce que lirait le gestionnaire si self.message n'était pas posé. Signaler le piège de la sous-classe qui redéfinirait statut, elle sort du contrat commun sans que rien ne le signale.
+-->
+
 ---
 
 ## VI. Un code est un identifiant, pas une phrase
@@ -2301,6 +2602,10 @@ async def erreur_metier_handler(
 - Le décorateur porte sur la classe de base : les sous-classes en héritent.
 - Les deux paramètres sont imposés, même quand l'un ne sert pas encore.
 - Le statut vient de `exc.statut`, jamais d'une valeur écrite dans la route.
+
+<!--
+Faire lire la signature avant le corps, et demander pourquoi la requête est là alors que rien ne l'utilise encore : elle est imposée par le cadre, comme l'exception. Poser la question qui compte : que reçoit le client si l'on retire ces lignes, sur la même seconde création de A101. Laisser venir le 500 en texte brut, puis faire nommer ce qui a disparu, le code et le message, donc la différence entre un refus et une panne. Signaler le piège du 409 recopié dans le gestionnaire au lieu d'être lu sur l'exception : la première sous-classe qui déclarera un autre statut le rendra faux.
+-->
 
 ---
 
@@ -2358,6 +2663,8 @@ async def erreur_metier_handler(
 
 ## XIV. Une ligne de journal par refus
 
+Dans `main.py`, avec les autres imports :
+
 ```python
 import logging
 
@@ -2365,8 +2672,17 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 logger = logging.getLogger("reservation")
+```
 
+<!--
+Il ne s'agit pas encore de journaliser, seulement de préparer : faire constater au groupe qu'il n'y a ici ni règle ni route, deux imports et un journal nommé. Demander ce que change le nom passé à getLogger, et laisser venir : c'est lui qui apparaîtra devant chaque ligne dès que la journalisation sera configurée. Signaler le piège du moment, ces lignes ne produisent aucune sortie tant que rien ne les appelle, et un apprenant qui les ajoute seul attendra une ligne qui n'arrivera pas. Ne pas s'attarder sur les deux imports du transport, ils reviennent de la diapositive du gestionnaire.
+-->
 
+---
+
+## Le gestionnaire, avec sa ligne de journal
+
+```python
 @app.exception_handler(ErreurMetier)
 async def erreur_metier_handler(
     request: Request, exc: ErreurMetier
@@ -2380,6 +2696,10 @@ async def erreur_metier_handler(
         content={"code": exc.code, "message": exc.message},
     )
 ```
+
+<!--
+Rejouer deux créations du nom A101 : la première passe en silence, la seconde laisse une ligne sur la sortie d'erreur du terminal du serveur. Faire constater où elle s'écrit, dans le gestionnaire et non dans la route, ce qui la place au même endroit pour toutes les règles. Poser la question du niveau, pourquoi warning plutôt que info, et laisser le groupe peser le bruit d'un serveur en marche avant de trancher. Signaler ce qu'il ne faut pas ajouter à ce message, le corps de la requête en premier, et faire dire pourquoi : un journal se conserve, s'exporte et se lit par d'autres que vous.
+-->
 
 ---
 
@@ -2494,6 +2814,15 @@ CREATE TABLE livre (
 ```
 
 Chaque ligne est une décision : `NOT NULL` oblige, `PRIMARY KEY` identifie, `REFERENCES` relie. Ce SQL se vérifie dans le client `sqlite3` ; dans le projet, les mêmes tables naîtront du modèle SQLModel (chapitre 09).
+
+<!--
+Exécuter les deux CREATE TABLE dans le client sqlite3 plutôt que de les commenter
+à l'écran. Faire relire ensuite la définition ligne par ligne, en nommant la
+décision que chacune porte. Poser la question du nombre d'auteurs par livre : le
+schéma en accepte un seul, par la colonne auteur_id, et c'est cette limite que la
+section XII vient casser. Signaler au passage la convention du cours, tables au
+singulier et routes au pluriel, que le groupe confondra tôt ou tard.
+-->
 
 ---
 
@@ -2646,6 +2975,16 @@ INSERT INTO livre_auteur VALUES (3, 2);
 
 - L'unicité est tenue **par la base**, pas par la bonne volonté de l'appelant.
 
+<!--
+Dérouler le script dans l'ordre et faire désigner par le groupe, avant de la
+lancer, la ligne qui va être refusée. Le refus tombe sur la seconde insertion du
+couple, et le message nomme livre_id puis auteur_id : c'est la clé primaire
+composée qui tranche, et non un index ajouté pour l'occasion. Faire dire ce que
+le refus compare, la paire ou l'une de ses deux colonnes, car c'est là que le
+groupe se trompe. Rappeler que les lignes déjà insérées restent en place : seule
+la seconde insertion du couple est refusée.
+-->
+
 ---
 
 ## XV. Quand la liaison devient une entité
@@ -2694,6 +3033,16 @@ WHERE date_retour IS NULL OR date_retour != '2026-11-18';
 - L'emprunt non rendu n'est ni retenu ni signalé : la comparaison rend inconnu.
 - `NOT (date_retour = '2026-11-18')` ne corrige rien : l'inconnu **reste inconnu**.
 
+<!--
+Lancer la première requête sur les trois emprunts et faire compter les lignes
+rendues : une seule, alors que deux d'entre eux ne portent pas cette date.
+Demander où est passée la ligne manquante, puis écrire la seconde requête devant
+le groupe et constater qu'elle la ramène. Essayer ensuite la négation : le compte
+ne bouge pas, l'inconnu reste inconnu. Terminer sur le danger réel, un décompte
+qui annonce un emprunt là où il y en a deux, sans qu'aucune erreur ne se
+déclenche.
+-->
+
 ---
 
 ## XIX. Choisir la nullabilité
@@ -2708,14 +3057,11 @@ WHERE date_retour IS NULL OR date_retour != '2026-11-18';
 
 ## XX. Ce que les contraintes garantissent
 
-| Contrainte | Ce qu'elle garantit | Ce qu'elle ne fait pas |
-| --- | --- | --- |
-| `PRIMARY KEY` | une ligne identifiée, unique et non NULL | rien sur le sens de la valeur |
-| `NOT NULL` | une valeur toujours présente | rien sur sa validité |
-| `UNIQUE` | aucune répétition de la valeur | rien sur le format ni la casse |
-| `FOREIGN KEY` | la valeur existe dans la table visée | rien si le contrôle est désactivé |
-| `CHECK` | une condition simple, à chaque écriture | rien qui dépende d'une autre table |
-| `DEFAULT` | une valeur quand aucune n'est fournie | rien sur la suite |
+| Contrainte | Ce qu'elle garantit | Ce qu'elle ne fait pas | Contrainte | Ce qu'elle garantit | Ce qu'elle ne fait pas |
+| --- | --- | --- | --- | --- | --- |
+| `PRIMARY KEY` | une ligne identifiée, unique et non NULL | rien sur le sens de la valeur | `FOREIGN KEY` | la valeur existe dans la table visée | rien si le contrôle est désactivé |
+| `NOT NULL` | une valeur toujours présente | rien sur sa validité | `CHECK` | une condition simple, à chaque écriture | rien qui dépende d'une autre table |
+| `UNIQUE` | aucune répétition de la valeur | rien sur le format ni la casse | `DEFAULT` | une valeur quand aucune n'est fournie | rien sur la suite |
 
 ---
 
@@ -2768,6 +3114,15 @@ class Salle(SQLModel, table=True):
 - `id: int | None` accepte l'absence : c'est la base qui attribue la valeur.
 - `Field()` porte ce que l'annotation ne dit pas : clé, index, longueur.
 - Les guillemets de `list["Reservation"]` annoncent une classe définie plus bas.
+
+<!--
+Construire Salle en direct, puis retirer table=True et relancer : la classe
+n'apparaît plus dans le registre, et rien ne le signale. Faire nommer par le
+groupe les deux attributs qui ne viennent jamais d'un client, l'identifiant et
+la liste des réservations. Poser la question qui tranche : pourquoi id s'écrit
+int | None alors que la colonne sera NOT NULL. La réponse est que la base
+attribue la valeur à l'insertion, donc avant elle n'existe pas.
+-->
 
 ---
 
@@ -2850,6 +3205,16 @@ CREATE TABLE livre (
 - `titre` sort `NOT NULL`, `annee` ne l'est pas : l'annotation a décidé.
 - La nullabilité se lit dans l'annotation, et nulle part ailleurs.
 
+<!--
+Lancer le script avec echo=True et laisser le DDL défiler avant de le
+commenter. Faire repérer par le groupe la seule colonne qui accepte NULL, puis
+demander d'où vient cette différence : de l'annotation, pas du DDL. Signaler
+que titre sort en VARCHAR sans longueur parce qu'aucun max_length n'a été
+déclaré, et que même avec une longueur SQLite ne la tient pas. Le piège est de
+prendre le DDL pour une protection : il recopie une déclaration, il ne
+l'impose pas.
+-->
+
 ---
 
 ## VIII. Trois appels, trois façons d'atteindre une ligne
@@ -2866,6 +3231,16 @@ with Session(engine) as session:
 - `get` lit par clé primaire ; `exec` prend une requête écrite avec `select`.
 - `exec` rend un objet de résultat, pas une liste : d'où `all`, `first`, `one`.
 - `session.query`, héritée de SQLAlchemy, est obsolète et avertit à l'usage.
+
+<!--
+Exécuter les trois appels dans une même session et faire annoncer par le groupe
+ce que chacun rend, avant de montrer la réponse. Tenter ensuite
+session.exec(...)[0] : le résultat n'est pas une liste, l'index échoue, et
+c'est ce qui justifie all, first et one. Montrer que session.query fonctionne
+encore mais avertit, puis laisser le groupe trancher entre les deux écritures.
+Signaler que la diapositive suivante montre le cas où la ligne manque, car
+c'est là que le choix devient un contrat.
+-->
 
 ---
 
@@ -2989,6 +3364,17 @@ class Livre(SQLModel, table=True):
 - `list["Livre"]` est entre guillemets : la classe est définie plus bas.
 - `passive_deletes="all"` laisse la base trancher à la suppression.
 
+<!--
+Écrire les deux classes dans cet ordre, en s'arrêtant sur l'ordre lui-même :
+Auteur vient avant Livre, donc Livre n'existe pas encore quand Auteur le cite.
+Faire justifier par le groupe les guillemets de list["Livre"], et demander ce
+qui casserait sans eux. Montrer ensuite le piège mesuré en mettant l'union
+entière entre guillemets, auteur: "Auteur | None" : SQLAlchemy cherche une
+classe de ce nom et lève à la construction du premier objet. Terminer en
+faisant distinguer la colonne auteur_id de l'attribut auteur, que le groupe
+confond souvent.
+-->
+
 ---
 
 ## XVIII. Deux formes de relation, deux écritures
@@ -3077,6 +3463,16 @@ def active_les_cles_etrangeres(dbapi_connection, _record):
 
 - La fonction est appelée à chaque connexion ouverte, **pas une fois pour toutes**.
 
+<!--
+Ajouter le branchement devant le groupe, puis rejouer l'insertion d'un livre
+avec auteur_id = 99 : acceptée avant, refusée après. Faire lire le PRAGMA
+foreign_keys dans les deux cas, 0 puis 1, c'est la seule preuve que le réglage
+a pris. Demander pourquoi la fonction reçoit une connexion et non le moteur :
+le réglage vaut pour la connexion, donc une connexion ouverte avant le
+branchement ne l'a pas reçu. Le piège le plus coûteux est la suppression d'un
+auteur qui a encore des livres, acceptée sans un mot.
+-->
+
 ---
 
 ## XXIV. Ce que le réglage change, mesuré
@@ -3148,8 +3544,19 @@ engine = create_engine(
     "sqlite:///reservations.db",
     connect_args={"check_same_thread": False},
 )
+```
 
+- `check_same_thread=False` : SQLite refuse par défaut le changement de fil.
 
+<!--
+Ouvrir le fichier à la main devant le groupe, et faire nommer chaque import avant de l'écrire. Depends vient de FastAPI, Session et create_engine de SQLModel ; les deux autres attendent la diapositive suivante. Montrer que ces imports ne servent à rien pour l'instant, et que c'est voulu : un module s'écrit en tête avant d'être complet. Attirer l'attention sur le chemin relatif sqlite:///reservations.db : le fichier de base naît là où uvicorn démarre, pas dans le dossier du fichier. Poser la question avant de donner la réponse sur check_same_thread : pourquoi SQLite refuse-t-il par défaut qu'une connexion change de fil. Signaler que ce réglage est propre à ce moteur et ne se recopie sur aucun autre.
+-->
+
+---
+
+## `get_session` et le `SessionDep` qui l'annonce
+
+```python
 def get_session() -> Iterator[Session]:
     """Ouvre une session pour une requête, et la referme quoi qu'il arrive."""
     with Session(engine) as session:
@@ -3159,8 +3566,11 @@ def get_session() -> Iterator[Session]:
 SessionDep = Annotated[Session, Depends(get_session)]
 ```
 
-- `check_same_thread=False` : SQLite refuse par défaut le changement de fil.
 - Le `yield` sépare l'ouverture de la route de sa fermeture.
+
+<!--
+Faire lire la signature à voix haute : la fonction ne rend pas une session, elle en cède une, et Iterator[Session] le dit au lecteur comme au vérificateur de types. Montrer du doigt le yield : c'est là que FastAPI reprend la main pour toute la durée de la route, puis revient pour sortir du with. Demander ce qui tombe si le with disparaît, et laisser le groupe nommer la conséquence : une connexion qui ne revient jamais au moteur. Terminer sur SessionDep en précisant que cet alias n'ouvre rien : il annonce un type et sa dépendance, et évite de recopier Annotated[Session, Depends(get_session)] dans chaque route.
+-->
 
 ---
 
@@ -3188,6 +3598,10 @@ def lister_salles(session: SessionDep) -> list[Salle]:
 - C'est cette injection qui rend le moteur remplaçable (chapitre 12).
 - Ces imports plats supposent les quatre fichiers dans le même dossier.
 <div class="glossaire"><strong>injection</strong> : défaut où une valeur fournie par l'appelant devient du code exécuté.</div>
+
+<!--
+Écrire la route en direct, sans copier-coller : c'est la première route du projet qui touche la base, et le geste compte. Faire constater que le paramètre session arrive rempli alors que personne ne l'a appelé, puis demander par où il est passé. Demander ce qui arrive si quelqu'un remplace le paramètre par une session ouverte à la main en première ligne de la route, et faire trouver les deux défauts : elle ne se ferme plus, et la route se recouple au moteur. Terminer en faisant relire les deux types de la ligne, response_model=list[SalleRead] et -> list[Salle], et demander lequel sert à la lecture et lequel au client.
+-->
 
 ---
 
@@ -3231,8 +3645,21 @@ from schemas import SalleRead
 app = FastAPI()
 
 COLONNES_TRIABLES = {"nom": Salle.nom, "capacite": Salle.capacite}
+```
 
+<!--
+Poser le décor avant de montrer la route : cette diapositive n'est que le haut
+du fichier. Faire nommer par le groupe les trois imports locaux - database,
+modeles, schemas - et rappeler que main.py ne porte encore aucune logique
+métier. Annoncer que la route qui suit tient en dix-sept lignes et fait
+pourtant quatre choses : filtrer, trier, borner, rendre.
+-->
 
+---
+
+## Le corps de la route, ligne par ligne
+
+```python
 @app.get("/salles", response_model=list[SalleRead])
 def lister_salles(
     session: Annotated[Session, Depends(get_session)],
@@ -3254,6 +3681,15 @@ def lister_salles(
 
 - Un paramètre laissé à `None` n'ajoute aucune condition.
 - **Sans borne**, un client demande un million de lignes et la base les lit.
+
+<!--
+Dérouler la signature de haut en bas : la dépendance qui ouvre la session, puis
+les quatre paramètres de requête et leurs valeurs par défaut. Marquer un temps
+sur limit : c'est Query(ge=1, le=100) qui borne, pas le corps de la fonction.
+Faire remarquer que le filtre ne s'ajoute que si capacite_min est fourni : le if
+est la condition elle-même. Terminer sur COLONNES_TRIABLES.get(tri, Salle.nom) :
+le client choisit une clé, jamais un nom de colonne.
+-->
 
 ---
 
@@ -3290,15 +3726,13 @@ def lister_salles(
 
 ## XI. Quatre refus métier, une enveloppe
 
-| Situation | Code | Corps |
-| --- | --- | --- |
-| la salle est déjà connue | `409` | `salle_deja_connue` |
-| la plage chevauche une réservation de la salle | `409` | `salle_indisponible` |
-| l'effectif dépasse la capacité de la salle | `409` | `capacite_depassee` |
-| l'annulation vise une réservation dont le début est passé | `409` | `annulation_tardive` |
-| le corps de la requête est invalide | `422` | `validation` |
+| Situation | Code | Corps | Situation | Code | Corps |
+| --- | --- | --- | --- | --- | --- |
+| la salle est déjà connue | `409` | `salle_deja_connue` | l'annulation vise une réservation dont le début est passé | `409` | `annulation_tardive` |
+| la plage chevauche une réservation de la salle | `409` | `salle_indisponible` | le corps de la requête est invalide | `422` | `validation` |
+| l'effectif dépasse la capacité de la salle | `409` | `capacite_depassee` | | | |
 
-- Le refus métier et l'erreur de validation n'ont **pas le même statut**.
+- `409` pour ces quatre refus, `422` et le code `validation` pour un corps invalide.
 - Ils partagent la même enveloppe, et le client la lit de même.
 - Message mesuré d'un recouvrement : "Cette salle est déjà réservée sur cette plage."
 
@@ -3332,6 +3766,10 @@ def lister_salles(
 - Un `422` : la syntaxe est correcte, le contenu est refusé par le contrat.
 - Le `422` ajoute sous `details` la liste des champs en cause.
 - Le `409` porte son code et son message, sans autre clé.
+
+<!--
+Sortir ce corps d'un vrai appel sur la route de création, et le lire ligne par ligne sans le commenter d'abord. Faire repérer la clé que les autres refus n'ont pas, details, et demander à quoi elle sert côté client. Poser la question du champ : pourquoi corps et non fin, alors que c'est bien la fin qui est fautive. La réponse est dans le validateur, le refus porte sur la comparaison des deux horodatages, et le gestionnaire nomme corps tout défaut de modèle. Prévenir que la phrase anglaise Value error vient du validateur : elle changera avec le code, et aucun client ne doit s'y accrocher.
+-->
 
 ---
 
@@ -3368,6 +3806,10 @@ session.refresh(reservation)
 - `409` ensuite : le corps est valide, c'est l'état de la base qui refuse.
 - `from erreur` pour finir : la cause reste aux journaux, pas dans la réponse.
 
+<!--
+Ne pas dicter ce bloc : le faire écrire par le groupe, une ligne à la fois, et compter les gestes à la fin. Demander ce qui casse si le rollback passe après le raise, puis montrer la session devenue inutilisable pour la fin de la requête. Poser la vraie question de la diapositive : pourquoi 409 alors que le corps envoyé était valide, et faire écarter 422 puis 400 par le groupe. Terminer sur from erreur en ouvrant les journaux du serveur : la cause y est, la réponse ne la porte pas.
+-->
+
 ---
 
 ## XVI. Un `SELECT` avant l'`INSERT` ne garantit rien
@@ -3398,6 +3840,10 @@ session.exec(select(Reservation).where(Reservation.demandeur == demandeur))
 - Avec la seconde, la valeur est comparée telle quelle et ne trouve rien.
 - Le tri suit la même règle : une colonne traduite, jamais reçue.
 
+<!--
+Faire écrire les deux lignes côte à côte, puis demander au groupe de prédire la requête que chacune envoie à la base. Rejouer la première avec la valeur `Camille' OR '1'='1` et laisser la base répondre, au lieu de l'annoncer. Nommer le point qui se rate : la f-string n'est pas le problème en soi, c'est la valeur qui devient de la syntaxe. Relier au tri de la diapositive VIII, en faisant redire par où la colonne est passée avant d'arriver dans l'order_by. Rappeler qu'un paramètre lié ne protège que les valeurs, et qu'un nom de table ou de colonne ne passe jamais par lui.
+-->
+
 ---
 
 ## XVIII. Le chargement différé, et le N+1
@@ -3426,6 +3872,10 @@ reservations = session.exec(statement).all()
 - `selectinload` charge toutes les salles en une seconde requête.
 - Sur un objet détaché, la relation lève : la route charge ce qu'elle sérialise.
 - L'ORM ne charge pas ce qu'on ne lui demande pas : ça se paie à la lecture.
+
+<!--
+Revenir au schéma de la diapositive précédente et faire compter à voix haute les requêtes d'une liste de cent réservations. Ajouter ensuite la seule ligne qui change tout, en précisant qu'elle ne raccourcit pas le code : elle change ce qu'il demande. Réafficher les requêtes avec echo=True sur le moteur, et faire recompter : deux, quel que soit le nombre de lignes. Faire le lien avec la route de la diapositive IV, list[SalleRead] ne demande aucune relation, et c'est pour cela qu'elle rend ses salles sans charger davantage.
+-->
 
 ---
 
@@ -3586,6 +4036,16 @@ app.include_router(reservations.router, prefix=API_PREFIX)
 - Le chemin vide `""` donne `/reservations` ; `"/"` donnerait une redirection `307`.
 - Deux routes sur la même adresse : la première déclarée gagne, **l'ordre tranche**.
 
+<!--
+Ouvrir app/main.py dans l'IDE plutôt que de le projeter fini : neuf lignes, et
+c'est l'écart avec le fichier unique du chapitre 10 qui porte. Faire nommer les
+trois imports et constater qu'aucun ne touche la base ni un modèle. Demander ce
+que produit un routeur déclaré mais jamais monté, laisser chercher, puis
+trancher : rien, aucune erreur, l'adresse n'existe pas. Signaler le piège du
+préfixe posé deux fois : l'adresse publiée se décale, et c'est la table de /docs
+qui le montre.
+-->
+
 ---
 
 ## IX. Importer dans un paquet : absolu ou relatif
@@ -3645,6 +4105,16 @@ SQL_ECHO = os.environ.get("SQL_ECHO", "false").lower() == "true"
 - Le défaut doit rester non sensible, et rester lisible dans le dépôt.
 - Une valeur lue une fois au démarrage est figée jusqu'au prochain : c'est un choix.
 
+<!--
+Écrire ce fichier devant le groupe, une ligne à la fois, plutôt que l'afficher
+déjà fait : chaque ligne se justifie en une phrase. Faire nommer les trois
+valeurs lues et le défaut de chacune, puis demander d'où vient la valeur quand
+le shell et le fichier .env la donnent tous les deux. Faire remarquer que
+load_dotenv() précède les lectures : placé après, il ne servirait à rien et rien
+ne le signalerait. Signaler que SQL_ECHO sort de l'environnement en texte, et
+que la comparaison à "true" est le vrai typage de cette ligne.
+-->
+
 ---
 
 ## XIII. Le chemin d'une variable d'environnement
@@ -3700,6 +4170,17 @@ def get_session() -> Iterator[Session]:
     with Session(engine) as session:
         yield session
 ```
+
+<!--
+Montrer ce module avant les routeurs : c'est lui qu'on écrit en premier, et il
+tient seul. Descendre les lignes en deux temps, les imports puis create_engine,
+et faire dire au groupe ce qui se passe vraiment à l'exécution de ces dix-sept
+lignes, à savoir rien du côté de la base. Demander ce que devient la session
+quand la route lève, puis faire nommer ce dont la dépendance ne s'occupe pas :
+le commit. Signaler le piège de check_same_thread, propre à SQLite, qui trompe
+si on le recopie sur un autre moteur. Terminer en annonçant que SessionDep
+arrive sur la diapositive suivante.
+-->
 
 ---
 
@@ -3865,6 +4346,16 @@ def test_lister_salles_vide() -> None:
 - Sans override, ce client lit **la base de développement** : le `[]` dépend de son contenu.
 - La réponse rend `status_code`, `json()` et `text`, comme une vraie réponse.
 
+<!--
+Montrer que TestClient(app) reçoit l'application et jamais une adresse : c'est ce
+qui dispense de lancer uvicorn. Faire nommer au groupe ce que ce client traverse
+encore et ce qu'il court-circuite, le routage et la validation d'un côté, le
+transport de l'autre. Poser la question du [] attendu : sur une base de
+développement déjà remplie, ce test échoue alors que l'API est juste. Signaler le
+piège mesuré au chapitre 11, un 500 sur no such table: reservation quand
+python -m app.db.init n'a pas été lancé, et annoncer que la section V en affranchit.
+-->
+
 ---
 
 ## XI. Ce que le client de test fait vraiment
@@ -3926,6 +4417,16 @@ assert detail[0]["loc"] == ["body", "salle_id"]
 - `loc` est le chemin lu par un programme ; `msg` est une phrase pour un humain.
 - Chaque entrée porte aussi la valeur reçue, omise dans cet extrait.
 
+<!--
+Faire lire la réponse de haut en bas, en nommant les trois clés affichées : type
+dit la nature de l'erreur, loc son emplacement, msg sa formulation. Insister sur
+loc, seul chemin qu'un programme peut lire, et rappeler que msg change d'une
+version de Pydantic à l'autre. Demander au groupe laquelle des trois il mettrait
+dans une assertion, puis laisser la réponse venir avant de trancher sur loc.
+Signaler que la valeur reçue, absente de cet extrait, accompagne chaque entrée
+dans une vraie réponse.
+-->
+
 ---
 
 ## XV. Pourquoi une base de test
@@ -3958,6 +4459,17 @@ MOTEUR_TEST = create_engine(
 - `"sqlite://"` désigne une base en mémoire : aucun fichier à nettoyer après coup.
 - `StaticPool` garde une seule connexion ; sinon, chaque accès **ouvrirait une base vide**.
 
+<!--
+Faire remarquer que ce bloc est le haut du même fichier de test, complété : les
+imports reviennent, l'objet construit change. Poser la question du deuxième accès
+sans StaticPool, et laisser le groupe répondre avant de dire qu'il ouvrirait une
+base neuve, donc vide. Signaler que le moteur vit aussi longtemps que le
+processus : rien n'est remis à zéro ici, la remise à zéro arrive sur la
+diapositive suivante. Faire lire le commentaire du fichier, une base en mémoire
+conservée d'une session à l'autre, et demander ce que cela implique pour un
+second test.
+-->
+
 ---
 
 ## XVII. La session de test, et le client neuf
@@ -3981,6 +4493,16 @@ def client_de_test() -> TestClient:
 - Le remplacement est consulté à chaque requête, pas à la construction du client.
 - Un client créé au niveau du module ne déclenche **jamais** la remise à zéro.
 
+<!--
+Suivre les deux fonctions dans l'ordre : la dépendance qui rend une session, puis
+la fabrique de client qui vide, recrée et branche le remplacement. Insister sur
+l'ordre drop_all puis create_all, et sur le fait que le remplacement est lu à
+chaque requête, pas à la construction du client. Signaler le piège de la
+diapositive X : un client créé au niveau du module ne passe jamais par
+client_de_test(), et son verdict dépend encore de l'état du poste. Demander au
+groupe où appeler client_de_test() pour qu'il s'exécute avant chaque test.
+-->
+
 ---
 
 ## XVIII. Le trajet complet, du test à la base
@@ -3995,13 +4517,11 @@ def client_de_test() -> TestClient:
 
 ## XIX. Ce que la base de test ne prouve pas
 
-| Limite | Ce qui échappe au test |
-| --- | --- |
-| Le schéma vient du code, pas de la base réelle | une migration oubliée n'apparaît pas ici |
-| SQLite n'impose pas les clés étrangères par défaut | une réservation vers une salle absente passe |
-| Deux tests partagent la même base | l'isolation dépend de `drop_all`, pas du test |
-| Aucune couverture n'est mesurée | une route jamais appelée ne laisse aucune trace |
-| Le transport n'est pas testé | ni port, ni uvicorn, ni conteneur |
+| Limite | Ce qui échappe au test | Limite | Ce qui échappe au test |
+| --- | --- | --- | --- |
+| Le schéma vient du code, pas de la base réelle | une migration oubliée n'apparaît pas ici | Aucune couverture n'est mesurée | une route jamais appelée ne laisse aucune trace |
+| SQLite n'impose pas les clés étrangères par défaut | une réservation vers une salle absente passe | Le transport n'est pas testé | ni port, ni uvicorn, ni conteneur |
+| Deux tests partagent la même base | l'isolation dépend de `drop_all`, pas du test | | |
 
 ---
 
@@ -4055,6 +4575,13 @@ uvicorn app.main:app --port 8000
 - Sans dossier `data/`, l'échec est net : `unable to open database file`.
 - La base ne se versionne pas : `.gitignore` porte `data/*.db`, `.env`, `.venv/`.
 
+<!--
+Lancer l'API depuis la racine du projet pour montrer qu'elle démarre sans rien de plus.
+Refaire le lancement depuis un sous-dossier, sans changer une ligne, et laisser le groupe lire l'erreur à voix haute.
+Demander ce qu'ils vérifieraient en premier, du dossier ou des droits d'écriture, puisque ce message couvre les deux causes.
+Signaler enfin que l'initialisation des tables se lance avant le premier appel à l'API, jamais après.
+-->
+
 ---
 
 ## III. Trois objets, et deux façons de monter un dossier
@@ -4084,15 +4611,12 @@ uvicorn app.main:app --port 8000
 
 ## VI. Les sept instructions du Dockerfile
 
-| Instruction | Rôle |
-| --- | --- |
-| `FROM` | l'image de départ |
-| `ENV` | des variables valables à la construction et au lancement |
-| `WORKDIR` | le répertoire de travail, ancrage des chemins relatifs |
-| `COPY` | des fichiers du projet dans l'image |
-| `RUN` | une commande pendant la construction |
-| `EXPOSE` | le port écouté, à titre documentaire |
-| `CMD` | la commande lancée au démarrage |
+| Instruction | Rôle | Instruction | Rôle |
+| --- | --- | --- | --- |
+| `FROM` | l'image de départ | `RUN` | une commande pendant la construction |
+| `ENV` | des variables valables à la construction et au lancement | `EXPOSE` | le port écouté, à titre documentaire |
+| `WORKDIR` | le répertoire de travail, ancrage des chemins relatifs | `CMD` | la commande lancée au démarrage |
+| `COPY` | des fichiers du projet dans l'image | | |
 
 `RUN pip install -r requirements-dev.txt` : l'image installe aussi les outils de test.
 
@@ -4131,6 +4655,13 @@ docker run --rm -p 8000:8000 reservation-api:0.1
 - `RUN mkdir -p /app/data` : SQLite ne crée pas les dossiers, et `data` est exclu.
 - `PYTHONUNBUFFERED=1` : sans elle, les journaux arrivent **en retard, ou jamais**.
 
+<!--
+Construire l'image devant le groupe, puis relancer la même construction sans rien modifier et faire constater les couches réutilisées.
+Demander à quoi sert le point final de la commande de construction, que peu de gens devinent.
+Lancer le conteneur et ouvrir la documentation interactive depuis le poste.
+Poser la question qui compte : que faudrait-il de plus si le serveur restait attaché à la boucle locale du conteneur ?
+-->
+
 ---
 
 ## IX. Exclure ce qui n'a rien à faire dans l'image
@@ -4146,6 +4677,13 @@ data
 ```
 
 `tests` n'y figure pas : l'atelier exécute les tests dans le conteneur.
+
+<!--
+Faire ouvrir le `.dockerignore` et le Dockerfile côte à côte, puis demander ce qui est filtré, du contexte envoyé au démon ou de l'image finie.
+Poser la question inverse : lequel de ces noms, s'il manquait, casserait l'atelier plutôt que la construction ?
+Faire justifier par le groupe l'absence de `tests` dans la liste, qui passe inaperçue.
+Signaler qu'un dossier lourd laissé ici alourdit chaque construction sans rien changer à l'image finale.
+-->
 
 ---
 
@@ -4202,6 +4740,13 @@ docker compose up --build
 - `ports` publie `8000` du poste vers `8000` du conteneur.
 - `environment` fixe la configuration, `volumes` monte `data/` : la base **survit au `down`**.
 - La clé `version:` est obsolète : Compose l'ignore et affiche un avertissement.
+
+<!--
+Monter le service devant le groupe, appeler une route, puis tout arrêter et remonter : les lignes écrites sont toujours là.
+Demander d'où vient cette survie, alors que la valeur de la base est la même que sur le poste et ne dit rien du conteneur.
+Faire relire le fichier pour trouver la seule ligne qui l'explique.
+Signaler qu'un service unique n'a pas de réseau à déclarer, et que le jour où la base devient un serveur, ce fichier change de nature.
+-->
 
 ---
 
@@ -4287,16 +4832,13 @@ docker compose run --rm api python -m pytest
 
 ## XX. Le contrat, en six routes
 
-| Méthode | Route | Succès | Refus |
-| --- | --- | --- | --- |
-| `GET` | `/salles` | `200` | - |
-| `POST` | `/salles` | `201` | `422` |
-| `POST` | `/reservations` | `201` | `404`, `409`, `422` |
-| `GET` | `/reservations/{id}` | `200` | `404` |
-| `DELETE` | `/reservations/{id}` | `204` | `404`, `409` |
-| `GET` | `/salles/{id}/reservations` | `200` | `404` |
+| Méthode | Route | Succès | Refus | Méthode | Route | Succès | Refus |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `GET` | `/salles` | `200` | - | `GET` | `/reservations/{id}` | `200` | `404` |
+| `POST` | `/salles` | `201` | `422` | `DELETE` | `/reservations/{id}` | `204` | `404`, `409` |
+| `POST` | `/reservations` | `201` | `404`, `409`, `422` | `GET` | `/salles/{id}/reservations` | `200` | `404` |
 
-Quatre `409`, chacun son code : `salle_deja_connue`, `salle_indisponible`, `capacite_depassee`, `annulation_tardive`.
+Trois `409`, chacun son code : `salle_indisponible`, `capacite_depassee`, `annulation_tardive`.
 
 La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas une liste vide.
 
