@@ -14,7 +14,7 @@ course:
   RNCPBloc: ## liste éventuelle des blocs optionnels visés, titre suivi du bloc (exemple EISI-devpops : RNCP40573BC06)
             ## cette liste peut être vide
     []
-  timing: 4 ## durée prévue en jours
+  timing: 3 ## durée prévue en jours
   location: "mixte" ## facultatif : "présentiel", "distanciel" ou "mixte" (défaut : "mixte")
   supervision: "formateur" ## facultatif : "formateur" (avec formateur ou formatrice), "autonomie",
                            ## ou "autoformation" (auto-formation connexe à un cours) ; défaut : "formateur"
