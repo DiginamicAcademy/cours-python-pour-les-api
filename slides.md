@@ -82,11 +82,11 @@ footer: "![height:20px](assets/Logo-diginamic-color-blk.png)"
 
 | # | Chapitre | # | Chapitre |
 | --- | --- | --- | --- |
-| 01 | Ce qu'est une API | 06 | Organiser le code en routeurs |
-| 02 | Composantes de HTTP | 07 | Hiérarchisation des schémas |
-| 03 | Conception d'une API REST | 08 | Middleware |
-| 04 | Du JSON à une API qui tourne | 09 | Configuration et structure d'un projet |
-| 05 | Documentation des routes | 10 | Rappel Docker et exécution locale |
+| 01 | Ce qu'est une API | 06 | Pydantic : validation et sérialisation |
+| 02 | HTTP pour les API | 07 | Construire un CRUD et choisir les codes HTTP |
+| 03 | Écrire une API REST | 08 | Erreurs, exceptions et validation métier |
+| 04 | JSON et première API avec FastAPI | 09 | Configuration et structure d'un projet d'API |
+| 05 | Routes, paramètres et documentation automatique | 10 | Rappel Docker et exécution locale |
 
 ---
 
@@ -160,10 +160,10 @@ Ce qui n'est pas vérifié est supposé, et une supposition ne se transmet pas �
 ---
 
 <!-- _class: intercalaire -->
-<!-- header: "02 - Composantes de HTTP" -->
+<!-- header: "02 - HTTP pour les API" -->
 <!-- _header: "" -->
 
-# 02 - Composantes de HTTP
+# 02 - HTTP pour les API
 
 ---
 
@@ -316,10 +316,10 @@ groupe : pourquoi parse_qs rend-il une liste plutôt qu'une seule valeur ?
 ---
 
 <!-- _class: intercalaire -->
-<!-- header: "03 - Conception d'une API REST" -->
+<!-- header: "03 - Écrire une API REST" -->
 <!-- _header: "" -->
 
-# 03 - Conception d'une API REST
+# 03 - Écrire une API REST
 
 
 ---
@@ -393,10 +393,10 @@ Une API volontairement cassée à juger, la même à corriger, puis à compléte
 ---
 
 <!-- _class: intercalaire -->
-<!-- header: "04 - Du JSON à une API qui tourne" -->
+<!-- header: "04 - JSON et première API avec FastAPI" -->
 <!-- _header: "" -->
 
-# 04 - Du JSON à une API qui tourne
+# 04 - JSON et première API avec FastAPI
 
 
 
@@ -709,10 +709,10 @@ Sans `--port`, Uvicorn écoute sur `8000` ; sans `--host`, sur `127.0.0.1`.
 ---
 
 <!-- _class: intercalaire -->
-<!-- header: "05 - Documentation des routes" -->
+<!-- header: "05 - Routes, paramètres et documentation automatique" -->
 <!-- _header: "" -->
 
-# 05 - Documentation des routes
+# 05 - Routes, paramètres et documentation automatique
 
 ---
 
@@ -867,16 +867,7 @@ Markdown.
 
 ---
 
-<!-- _class: intercalaire -->
-<!-- header: "06 - Organiser le code en routeurs" -->
-<!-- _header: "" -->
-
-# 06 - Organiser le code en routeurs
-
----
-
-
-## I. L'arborescence du projet
+## VI. L'arborescence du projet
 
 ![La racine du projet, le paquet app, le routeur monté, et le lancement du serveur](assets/deck/ch04-arborescence.svg)
 
@@ -887,7 +878,7 @@ Markdown.
 ---
 
 
-## II. Un routeur par domaine
+## VII. Un routeur par domaine
 
 ```python
 # app/routers/salles.py
@@ -917,7 +908,7 @@ la somme.
 ---
 
 
-## III. Le fichier principal assemble
+## VIII. Le fichier principal assemble
 
 ```python
 # app/main.py
@@ -946,7 +937,7 @@ l'import se compte depuis la racine du projet, pas depuis app/.
 
 <!-- _class: exercise -->
 
-## IV. Exercices du chapitre 6
+## IX. Exercices du chapitre 5
 
 Énoncés et corrigés : [exercices 8 et 9](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/05-routes-parametres-et-documentation.md#05-exercices).
 
@@ -956,10 +947,10 @@ l'import se compte depuis la racine du projet, pas depuis app/.
 ---
 
 <!-- _class: intercalaire -->
-<!-- header: "07 - Hiérarchisation des schémas" -->
+<!-- header: "06 - Pydantic : validation et sérialisation" -->
 <!-- _header: "" -->
 
-# 07 - Hiérarchisation des schémas
+# 06 - Pydantic : validation et sérialisation
 
 
 
@@ -1038,7 +1029,7 @@ def creer_salle(corps: SalleCreate) -> SalleRead:
 
 <!-- _class: exercise -->
 
-## V. Exercices du chapitre 7
+## V. Exercices du chapitre 6
 
 Énoncés et corrigés : [exercices 10 et 11](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/06-pydantic-validation-serialisation.md#06-exercices).
 
@@ -1048,10 +1039,27 @@ def creer_salle(corps: SalleCreate) -> SalleRead:
 ---
 
 <!-- _class: intercalaire -->
-<!-- header: "08 - Middleware" -->
+<!-- header: "07 - Construire un CRUD et choisir les codes HTTP" -->
 <!-- _header: "" -->
 
-# 08 - Middleware
+# 07 - Construire un CRUD et choisir les codes HTTP
+
+---
+
+
+## Ce chapitre se lit dans le support écrit
+
+Chapitre complet : [07 - Construire un CRUD et choisir les codes HTTP](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/07-crud-et-codes-http.md).
+
+- Exercices 12, 13 et 14 : [énoncés et corrigés](https://github.com/DiginamicAcademy/cours-python-pour-les-api/blob/main/07-crud-et-codes-http.md#07-exercices).
+
+---
+
+<!-- _class: intercalaire -->
+<!-- header: "08 - Erreurs, exceptions et validation métier" -->
+<!-- _header: "" -->
+
+# 08 - Erreurs, exceptions et validation métier
 
 ---
 
@@ -1210,6 +1218,7 @@ declarations et relire la trace avant de conclure.
 
 ---
 
+<!-- _class: intercalaire -->
 <!-- header: "09 - Configuration et structure d'un projet d'API" -->
 <!-- _header: "" -->
 
