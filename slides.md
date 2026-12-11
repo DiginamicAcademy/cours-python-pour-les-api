@@ -1021,6 +1021,7 @@ def remplacer_salle(salle_id: int, salle: SalleCreate, notifier: bool = False) -
 - `salle_id` porte le nom du paramètre d'adresse : il vient du chemin.
 - `salle` est un modèle Pydantic : il vient du corps.
 - `notifier` n'est **ni l'un ni l'autre** : il devient paramètre de requête.
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X PUT "http://127.0.0.1:8000/salles/1?notifier=true" -H "Content-Type: application/json" -d '{"nom": "Atlantique", "capacite": 20}'</code> → <code>200</code> et les trois valeurs réunies</div>
 
 <!--
 Écrire cette route au clavier devant le groupe, sans la projeter déjà remplie.
@@ -1041,6 +1042,14 @@ n'arrive jamais et un paramètre de requête prend sa place.
 - Le client attendait une liste, il reçoit un refus de validation.
 - Un `422` (Unprocessable Content) est rendu par le cadre, avant votre fonction.
 - Son `loc` commence par `path` : il désigne l'adresse, pas le corps envoyé.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles/abc</code> → <code>422</code> et l'erreur de conversion sur <code>salle_id</code>, sans appel de la fonction</div>
+
+<!--
+Faire l'essai d'abord avec une adresse fixe déclarée sous /salles/{salle_id} :
+le segment tombe dans la conversion en entier. La commande ci-dessus montre le
+même refus sur un segment qui n'est pas un nombre. Faire lire loc à voix haute
+et constater qu'il commence par path.
+-->
 
 ---
 
@@ -1086,6 +1095,7 @@ def lire_salle(salle_id: int) -> dict:
 ```
 
 - Les routes sont comparées dans l'ordre de déclaration : la première qui correspond gagne.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles/grandes</code> → <code>200</code> et la liste des salles d'au moins 12 places</div>
 
 <!--
 Montrer les deux décorateurs l'un sous l'autre et faire lire l'ordre à voix
@@ -1139,6 +1149,7 @@ def lister_salles(
 
 - `ge`, `gt`, `le`, `lt`, `max_length` sont vérifiés **avant votre fonction**.
 - Le refus sort en `422`, avec le chemin du champ fautif.
+<div class="demo"><strong>À tester</strong> : <code>curl -i "http://127.0.0.1:8000/salles?capacite_min=10&page=2"</code> → <code>200</code> et l'objet des paramètres reçus</div>
 
 <!--
 Faire lire l'annotation avant le corps de la fonction : la borne est écrite là,
@@ -1160,6 +1171,13 @@ défaut de la signature : elle fonctionne encore, mais ne se produit plus.
 - Une valeur hors bornes rend `422` et non `400` : la forme est bonne, la valeur non.
 
 > Une borne écrite dans la déclaration est une **ligne de contrat** ; une borne vérifiée dans le corps est une ligne de code que quelqu'un oubliera.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles/0</code> → <code>422</code> et le refus de la borne, avant l'appel de la fonction</div>
+
+<!--
+Faire annoncer le code de statut par le groupe avant de lancer la commande,
+puis lire dans le corps du refus la borne exacte et le champ qui la porte.
+Rappeler que le cadre n'a pas interrogé la ressource : il a refusé la forme.
+-->
 
 ---
 
@@ -1268,6 +1286,7 @@ def lire_salle(salle_id: int) -> dict:
 
 - `tags` regroupe les routes sous une même étiquette dans l'interface.
 - La chaîne de documentation de la fonction devient la description longue.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles/99</code> → <code>404</code> et <code>{"detail": "Salle inconnue"}</code></div>
 
 <!--
 Dérouler le décorateur de haut en bas, une ligne à la fois, en faisant dire au
@@ -1334,6 +1353,7 @@ def lire_salle(salle_id: int) -> dict:
 ```
 
 - Et la règle d'ordre du chapitre vaut à l'intérieur du routeur.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles/1</code> → <code>200</code> et la salle 1, <code>Atlantique</code></div>
 
 <!--
 Faire lire les deux routes en vérifiant que la fixe précède la variable, comme
@@ -1968,6 +1988,7 @@ POST /salles   {"nom": "Amphi B", "capacite": 40}
 ```
 
 - Le corps reçu devient un objet validé ; la réponse sort par son modèle.
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X POST http://127.0.0.1:8000/salles -H "Content-Type: application/json" -d '{"nom": "Amphi B", "capacite": 40}'</code> → <code>201</code> et <code>{"nom": "Amphi B", "capacite": 40, "id": 1}</code></div>
 
 ---
 
@@ -2072,6 +2093,7 @@ GET /salles/1
 
 - Le serveur a promis une forme : ici, échouer est le bon comportement.
 - Mieux vaut une erreur visible qu'une réponse incomplète.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles/1</code> → <code>500</code> et un <code>detail</code> qui nomme les deux champs manquants, nom et capacite</div>
 
 ---
 
@@ -2104,6 +2126,7 @@ Le premier segment suffit à savoir de quel côté de l'échange le contrat a c�
 - `loc` commence par `body`, puis donne le chemin dans le corps.
 - Un client pointe le champ fautif sans analyser de texte libre.
 - Rien à écrire de votre côté : c'est le comportement par défaut.
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X POST http://127.0.0.1:8000/salles -H "Content-Type: application/json" -d '{"nom": "Amphi B"}'</code> → <code>422</code> et un <code>loc</code> qui commence par <code>body</code>, sur capacite</div>
 
 <!--
 Montrer le corps tel qu'il sort, sans l'avoir écrit : c'est le comportement
@@ -2128,6 +2151,7 @@ segment, body, dit de quel côté de l'échange le contrat a cédé.
 - `type` est le code stable : c'est sur lui qu'on écrit un traitement.
 - `msg` est en anglais et peut être reformulé : ne le comparez jamais.
 - `errors()` ajoute une `url` que FastAPI ne transmet pas dans le `422`.
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X POST http://127.0.0.1:8000/salles -H "Content-Type: application/json" -d '{"nom": "Amphi B", "capacite": 0}'</code> → <code>422</code> et un <code>detail</code> sur capacite, type <code>greater_than_equal</code>, sans la clé <code>url</code></div>
 
 ---
 
@@ -2246,6 +2270,7 @@ taire l'erreur, qui donnerait au client un message vide.
 - `PUT` remplace la ressource entière : un champ absent du corps est **effacé**.
 - `PATCH` n'applique que les champs présents, et laisse les autres.
 - Les deux sont utiles : le choix se documente, il ne s'improvise pas.
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X PUT http://127.0.0.1:8000/salles/1 -H "Content-Type: application/json" -d '{"nom": "A102"}'</code> → <code>422</code> et un <code>detail</code> sur <code>capacite</code>, la salle reste inchangée</div>
 
 ---
 
@@ -2267,6 +2292,7 @@ taire l'erreur, qui donnerait au client un message vide.
 - Rien n'a échoué : l'ensemble demandé existe, et il est vide.
 - Rendre `404` **confond** une collection et un membre de cette collection.
 - Le client qui reçoit `[]` sait qu'il doit créer.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles</code> → <code>200</code> et <code>[]</code>, la collection existe et elle est vide</div>
 
 ---
 
@@ -2278,6 +2304,7 @@ taire l'erreur, qui donnerait au client un message vide.
 - Starlette répond `307 Temporary Redirect`, sans corps et avec `location`.
 - Le `307` préserve la méthode et le corps : un `POST` reste un `POST`.
 - La même redirection sort sur `POST /salles/` et sur `GET /salles/1/`.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles/</code> → <code>307</code> et un en-tête <code>location</code> vers <code>/salles</code></div>
 
 ---
 
@@ -2314,6 +2341,7 @@ def supprimer_salle(salle_id: int) -> Response:
 - Une suppression en `200` n'est pas fausse, mais oblige à lire un corps inutile.
 - Annoter la fonction `-> None` laisse un `content-type: application/json` sans corps.
 - Déclarer un modèle de retour **empêche le démarrage** : `204 must not have a response body`.
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X DELETE http://127.0.0.1:8000/salles/1</code> → <code>204</code> et aucun corps, pas même <code>null</code></div>
 
 <!--
 Faire ouvrir /docs sur la route de suppression avant de lire le code : le groupe y voit le 204 annoncé, et rien sur le corps. Demander ce que rendrait la même route si elle retournait la salle supprimée, puis faire tomber le démarrage en déclarant ce modèle de retour. Faire rejouer la suppression sur le même identifiant, et faire nommer la fonction qui produit alors le 404. Terminer en comparant les en-têtes des deux écritures, celle annotée None et celle qui rend une Response.
@@ -2365,6 +2393,7 @@ def creer_salle(donnees: SalleCreate, response: Response) -> SalleRead:
 - L'identifiant vient de `next(COMPTEUR)`, **jamais du client**.
 - `Location` porte l'adresse de la ressource : le client enchaîne sans deviner.
 - Une fois créée, la ressource ne circule plus que par son adresse : `/salles/2`.
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X POST http://127.0.0.1:8000/salles -H "Content-Type: application/json" -d '{"nom": "A101", "capacite": 12}'</code> → <code>201</code>, <code>location: /salles/1</code> et la salle créée</div>
 
 <!--
 Lire le décorateur à voix haute : le code de statut et le modèle de retour s'y trouvent, le corps de la fonction n'en décide pas. Dérouler ensuite les quatre lignes du corps dans l'ordre, en s'arrêtant sur l'affectation dans SALLES avant la pose de Location. Faire constater que l'adresse rendue est relative, et demander ce que cela change derrière un mandataire inverse. Signaler le piège du champ id envoyé dans le corps : Pydantic l'écarte sans le refuser, et rien ne le signale.
@@ -2381,6 +2410,7 @@ Lire le décorateur à voix haute : le code de statut et le modèle de retour s'
 
 - L'identifiant est valide, il ne correspond simplement à aucune salle.
 - Un `404` non levé **ne sortira jamais** : le cadre rend `200` et un corps vide.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles/99</code> → <code>404</code> et <code>{"detail": "Salle inconnue"}</code></div>
 
 ---
 
@@ -2393,6 +2423,7 @@ Lire le décorateur à voix haute : le code de statut et le modèle de retour s'
 
 - `GET /salles/abc` rend `422`, pas `404` : la forme est refusée, **pas l'existence**.
 - FastAPI ne produit jamais `400` : tout écart de schéma sort en `422`.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles/abc</code> → <code>422</code> et un <code>detail</code> qui désigne <code>salle_id</code></div>
 
 ---
 
@@ -2563,6 +2594,16 @@ La famille se lit dans le code, avant tout message.
 - A101 passe dans une API vide, et se refuse dès qu'une A101 existe.
 - Une règle qui lit un état ne peut pas vivre dans le modèle.
 - Un refus métier rendu en `422` fait corriger **ce qui n'était pas faux**.
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X POST http://127.0.0.1:8000/salles -H "Content-Type: application/json" -d '{"nom": "A101", "capacite": 12}'</code> → <code>201</code> et la salle créée, <code>id</code> 1</div>
+
+<!--
+La première création sert de socle à tout le chapitre : à lancer sur un serveur
+neuf, avant la suite, sinon le refus de la diapositive X ne se produit pas.
+Faire constater le 201 et l'identifiant, puis demander ce que le schéma a
+vérifié ici, et ce qu'il n'a pas vu : rien sur A101, puisque la salle n'existait
+pas encore. Annoncer que le même appel, rejoué plus tard, ne passera plus, sans
+dire encore par quel code.
+-->
 
 ---
 
@@ -2680,6 +2721,16 @@ Faire lire la signature avant le corps, et demander pourquoi la requête est là
 
 - Sans gestionnaire : `500` et `Internal Server Error`, ni code ni message.
 - Une panne et un refus deviennent alors **indiscernables**.
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X POST http://127.0.0.1:8000/salles -H "Content-Type: application/json" -d '{"nom": "A101", "capacite": 12}'</code> → <code>409</code> et le corps ci-dessus, mot pour mot</div>
+
+<!--
+Cette requête est la seconde du fil : la même salle, déjà créée une fois sur la
+diapositive III. Sans cette première création, le serveur rend un 201 et il n'y
+a rien à lire ici. Faire lancer l'appel, puis comparer le corps obtenu avec
+celui affiché au-dessus, au caractère près : c'est cette stabilité que le client
+programme. Demander enfin ce que le même appel rendrait si le gestionnaire de la
+diapositive VIII manquait, et laisser venir le 500 en texte brut.
+-->
 
 ---
 
@@ -2701,6 +2752,17 @@ Faire lire la signature avant le corps, et demander pourquoi la requête est là
 
 - Le `422` s'aligne sur cette enveloppe par un gestionnaire de validation.
 - Une exception, une seule : l'absence garde `detail` seul.
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X POST http://127.0.0.1:8000/salles -H "Content-Type: application/json" -d '{}'</code> → <code>422</code> et les trois clés, une entrée de <code>details</code> par champ manquant</div>
+
+<!--
+Le corps vide est le plus court moyen de faire sortir les trois clés d'un seul
+appel : code et message pour tous, details pour les champs en cause. Faire
+lancer l'appel, puis compter les entrées de details et les faire nommer : nom,
+puis capacite. Demander ensuite qui lit quoi, dans l'ordre du tableau, et faire
+dire pourquoi le formulaire du client est le seul à pouvoir se servir de
+details. Finir sur la ligne du dessous, l'absence, qui garde detail au singulier :
+un autre nom et deux clés, donc deux formes à traiter chez le client.
+-->
 
 ---
 
@@ -3649,6 +3711,7 @@ def lister_salles(session: SessionDep) -> list[Salle]:
 - C'est cette injection qui rend le moteur remplaçable (chapitre 12).
 - Ces imports plats supposent les quatre fichiers dans le même dossier.
 <div class="glossaire"><strong>injection</strong> : défaut où une valeur fournie par l'appelant devient du code exécuté.</div>
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles</code> → <code>200</code> et <code>[]</code> sur une base neuve</div>
 
 <!--
 Écrire la route en direct, sans copier-coller : c'est la première route du projet qui touche la base, et le geste compte. Faire constater que le paramètre session arrive rempli alors que personne ne l'a appelé, puis demander par où il est passé. Demander ce qui arrive si quelqu'un remplace le paramètre par une session ouverte à la main en première ligne de la route, et faire trouver les deux défauts : elle ne se ferme plus, et la route se recouple au moteur. Terminer en faisant relire les deux types de la ligne, response_model=list[SalleRead] et -> list[Salle], et demander lequel sert à la lecture et lequel au client.
@@ -3732,6 +3795,7 @@ def lister_salles(
 
 - Un paramètre laissé à `None` n'ajoute aucune condition.
 - **Sans borne**, un client demande un million de lignes et la base les lit.
+<div class="demo"><strong>À tester</strong> : <code>curl -i "http://127.0.0.1:8000/salles?capacite_min=10&tri=capacite"</code> → <code>200</code> et les salles de dix places et plus</div>
 
 <!--
 Dérouler la signature de haut en bas : la dépendance qui ouvre la session, puis
@@ -3772,6 +3836,7 @@ le client choisit une clé, jamais un nom de colonne.
 - `GET /salles/1/reservations` rend `[]` si la salle 1 existe.
 - `404` dit que l'adresse ne désigne rien, **pas que le résultat est vide**.
 - Un `404` sur une liste vide fait traiter une erreur qui n'existe pas.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles/1/reservations</code> → <code>200</code> et <code>[]</code>, une collection vide reste une réponse</div>
 
 ---
 
@@ -3786,6 +3851,7 @@ le client choisit une clé, jamais un nom de colonne.
 - `409` pour ces quatre refus, `422` et le code `validation` pour un corps invalide.
 - Ils partagent la même enveloppe, et le client la lit de même.
 - Message mesuré d'un recouvrement : "Cette salle est déjà réservée sur cette plage."
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X DELETE http://127.0.0.1:8000/reservations/2</code> → <code>409</code> et <code>annulation_tardive</code>, la réservation a déjà commencé</div>
 
 ---
 
@@ -3799,6 +3865,7 @@ le client choisit une clé, jamais un nom de colonne.
 
 - Une route qui ne peut produire aucun des trois n'a pas de contrat.
 - Un `404` ne suit pas cette enveloppe : il porte `detail`, **et c'est voulu**.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/reservations/99</code> → <code>404</code> et <code>{"detail": "Réservation inconnue"}</code></div>
 
 ---
 
@@ -3817,6 +3884,7 @@ le client choisit une clé, jamais un nom de colonne.
 - Un `422` : la syntaxe est correcte, le contenu est refusé par le contrat.
 - Le `422` ajoute sous `details` la liste des champs en cause.
 - Le `409` porte son code et son message, sans autre clé.
+<div class="demo"><strong>À tester</strong> : <code>curl -i "http://127.0.0.1:8000/salles?limit=101"</code> → <code>422</code> et l'enveloppe <code>validation</code>, avec <code>details</code> sur le champ <code>limit</code></div>
 
 <!--
 Sortir ce corps d'un vrai appel sur la route de création, et le lire ligne par ligne sans le commenter d'abord. Faire repérer la clé que les autres refus n'ont pas, details, et demander à quoi elle sert côté client. Poser la question du champ : pourquoi corps et non fin, alors que c'est bien la fin qui est fautive. La réponse est dans le validateur, le refus porte sur la comparaison des deux horodatages, et le gestionnaire nomme corps tout défaut de modèle. Prévenir que la phrase anglaise Value error vient du validateur : elle changera avec le code, et aucun client ne doit s'y accrocher.
@@ -3856,6 +3924,7 @@ session.refresh(reservation)
 - `rollback` **d'abord** : sans lui, la session reste inutilisable ensuite.
 - `409` ensuite : le corps est valide, c'est l'état de la base qui refuse.
 - `from erreur` pour finir : la cause reste aux journaux, pas dans la réponse.
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X POST http://127.0.0.1:8000/reservations -H "Content-Type: application/json" -d '{"salle_id": 1, "debut": "2027-01-12T10:00:00+01:00", "fin": "2027-01-12T12:00:00+01:00", "demandeur": "Noa Perrin", "effectif": 6}'</code> → <code>409</code> et <code>salle_indisponible</code></div>
 
 <!--
 Ne pas dicter ce bloc : le faire écrire par le groupe, une ligne à la fois, et compter les gestes à la fin. Demander ce qui casse si le rollback passe après le raise, puis montrer la session devenue inutilisable pour la fin de la requête. Poser la vraie question de la diapositive : pourquoi 409 alors que le corps envoyé était valide, et faire écarter 422 puis 400 par le groupe. Terminer sur from erreur en ouvrant les journaux du serveur : la cause y est, la réponse ne la porte pas.
@@ -4065,6 +4134,14 @@ python -m pip freeze > requirements.txt
 
 - `app/main.py` ne connaît ni la base ni les modèles : il monte, il n'interroge pas.
 - `tags` ouvre une section par routeur dans `/docs` et dans `/openapi.json`.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles</code> → <code>200</code> et <code>[]</code> sur une base neuve</div>
+
+<!--
+Le curl de cette diapositive est la preuve que la restructuration tient : mêmes
+routes et mêmes réponses qu'au chapitre 10, servies depuis un paquet. Enchaîner
+les deux adresses publiées, /salles puis /reservations, et faire constater
+qu'aucune n'a bougé.
+-->
 
 ---
 
@@ -4086,6 +4163,7 @@ app.include_router(reservations.router, prefix=API_PREFIX)
 - Le préfixe se pose à un seul endroit : posé deux fois, il décale l'adresse publiée.
 - Le chemin vide `""` donne `/reservations` ; `"/"` donnerait une redirection `307`.
 - Deux routes sur la même adresse : la première déclarée gagne, **l'ordre tranche**.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/api/reservations</code> → <code>404</code> tant que <code>API_PREFIX</code> est vide, <code>200</code> et <code>[]</code> avec <code>/api</code> posé dans le <code>.env</code></div>
 
 <!--
 Ouvrir app/main.py dans l'IDE plutôt que de le projeter fini : neuf lignes, et
@@ -4359,6 +4437,13 @@ python -m pytest -q
 - `pytest` seul **n'ajoute que le dossier du test** : `No module named 'app'`, code 2.
 - Mesuré sans `tests/__init__.py` : `pytest` rend 2, `python -m pytest` rend `2 passed`.
 - `-q` raccourcit le résumé ; le nom du test qui échoue reste affiché.
+<div class="demo"><strong>À lancer</strong> : <code>python -m pytest -q</code> → <code>2 passed</code></div>
+
+<!--
+Lancer d'abord `pytest` seul, pour lire le code 2 et le message d'import, puis
+`python -m pytest -q` et faire comparer les deux sorties. Faire nommer par le
+groupe ce qui a changé : le chemin d'import, pas le contenu des tests.
+-->
 
 ---
 
@@ -4396,6 +4481,7 @@ def test_lister_salles_vide() -> None:
 - `TestClient(app)` prend l'application en argument, jamais une adresse.
 - Sans override, ce client lit **la base de développement** : le `[]` dépend de son contenu.
 - La réponse rend `status_code`, `json()` et `text`, comme une vraie réponse.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles</code> → <code>200</code> et <code>[]</code> sur une base neuve</div>
 
 <!--
 Montrer que TestClient(app) reçoit l'application et jamais une adresse : c'est ce
@@ -4705,6 +4791,7 @@ docker run --rm -p 8000:8000 reservation-api:0.1
 
 - `RUN mkdir -p /app/data` : SQLite ne crée pas les dossiers, et `data` est exclu.
 - `PYTHONUNBUFFERED=1` : sans elle, les journaux arrivent **en retard, ou jamais**.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles</code> → <code>500</code> : l'image répond, les tables manquent</div>
 
 <!--
 Construire l'image devant le groupe, puis relancer la même construction sans rien modifier et faire constater les couches réutilisées.
@@ -4791,6 +4878,7 @@ docker compose up --build
 - `ports` publie `8000` du poste vers `8000` du conteneur.
 - `environment` fixe la configuration, `volumes` monte `data/` : la base **survit au `down`**.
 - La clé `version:` est obsolète : Compose l'ignore et affiche un avertissement.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles</code> → <code>200</code> et <code>[]</code> : les tables viennent du montage</div>
 
 <!--
 Monter le service devant le groupe, appeler une route, puis tout arrêter et remonter : les lignes écrites sont toujours là.
@@ -4892,6 +4980,7 @@ docker compose run --rm api python -m pytest
 Trois `409`, chacun son code : `salle_indisponible`, `capacite_depassee`, `annulation_tardive`.
 
 La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas une liste vide.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/salles</code> → <code>200</code> et la liste, vide sur une base neuve</div>
 
 ---
 
@@ -4911,6 +5000,7 @@ La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas un
 - `404` pour une ressource absente : le corps garde `detail`.
 - `409` quand l'état du serveur s'y oppose, et c'est votre code qui le décide.
 - Le code fait partie du contrat, le message est libre.
+<div class="demo"><strong>À tester</strong> : <code>curl -i http://127.0.0.1:8000/reservations/99</code> → <code>404</code> et <code>{"detail": "Réservation inconnue"}</code></div>
 
 ---
 
@@ -4924,6 +5014,7 @@ La dernière ligne n'existe que pour la relation : salle inconnue, `404`, pas un
 
 - La base n'arrête **que deux départs identiques** ; le recouvrement décalé, c'est votre code.
 - Annuler libère la plage : elle se réserve à nouveau.
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X POST http://127.0.0.1:8000/reservations -H "Content-Type: application/json" -d '{"salle_id": 1, "debut": "2027-01-12T10:00:00+01:00", "fin": "2027-01-12T12:00:00+01:00", "demandeur": "Noa Perrin", "effectif": 6}'</code> → <code>409</code> et <code>{"code": "salle_indisponible"}</code>, la plage de 09:00 à 11:00 étant déjà prise</div>
 
 ---
 
@@ -4963,6 +5054,7 @@ python -m pytest
 
 - Le `422` **ne s'écrit pas à la main** : il sort du modèle d'entrée.
 - Un refus métier lève ; un gestionnaire unique le rend en enveloppe.
+<div class="demo"><strong>À tester</strong> : <code>curl -i -X POST http://127.0.0.1:8000/reservations -H "Content-Type: application/json" -d '{"salle_id": 1, "debut": "2027-01-15T11:00:00+01:00", "fin": "2027-01-15T09:00:00+01:00", "demandeur": "Noa Perrin", "effectif": 2}'</code> → <code>422</code> et l'enveloppe <code>validation</code>, la fin placée avant le début</div>
 
 ---
 
