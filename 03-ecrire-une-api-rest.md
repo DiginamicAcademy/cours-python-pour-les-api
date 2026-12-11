@@ -1,4 +1,4 @@
-[← Chapitre précédent](02-http-pour-les-api.md) · [Sommaire](Readme.md) · [Chapitre suivant →](04-json-et-premiere-api-fastapi.md)
+[← Chapitre précédent](02-http-pour-les-api.md) · [Sommaire](Readme.md) · [Chapitre suivant →](03-td-01-concevoir-une-api.md)
 
 # 03 - Écrire une API REST
 

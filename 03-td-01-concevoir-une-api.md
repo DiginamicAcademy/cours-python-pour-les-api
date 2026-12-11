@@ -187,3 +187,7 @@ Les trois cas limites attendus :
 Ce qu'on choisit de ne pas exposer : les séances d'un film se lisent par un filtre, `GET /seances?film=12`, pas par une adresse dédiée. Une adresse de plus serait une seconde façon de dire la même chose, et deux façons de dire la même chose finissent toujours par diverger. De même, la fermeture d'une salle passe par un `PATCH` sur un champ d'état, pas par une route `fermer`. Une route qui change l'état de la ressource n'ajoute rien qu'un champ ne dise déjà.
 
 </details>
+
+---
+
+[← Chapitre précédent](03-ecrire-une-api-rest.md) · [Sommaire](Readme.md) · [Chapitre suivant →](04-json-et-premiere-api-fastapi.md)

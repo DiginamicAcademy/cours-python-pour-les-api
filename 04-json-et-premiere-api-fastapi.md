@@ -1,4 +1,4 @@
-[← Chapitre précédent](03-ecrire-une-api-rest.md) · [Sommaire](Readme.md) · [Chapitre suivant →](05-routes-parametres-et-documentation.md)
+[← Chapitre précédent](03-td-01-concevoir-une-api.md) · [Sommaire](Readme.md) · [Chapitre suivant →](05-routes-parametres-et-documentation.md)
 
 # 03 - JSON et première API avec FastAPI
 
@@ -435,4 +435,4 @@ Le second cas mérite qu'on s'y arrête : le refus se produit avant votre code. 
 
 ---
 
-[← Chapitre précédent](03-ecrire-une-api-rest.md) · [Sommaire](Readme.md) · [Chapitre suivant →](05-routes-parametres-et-documentation.md)
+[← Chapitre précédent](03-td-01-concevoir-une-api.md) · [Sommaire](Readme.md) · [Chapitre suivant →](05-routes-parametres-et-documentation.md)
